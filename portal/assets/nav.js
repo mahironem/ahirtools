@@ -480,7 +480,7 @@ window.AHIR_PORTAL = {
           "path": "/portal/tablolar/vahalar/",
           "title": "Vahalar",
           "icon": "trees",
-          "status": "planned"
+          "status": "available"
         },
         {
           "id": "p-tablolar-kultur-puanlari",
@@ -1229,10 +1229,10 @@ window.AHIR_PORTAL = {
       "id": "p-tablolar-vahalar",
       "path": "/portal/tablolar/vahalar/",
       "title": "Vahalar",
-      "description": "Vaha türleri ve bonuslar.",
+      "description": "Vaha türleri, saatlik üretim, depo kapasitesi, bonuslar ve doğa birlikleri.",
       "icon": "trees",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Tablolar"
     },
     {
