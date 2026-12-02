@@ -1,6 +1,8 @@
-/* Standard T4.6 loyalty reference. Probability model: discrete uniform integer roll,
-   shared by administrators in a wave; independent rolls across waves.
-   Brewery order follows Kirilloid: festival adjustment, then halve. */
+/* Standard T4.6 loyalty reference. Estimated distribution: equally likely
+   integer total administrator reductions within each wave's aggregate range.
+   One aggregate roll per wave, independent between waves; not independent per administrator.
+   Exact game random precision/distribution is unpublished. Brewery halves aggregate
+   reduction after festivals, preserving half-point outcomes. Zero loyalty is sufficient. */
 (function(root){
 "use strict";
 const ranges={romans:[20,30],teutons:[20,25],gauls:[20,25],egyptians:[20,25],huns:[15,30],spartans:[20,25],vikings:[15,30]};
@@ -12,7 +14,7 @@ function wave(w,def){
  if(!n&&!hero)throw Error("Her dalgada en az bir reis veya Viking kahramanı olmalı.");
  const delta=(w.party?5:0)-(def?5:0),brew=w.tribe==="teutons"&&!!w.brew,heroDamage=hero?5+delta:0;
  const amounts=[]; // half-point units avoid floating point drift
- for(let x=range[0];x<=range[1];x++)amounts.push((x+delta)*n*(brew?1:2)+heroDamage*2);
+ for(let x=(range[0]+delta)*n;x<=(range[1]+delta)*n;x++)amounts.push(x*(brew?1:2)+heroDamage*2);
  return {min:Math.min(...amounts)/2,max:Math.max(...amounts)/2,amounts,n,hero,heroDamage,delta,brew};
 }
 function bound(loyalty,ws,key){
@@ -30,15 +32,17 @@ function calculate(loyalty,def,waves,speed=1){
  let states=new Map([[loyalty*2,1]]),cumulative=0,low=loyalty,high=loyalty;
  const rows=ws.map(w=>{
   const next=new Map();let first=0;
+  const reach=Array.from(states.values()).reduce((sum,p)=>sum+p,0);
   for(const [remaining,p] of states)for(const dmg of w.amounts){
    const chance=p/w.amounts.length,r=Math.max(0,remaining-dmg);
    if(r===0&&w.n>0)first+=chance;
    else next.set(r,(next.get(r)||0)+chance);
   }
-  states=next;cumulative=Math.min(1,cumulative+first);
+  const conditional=reach===0?null:next.size===0?1:Math.min(1-Number.EPSILON,first/reach);
+  states=next;cumulative=states.size===0?1:Math.min(1-Number.EPSILON,cumulative+first);
   low=Math.max(0,low-w.max);high=Math.max(0,high-w.min);
   const remaining=[...states.keys()];
-  return {...w,first:Math.min(1,first),cumulative,low,high,
+  return {...w,first:Math.min(1,first),conditional,cumulative,low,high,
    remainingMin:remaining.length?Math.min(...remaining)/2:0,remainingMax:remaining.length?Math.max(...remaining)/2:0};
  });
  return {rows,probability:cumulative,earliest:bound(loyalty,ws,"max"),latest:bound(loyalty,ws,"min"),admins:ws.reduce((s,w)=>s+w.n,0),min:ws.reduce((s,w)=>s+w.min,0),max:ws.reduce((s,w)=>s+w.max,0)};
