@@ -1,8 +1,8 @@
-/* Standard T4.6 loyalty reference. Estimated distribution: equally likely
-   integer total administrator reductions within each wave's aggregate range.
-   One aggregate roll per wave, independent between waves; not independent per administrator.
-   Exact game random precision/distribution is unpublished. Brewery halves aggregate
-   reduction after festivals, preserving half-point outcomes. Zero loyalty is sufficient. */
+/* User-selected estimate: at each prefix of the attack sequence, all possible
+   cumulative reduction values from minimum to maximum are equally likely.
+   This is NOT convolution of independent wave rolls or a verified game distribution.
+   Use half-point integer units, with a half-point lattice if a variable brewery
+   wave occurs. Zero loyalty is sufficient; a Viking hero alone cannot conquer. */
 (function(root){
 "use strict";
 const ranges={romans:[20,30],teutons:[20,25],gauls:[20,25],egyptians:[20,25],huns:[15,30],spartans:[20,25],vikings:[15,30]};
@@ -29,21 +29,20 @@ function bound(loyalty,ws,key){
 function calculate(loyalty,def,waves,speed=1){
  if(!Number.isInteger(loyalty)||loyalty<0||loyalty>125||!speeds.includes(speed)||!Array.isArray(waves)||!waves.length||waves.length>40)throw Error("Geçersiz hesaplama ayarı.");
  const ws=waves.map(w=>wave(w,def));
- let states=new Map([[loyalty*2,1]]),cumulative=0,low=loyalty,high=loyalty;
+ let cumulative=0,minTotal=0,maxTotal=0,step=2;
  const rows=ws.map(w=>{
-  const next=new Map();let first=0;
-  const reach=Array.from(states.values()).reduce((sum,p)=>sum+p,0);
-  for(const [remaining,p] of states)for(const dmg of w.amounts){
-   const chance=p/w.amounts.length,r=Math.max(0,remaining-dmg);
-   if(r===0&&w.n>0)first+=chance;
-   else next.set(r,(next.get(r)||0)+chance);
-  }
-  const conditional=reach===0?null:next.size===0?1:Math.min(1-Number.EPSILON,first/reach);
-  states=next;cumulative=states.size===0?1:Math.min(1-Number.EPSILON,cumulative+first);
-  low=Math.max(0,low-w.max);high=Math.max(0,high-w.min);
-  const remaining=[...states.keys()];
-  return {...w,first:Math.min(1,first),conditional,cumulative,low,high,
-   remainingMin:remaining.length?Math.min(...remaining)/2:0,remainingMax:remaining.length?Math.max(...remaining)/2:0};
+  const previous=cumulative;
+  minTotal+=Math.round(w.min*2);maxTotal+=Math.round(w.max*2);
+  if(w.brew&&w.amounts.length>1)step=1;
+  const outcomes=(maxTotal-minTotal)/step+1;
+  const firstWinning=Math.max(0,Math.ceil((loyalty*2-minTotal)/step));
+  const wins=Math.max(0,outcomes-firstWinning);
+  // Only a wave with an administrator can complete conquest.
+  if(w.n>0)cumulative=Math.max(previous,wins/outcomes);
+  const first=Math.max(0,cumulative-previous);
+  const conditional=previous===1?null:cumulative===1?1:first/(1-previous);
+  return {...w,first,conditional,cumulative,low:Math.max(0,loyalty-maxTotal/2),high:Math.max(0,loyalty-minTotal/2),
+   totalMin:minTotal/2,totalMax:maxTotal/2,outcomes,wins,step:step/2};
  });
  return {rows,probability:cumulative,earliest:bound(loyalty,ws,"max"),latest:bound(loyalty,ws,"min"),admins:ws.reduce((s,w)=>s+w.n,0),min:ws.reduce((s,w)=>s+w.min,0),max:ws.reduce((s,w)=>s+w.max,0)};
 }
