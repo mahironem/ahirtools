@@ -17,7 +17,7 @@ for(let i=0;i<3;i++){
  }
 }
 for(const type of [1,2])data.push({id:"crop"+type,group:3,type,bonus:[0,0,0,type*25],rate:[10,10,10,type*40],cap:type*1000,natar:false});
-const animals=[["Fare",1],["Örümcek",1],["Yılan",1],["Yarasa",1],["Yaban Domuzu",2],["Kurt",2],["Ayı",3],["Timsah",3],["Kaplan",3],["Fil",5]];
+const animals=[["Sıçan",1],["Örümcek",1],["Yılan",1],["Yarasa",1],["Yaban Domuzu",2],["Kurt",2],["Ayı",3],["Timsah",3],["Kaplan",3],["Fil",5]];
 const initial=[5,3,3,2,1];
 const icon=i=>'<img class="oa-icon" src="/portal/assets/resources/'+keys[i]+'-v2.webp" width="20" height="20" alt="" aria-hidden="true">';
 const metric=(name,alt="")=>'<img class="oa-icon" src="/portal/assets/metric-icons/'+name+'-v1.webp" width="20" height="20" alt="'+alt+'" aria-hidden="true">';
@@ -27,12 +27,69 @@ const select=(id,label,options)=>'<select id="'+id+'" aria-label="'+label+'">'+o
 const sum=a=>a.reduce((x,y)=>x+y,0);
 const table=(heads,rows)=>'<div class="oa-table-wrap"><table class="oa-table"><thead><tr>'+heads.map(h=>'<th scope="col">'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.map(row=>'<tr><th scope="row">'+row[0]+'</th>'+row.slice(1).map(v=>'<td>'+v+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
 const card=(title,body)=>'<section class="oa-panel"><h2>'+title+'</h2>'+body+'</section>';
-const fauna=[
- ["Yaban Domuzu","Kurt","Ayı"],
- ["Fare","Örümcek","Yaban Domuzu"],
- ["Fare","Örümcek","Yarasa"],
- ["Fare","Yılan","Ayı","Timsah","Kaplan"]
-];
+// Typical animals per individual oasis type, in display order.
+const fauna={
+  "wood1": [
+    4,
+    5,
+    6
+  ],
+  "wood2": [
+    4,
+    5,
+    6
+  ],
+  "wood3": [
+    4,
+    5,
+    6,
+    8
+  ],
+  "clay1": [
+    0,
+    1,
+    4
+  ],
+  "clay2": [
+    0,
+    1,
+    4
+  ],
+  "clay3": [
+    0,
+    1,
+    4,
+    7
+  ],
+  "iron1": [
+    0,
+    1,
+    3
+  ],
+  "iron2": [
+    0,
+    1,
+    3
+  ],
+  "iron3": [
+    0,
+    1,
+    3,
+    6
+  ],
+  "crop1": [
+    0,
+    2,
+    6,
+    8
+  ],
+  "crop2": [
+    0,
+    2,
+    7,
+    8
+  ]
+};
 const fields=names.map((n,i)=>icon(i)+" "+n);
 const resourceHeads=()=>names.map((n,i)=>'<th scope="col" title="'+n+'"><span class="oa-resource-head" aria-label="'+n+'">'+icon(i)+'<span>'+n+'</span></span></th>').join("");
 const percent=v=>v?"%"+v:"—";
@@ -45,12 +102,14 @@ function fillTime(cap,rate){
 }
 // Share the exact Nature unit stats and artwork used by the Askerler page.
 const natureUnits=window.AHIR_TROOPS?.tribes?.find(t=>t.id==="nature")?.units||[];
-function faunaDetail(group){
- const listed=fauna[group];
- const units=listed.map(name=>natureUnits.find(u=>u.name===name));
+const animalName=index=>index===0?"Sıçan":natureUnits.find(u=>u.id==="nature-"+index)?.name||animals[index]?.[0]||"";
+function faunaDetail(oasisId){
+ const listed=fauna[oasisId];
+ const units=listed.map(index=>natureUnits.find(u=>u.id==="nature-"+index));
  const valid=units.every(u=>u&&Number.isFinite(u.di)&&Number.isFinite(u.dc));
  const avg=key=>valid?fmt(Math.round(sum(units.map(u=>u[key]))/units.length)):"—";
- const rows=listed.map((name,i)=>{
+ const rows=listed.map((index,i)=>{
+  const name=animalName(index);
   const u=units[i];
   const img=u?'<img class="oa-animal-icon" src="/portal/assets/troop-icons-v2/'+u.id+'.webp" width="24" height="24" alt="" aria-hidden="true">':"";
   return '<div class="oa-animal">'+img+'<span>'+name+'</span></div>';
@@ -65,7 +124,7 @@ function faunaDetail(group){
 function detailRows(o,speed){
  const rates=o.rate.map(v=>v*speed);
  const row=(label,values,cls="")=>'<tr class="'+cls+'"><th scope="row">'+label+'</th>'+values.map(v=>'<td>'+v+'</td>').join("")+'</tr>';
- return row("Bonus",o.bonus.map(percent),"oa-detail-bonus")+row("Üretim /sa",rates.map(fmt),"oa-detail-rate")+row("Kapasite",rates.map(()=>fmt(o.cap)))+row("Dolma süresi",rates.map(v=>fillTime(o.cap,v)),"oa-time")+ '<tr><th scope="row">Doğa</th><td colspan="4" class="oa-fauna">'+faunaDetail(o.group)+'</td></tr>';
+ return row("Bonus",o.bonus.map(percent),"oa-detail-bonus")+row("Üretim /sa",rates.map(fmt),"oa-detail-rate")+row("Kapasite",rates.map(()=>fmt(o.cap)))+row("Dolma süresi",rates.map(v=>fillTime(o.cap,v)),"oa-time")+ '<tr><th scope="row">Doğa</th><td colspan="4" class="oa-fauna">'+faunaDetail(o.id)+'</td></tr>';
 }
 const sources=[["Vaha türleri ve fetih","https://support.travian.com/tr/articles/48-vaha"],["Erken oyun vaha yağmacılığı","https://support.travian.com/en/articles/190-early-game-oasis-farming"],["Oyun hızları","https://support.travian.com/tr/articles/20-oyun-surumleri-ve-hiz"],["Su İşleri","https://support.travian.com/en/articles/149-5-things-to-consider-about-egyptians"],["Kirilloid (karşılaştırma bağlantısı)","https://travian.kirilloid.ru/oases.php"]];
 root.innerHTML=
@@ -77,7 +136,7 @@ root.innerHTML=
  card("Fetih ve kahraman konağı",table(["Kahraman Konağı","Vaha yuvası"],[["Seviye 0–9",0],["Seviye 10–14",1],["Seviye 15–19",2],["Seviye 20",3]])+'<h3>Rakip köyün vahasını alma</h3>'+table(["Rakibin vaha sayısı","Gerekli kahraman saldırısı"],[[1,3],[2,2],[3,1]])+'<p class="oa-note">Köyün çevresindeki 7×7 alanda (her yönde en fazla 3 kare) boş vaha yuvası gerekir. Savunmayı temizle; kahramanla vatan sevgisi sıfırlanana kadar saldır. Saldırı adetleri tam bağlılık için referanstır. Kahraman tüketilmez.</p>')+
  card("Yağma, vatan sevgisi ve terk etme",table(["Mekanik","Değer"],[["Sahipli vaha yağması","En fazla %10"],["Yağma hakkının yenilenmesi","10 dk"],["Vatan sevgisi artışı","+%1 / 30 dk"],["Vahayı bırakma · 1x","Yaklaşık 6 sa"],["Vahayı bırakma · 3x","Yaklaşık 2 sa"],["Kendi vahanı yağmalama","Net kazanç 0"]])+'<p class="oa-note">Sahipli vaha yağmasında kaynaklar bağlı köyden gelir. Köy el değiştirirse vahalar serbest kalır. Vahaya gönderilen destekler bağlı köyden beslenir.</p>')+
  card("Başlangıç koruması ve doğa",table(["Sunucu hızı","İlk koruma / yeniden doğma başlangıcı"],speeds.map((s,i)=>[s+"x",initial[i]+" gün"]))+'<p class="oa-note">İlk hayvanlar temizlenmeden sahipsiz vahanın üretimini varsayma. Başlangıç korumasında yeni doğa birliği oluşmaz. Koruma bitince hayvanlar yeniden doğabilir. Saldırıdan önce haritadaki gerçek hayvan sayısını kontrol et.</p>')+
- card("Vaha türlerine göre sık görülen hayvanlar",table(["Vaha","Doğa birlikleri"],[[icon(0)+" Odun / Odun + Tahıl","Yaban Domuzu, Kurt, Ayı"],[icon(1)+" Tuğla / Tuğla + Tahıl","Fare, Örümcek, Yaban Domuzu"],[icon(2)+" Demir / Demir + Tahıl","Fare, Örümcek, Yarasa"],[icon(3)+" Tahıl","Fare, Yılan, Ayı, Timsah, Kaplan"]])+'<p class="oa-note">Bunlar yaygın türlerdir, kesin doğma olasılıkları veya tam birlik listesi değildir.</p>')+
+ card("Vaha türlerine göre sık görülen hayvanlar",table(["Vaha","Doğa birlikleri"],data.map(o=>[icon(o.group)+" "+bonusText(o),fauna[o.id].map(animalName).join(", ")]))+'<p class="oa-note">Bunlar yaygın türlerdir, kesin doğma olasılıkları veya tam birlik listesi değildir.</p>')+
  card("Doğa birliği öldürme ödülleri",table(["Hayvan",icon(3)+" Tüketim","Her kaynak","Toplam ödül"],animals.map(([name,upkeep])=>[name,upkeep,fmt(upkeep*40),fmt(upkeep*160)]))+'<p class="oa-note">Öldürülen her doğa birliğinin tüketim puanı başına 40 adet her hammaddeden kahraman envanterine eklenir. Kahramanın savaşa katılması veya hayatta kalması şart değildir. Bu ödül, vahanın yağmalanabilir deposundan ayrıdır.</p>')+
  '</div><section class="oa-panel oa-sources"><h2>Kaynaklar ve kapsam</h2><p>Travian: Legends standart referansları; özel dünyalarda farklı kurallar uygulanabilir. Kirilloid vaha sayfası araştırma sırasında erişim hatası verdi; sayısal tablo resmî kaynaklara dayanır.</p><div>'+sources.map(([n,u])=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+n+'</a>').join(" · ")+'</div></section>';
 const $=id=>document.getElementById(id);
