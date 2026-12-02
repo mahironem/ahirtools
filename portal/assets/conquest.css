@@ -24,3 +24,7 @@
 .cq-note{font-size:10px;line-height:1.5;color:var(--muted);margin:5px 0 0}.cq-note a{color:var(--accent)}.cq-reference summary{cursor:pointer;color:var(--muted);font-weight:600}.cq-reference .cq-scroll{margin-top:6px}.cq-reference .cq-table{min-width:300px}.cq-reference .cq-table td{text-align:left}
 #cq-error{color:#d45b4b}
 @media(max-width:650px){.cq-loyalty{margin-left:0}.cq-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.cq-summary>div:nth-child(2){border-right:0}.cq-summary>div:nth-child(-n+2){border-bottom:1px solid var(--line)}.cq-panel{padding:6px}}
+
+/* Native numeric stepper: always show arrows in Chromium/WebKit. */
+#conquest-calculator .cq-count{width:55px;text-align:left;font-variant-numeric:tabular-nums;appearance:auto;-moz-appearance:auto}
+#conquest-calculator .cq-count::-webkit-inner-spin-button,#conquest-calculator .cq-count::-webkit-outer-spin-button{appearance:auto;-webkit-appearance:inner-spin-button;opacity:1;margin:0}
