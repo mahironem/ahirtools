@@ -308,9 +308,9 @@ window.AHIR_PORTAL = {
         {
           "id": "p-hesaplayicilar-reisleme",
           "path": "/portal/hesaplayicilar/reisleme/",
-          "title": "Reisleme",
+          "title": "Reisleme Hesaplayıcı",
           "icon": "flag",
-          "status": "planned"
+          "status": "available"
         },
         {
           "id": "p-hesaplayicilar-asker-kilitleme",
@@ -1005,11 +1005,11 @@ window.AHIR_PORTAL = {
     {
       "id": "p-hesaplayicilar-reisleme",
       "path": "/portal/hesaplayicilar/reisleme/",
-      "title": "Reisleme",
-      "description": "Bağlılık ve reis dalgası planlama.",
+      "title": "Reisleme Hesaplayıcı",
+      "description": "Vatan sevgisi, reis dalgaları ve fetih şansı.",
       "icon": "flag",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Hesaplayıcılar"
     },
     {
