@@ -462,6 +462,13 @@ window.AHIR_PORTAL = {
           "status": "planned"
         },
         {
+          "id": "p-tablolar-kahraman",
+          "path": "/portal/tablolar/kahraman/",
+          "title": "Kahraman",
+          "icon": "user-round",
+          "status": "available"
+        },
+        {
           "id": "p-tablolar-kahraman-esyalari",
           "path": "/portal/tablolar/kahraman-esyalari/",
           "title": "Kahraman Eşyaları",
@@ -1203,6 +1210,16 @@ window.AHIR_PORTAL = {
       "icon": "gem",
       "kind": "page",
       "status": "planned",
+      "section": "Tablolar"
+    },
+    {
+      "id": "p-tablolar-kahraman",
+      "path": "/portal/tablolar/kahraman/",
+      "title": "Kahraman",
+      "description": "Kahraman puanları, üretim, kabile avantajları, deneyim ve canlandırma.",
+      "icon": "user-round",
+      "kind": "page",
+      "status": "available",
       "section": "Tablolar"
     },
     {
