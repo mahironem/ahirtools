@@ -46,7 +46,7 @@ const resHeads=()=>names.map((n,i)=>'<th scope="col">'+res(i)+' '+n+'</th>').joi
 const opts=(xs,label,val=x=>x)=>xs.map(x=>'<option value="'+val(x)+'">'+label(x)+'</option>').join("");
 const table=(heads,rows)=>'<div class="he-wrap"><table class="he-table"><thead><tr>'+heads.map(x=>'<th scope="col">'+x+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+r[0]+'</th>'+r.slice(1).map(x=>'<td>'+x+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
 const panel=(title,body)=>'<section class="he-panel"><h2>'+title+'</h2>'+body+'</section>';
-const skillIcons=["attack","attack","infantry-defense","total-resources"];
+const skillIcons=["attack","hero-attack-bonus","hero-defense-bonus","total-resources"];
 const controls=i=>'<div class="he-points"><button type="button" data-skill="'+i+'" data-set="0" aria-label="'+skills[i]+' sıfırla">0</button><button type="button" data-skill="'+i+'" data-delta="-4" aria-label="'+skills[i]+' dört azalt">−4</button><input type="number" id="he-point-'+i+'" min="0" max="100" step="1" value="'+state.points[i]+'" aria-label="'+skills[i]+' puanı"><button type="button" data-skill="'+i+'" data-delta="4" aria-label="'+skills[i]+' dört artır">+4</button><button type="button" data-skill="'+i+'" data-set="100" aria-label="'+skills[i]+' maksimum">100</button></div>';
 root.innerHTML=
  '<section class="he-panel he-main"><div class="he-toolbar"><label>Sunucu <select id="he-speed">'+opts(speeds,n=>"T4.6 "+n+"x")+'</select></label><label>Kahraman seç <select id="he-tribe">'+opts(tribes,t=>t.name,t=>t.id)+'</select></label><button type="button" id="he-reset">Sıfırla</button><label class="he-gold-toggle" title="Tüm hammaddelere %25 altın üretim bonusu uygula"><input type="checkbox" id="he-gold-all"> Altın (+%25)</label></div>'+
@@ -60,8 +60,8 @@ root.innerHTML=
  panel("Kabileye özel kahraman avantajları",table(["Kabile","Kahraman yeteneği"],tribes.map(t=>[t.name,t.ability])))+
  panel("Kahraman Özellikleri",table(["Özellik","Etkisi"],[
  [icon("attack")+" Savaş gücü","Kahramanın kendi saldırı ve savunma değerlerini artırır. Atı yoksa piyade, atı varsa süvari sayılır."],
- [icon("attack")+" Saldırı bonusu","Her puan, ordunun saldırı değerini %0,2 artırır; üst sınır %20’dir. Yalnızca kahraman saldırıya katıldığında uygulanır."],
- [icon("infantry-defense")+" Savunma bonusu","Kahramanla birlikte savunma yapan kendi askerlerinin savunmasını puan başına %0,2 (en fazla %20) artırır. Askerlerin bağlı olduğu köy önemli değildir; müttefik askerler etkilenmez."],
+ [icon("hero-attack-bonus")+" Saldırı bonusu","Her puan, ordunun saldırı değerini %0,2 artırır; üst sınır %20’dir. Yalnızca kahraman saldırıya katıldığında uygulanır."],
+ [icon("hero-defense-bonus")+" Savunma bonusu","Kahramanla birlikte savunma yapan kendi askerlerinin savunmasını puan başına %0,2 (en fazla %20) artırır. Askerlerin bağlı olduğu köy önemli değildir; müttefik askerler etkilenmez."],
  [icon("total-resources")+" Hammadde","Kahramanın bağlı olduğu köyün hammadde üretimini artırır. Tek bir kaynak seçilebilir veya üretim dört kaynak arasında dağıtılabilir. Tercih istenildiğinde değiştirilebilir."]
  ]))+
  panel("Temel kahraman bilgileri",table(["Özellik","Açıklama"],[
@@ -89,11 +89,26 @@ root.innerHTML=
  ["Saldırı savaşları","Kahraman saldırıya katılırsa öldürülen düşman askerlerinin toplam tahıl tüketimi kadar XP kazanır. Savaş kaybedilse veya kahraman savaşta ölse bile XP kazanılır."],
  ["Savunma savaşları","XP, savunan kahramanların beraberindeki orduların tahıl tüketimi payına göre bölüşülür. Sonuçlar en yakın tam sayıya yuvarlanır."]
  ])+
- '<h3>Örnek 1 – Yalnızca kahramanlar</h3><p class="he-note">10 Toytatın Şimşeği ve 10 Falanks kaybedilir: toplam 30 XP. Savunmadaki 10 kahramanın her biri 6 tahıl tüketir; başka asker yoktur.</p>'+
- table(["Savunan","Tahıl tüketimi","XP payı","Kazanılan XP"],[["Her kahraman (10 kişi)","6","%10","3"],["Toplam","60","%100","30"]])+
- '<h3>Örnek 2 – Karışık savunma</h3><p class="he-note">Aynı saldırıda 30 XP dağıtılır. İki kahraman ve 88 Falanksın toplam tahıl tüketimi 100’dür.</p>'+
- table(["Savunan","Tahıl tüketimi","XP payı","Kazanılan XP"],[["Kahraman 1 (tek başına)","6","%6","2"],["Kahraman 2 + 88 Falanks","94","%94","28"],["Toplam","100","%100","30"]])+
  '<p class="he-note he-xp-links">İlgili rehberler: <a href="https://support.travian.com/articles/46" target="_blank" rel="noopener noreferrer">Maceralar</a> · <a href="https://support.travian.com/articles/16" target="_blank" rel="noopener noreferrer">Günlük görevler</a> · <a href="https://support.travian.com/articles/17" target="_blank" rel="noopener noreferrer">Görev sistemi</a> · <a href="https://support.travian.com/articles/89" target="_blank" rel="noopener noreferrer">Kahraman eşyaları</a> · <a href="https://support.travian.com/articles/45" target="_blank" rel="noopener noreferrer">Kahramana genel bakış</a> · <a href="https://support.travian.com/articles/49" target="_blank" rel="noopener noreferrer">Kahraman deneyimi</a></p></section></div>'+
+ '<section class="he-panel he-adventure"><h2>Kahraman Sağlık Kaybı ve Macera Ödülleri</h2><p class="he-adventure-intro">İlk maceralar riskli olabilir. Kahramanını hazırlıksız göndermek gereksiz kayıplara yol açabilir.<br>Aşağıda, oyuncu testlerine dayanan ve 0 savaş gücüne sahip kahramanlar için macera ödüllerinin yaklaşık sağlık kaybını ve ne zaman geldiğini gösteren verileri bulabilirsiniz:</p>'+
+ table(["#","Normal macera","Zor macera","Ödül","Görünür (başlangıçtan kaç saat sonra)"],[
+ ["1","1–3%","3–4%","At","Başlangıçtan itibaren kullanılabilir"],
+ ["2","2–4%","4–8%","İkmal.","Başlangıçtan itibaren kullanılabilir"],
+ ["3","2–7%","7–12%","Askeri birim","Başlangıçtan itibaren kullanılabilir"],
+ ["4","3–9%","9–16%","Gümüş","0–8 sa"],
+ ["5","3–11%","11–20%","Şifa Merhemi","8–16 sa"],
+ ["6","4–14%","14–24%","Öngörü Kitabı","16–24 saat"],
+ ["7","4–16%","16–28%","İkmal.","24–32 saat"],
+ ["8","4–18%","18–32%","Gümüş","32–40 saat"],
+ ["9","5–21%","21–36%","—","40–48 saat"],
+ ["10–15","5–34%","23–54%","Çeşitli/Bilinmeyen","48 saatten fazla"]
+ ])+'<p class="he-note"><em>(Hızlı oyun dünyalarında saatleri dünya hızına bölün — ör. x2 için /2, x3 için /3.)</em></p></section>'+
+ '<section class="he-panel he-adventure he-item-drops"><h2>Macera Eşya Düşüşleri</h2><p class="he-adventure-intro">Kahramanınızın maceralarda bulabileceği öğeler, oyunda ne kadar ilerlediğinize bağlıdır:</p>'+
+ table(["Macera Aralığı","Eşya Bulunabilirliği"],[
+ ["1–31","Parşömen, küçük veya büyük sargı ve sanat eseri yok"],
+ ["32–61","Büyük sargı yok"],
+ ["62+","Tüm eşyalar bulunabilir"]
+ ])+'<p class="he-note">Not: Annual Special dünyalarında, kahraman bir Natar Boynuzu bulmak yerine (sargı bulmaya "geçerse"), küçük sargılar 31. maceradan önce nadiren ortaya çıkabilir.</p></section>'+
  '<section class="he-panel he-sources"><h2>Kaynaklar</h2><p>Travian: Legends standart referansı. Özel oyun dünyalarında kurallar değişebilir. Canlandırma maliyetleri Kirilloid’in açık modeline göre hesaplanır; yeni kabilelerin katsayıları doğrulanmadığından boş bırakılır. Üretim değerleri eski model yerine güncel resmî rehberden alınmıştır.</p><div><a href="https://support.travian.com/en/articles/45-hero-overview" target="_blank" rel="noopener noreferrer">Kahraman özellikleri</a> · <a href="https://support.travian.com/en/articles/141-hero-in-the-early-game" target="_blank" rel="noopener noreferrer">Üretim</a> · <a href="https://support.travian.com/en/articles/47-hero-health-and-revival" target="_blank" rel="noopener noreferrer">Canlandırma</a> · <a href="https://support.travian.com/en/articles/49-hero-experience" target="_blank" rel="noopener noreferrer">Deneyim</a> · <a href="https://support.travian.com/en/articles/20-game-versions-and-speed" target="_blank" rel="noopener noreferrer">Sunucu hızları</a> · <a href="https://github.com/kirilloid/travian/blob/master/src/model/t4/hero.ts" target="_blank" rel="noopener noreferrer">Kirilloid maliyet modeli</a> · <a href="https://github.com/kirilloid/travian/blob/master/src/model/t4.fs/hero.ts" target="_blank" rel="noopener noreferrer">Mısır / Hun modeli</a></div></section>';
 const $=id=>document.getElementById(id);
 function renderStats(){

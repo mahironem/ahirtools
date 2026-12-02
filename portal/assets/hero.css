@@ -62,3 +62,14 @@
 .he-experience .he-table:has(th:nth-child(4)) td{text-align:center}
 .he-xp-links a{color:var(--accent)}
 @media(max-width:900px){.he-reference-grid{grid-template-columns:1fr}}
+
+/* Adventure reference tables, preserving the supplied column order and notes. */
+.he-adventure-intro{margin:0 0 10px;line-height:1.6}
+.he-adventure .he-table{min-width:620px}
+.he-adventure .he-table th,.he-adventure .he-table td{text-align:left;vertical-align:middle;padding:8px 9px;line-height:1.45}
+.he-adventure .he-table th[scope=row]{width:9%;font-weight:600;white-space:nowrap}
+.he-adventure .he-table td:nth-child(2),.he-adventure .he-table td:nth-child(3){white-space:nowrap}
+.he-item-drops .he-table{min-width:360px}
+.he-item-drops .he-table th[scope=row]{width:24%}
+.he-item-drops .he-table td:nth-child(2){white-space:normal}
+.he-adventure .he-note{margin-top:9px}
