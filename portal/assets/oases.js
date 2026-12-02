@@ -1,5 +1,5 @@
 /* Travian Legends oasis reference. Data: official Help Center 48, 190, 20, 149.
-   The detailed oasis table (48) takes precedence over the simplified farming guide (190).
+   Production follows the farming guide (190): 10 / 40 / 80, including crop.
    Storage is the published reference per resource, not an asserted speed-dependent capacity. */
 (function(){
 "use strict";
@@ -10,13 +10,13 @@ const speeds=[1,2,3,5,10];
 const data=[];
 for(let i=0;i<3;i++){
  for(const type of [1,2,3]){
-  const bonus=[0,0,0,0],rate=[10,10,10,11];
+  const bonus=[0,0,0,0],rate=[10,10,10,10];
   bonus[i]=type===3?50:25;rate[i]=type===3?80:40;
-  if(type===2){bonus[3]=25;rate[3]=41}
+  if(type===2){bonus[3]=25;rate[3]=40}
   data.push({id:keys[i]+type,group:i,type,bonus,rate,cap:type===1?1000:2000,natar:type===3});
  }
 }
-for(const type of [1,2])data.push({id:"crop"+type,group:3,type,bonus:[0,0,0,type*25],rate:[10,10,10,1+type*40],cap:type*1000,natar:false});
+for(const type of [1,2])data.push({id:"crop"+type,group:3,type,bonus:[0,0,0,type*25],rate:[10,10,10,type*40],cap:type*1000,natar:false});
 const animals=[["Fare",1],["Örümcek",1],["Yılan",1],["Yarasa",1],["Yaban Domuzu",2],["Kurt",2],["Ayı",3],["Timsah",3],["Kaplan",3],["Fil",5]];
 const initial=[5,3,3,2,1];
 const icon=i=>'<img class="oa-icon" src="/portal/assets/resources/'+keys[i]+'-v2.webp" width="20" height="20" alt="" aria-hidden="true">';
@@ -43,17 +43,36 @@ function fillTime(cap,rate){
  const seconds=Math.ceil(cap*3600/rate);
  return [Math.floor(seconds/3600),Math.floor(seconds%3600/60),seconds%60].map(n=>String(n).padStart(2,"0")).join(":");
 }
+// Share the exact Nature unit stats and artwork used by the Askerler page.
+const natureUnits=window.AHIR_TROOPS?.tribes?.find(t=>t.id==="nature")?.units||[];
+function faunaDetail(group){
+ const listed=fauna[group];
+ const units=listed.map(name=>natureUnits.find(u=>u.name===name));
+ const valid=units.every(u=>u&&Number.isFinite(u.di)&&Number.isFinite(u.dc));
+ const avg=key=>valid?fmt(Math.round(sum(units.map(u=>u[key]))/units.length)):"—";
+ const rows=listed.map((name,i)=>{
+  const u=units[i];
+  const img=u?'<img class="oa-animal-icon" src="/portal/assets/troop-icons-v2/'+u.id+'.webp" width="24" height="24" alt="" aria-hidden="true">':"";
+  return '<div class="oa-animal">'+img+'<span>'+name+'</span></div>';
+ }).join("");
+ return '<div class="oa-animal-list">'+rows+'</div>'+
+ '<div class="oa-defense-average" title="Listelenen hayvan türlerinin eşit ağırlıklı, hayvan başına ortalama temel savunması; en yakın tam sayıya yuvarlanır.">'+
+ '<span class="oa-defense-value" aria-label="Ortalama piyade savunması '+avg("di")+'">'+metric("infantry-defense")+' <strong>'+avg("di")+'</strong></span>'+
+ '<span class="oa-defense-value" aria-label="Ortalama süvari savunması '+avg("dc")+'">'+metric("cavalry-defense")+' <strong>'+avg("dc")+'</strong></span>'+
+ '<span class="oa-defense-label">/ hayvan (ort.)</span></div>'+
+ '<small>Sık görülen türler; kesin liste değildir.</small>';
+}
 function detailRows(o,speed){
  const rates=o.rate.map(v=>v*speed);
  const row=(label,values,cls="")=>'<tr class="'+cls+'"><th scope="row">'+label+'</th>'+values.map(v=>'<td>'+v+'</td>').join("")+'</tr>';
- return row("Bonus",o.bonus.map(percent),"oa-detail-bonus")+row("Üretim /sa",rates.map(fmt),"oa-detail-rate")+row("Kapasite",rates.map(()=>fmt(o.cap)))+row("Dolma süresi",rates.map(v=>fillTime(o.cap,v)),"oa-time")+ '<tr><th scope="row">Doğa</th><td colspan="4" class="oa-fauna"><div>'+fauna[o.group].join(' · ')+'</div><small>Sık görülen türler; kesin liste değildir.</small></td></tr>';
+ return row("Bonus",o.bonus.map(percent),"oa-detail-bonus")+row("Üretim /sa",rates.map(fmt),"oa-detail-rate")+row("Kapasite",rates.map(()=>fmt(o.cap)))+row("Dolma süresi",rates.map(v=>fillTime(o.cap,v)),"oa-time")+ '<tr><th scope="row">Doğa</th><td colspan="4" class="oa-fauna">'+faunaDetail(o.group)+'</td></tr>';
 }
-const sources=[["Vaha türleri ve fetih","https://support.travian.com/tr/articles/48-vaha"],["Erken oyun vaha yağmacılığı","https://support.travian.com/tr/articles/190-erken-oyun-vaha-ciftciligi"],["Oyun hızları","https://support.travian.com/tr/articles/20-oyun-surumleri-ve-hiz"],["Su İşleri","https://support.travian.com/en/articles/149-5-things-to-consider-about-egyptians"],["Kirilloid (karşılaştırma bağlantısı)","https://travian.kirilloid.ru/oases.php"]];
+const sources=[["Vaha türleri ve fetih","https://support.travian.com/tr/articles/48-vaha"],["Erken oyun vaha yağmacılığı","https://support.travian.com/en/articles/190-early-game-oasis-farming"],["Oyun hızları","https://support.travian.com/tr/articles/20-oyun-surumleri-ve-hiz"],["Su İşleri","https://support.travian.com/en/articles/149-5-things-to-consider-about-egyptians"],["Kirilloid (karşılaştırma bağlantısı)","https://travian.kirilloid.ru/oases.php"]];
 root.innerHTML=
  '<section class="oa-panel oa-primary"><div class="oa-toolbar"><div><h2>Vaha türleri, üretim ve kapasite</h2><p>Vaha türünü seçerek detaylarını incele.</p></div><label>Sunucu '+select("oa-speed","Sunucu hızı",opts(speeds,n=>"T4.6 "+n+"x"))+'</label></div>'+
  '<div class="oa-reference-layout"><div class="oa-type-panel"><h3>Vaha türleri</h3><div class="oa-table-wrap"><table class="oa-table oa-types"><thead><tr><th scope="col" aria-label="Seçim"></th>'+resourceHeads()+'<th scope="col">Bölge</th></tr></thead><tbody id="oa-types">'+typeRows()+'</tbody></table></div></div>'+
  '<div class="oa-detail-panel"><h3 id="oa-selected-title"></h3><div class="oa-table-wrap"><table class="oa-table oa-detail"><thead><tr><th scope="col">Özellik</th>'+resourceHeads()+'</tr></thead><tbody id="oa-detail"></tbody></table></div><div class="oa-summary" aria-live="polite"><span>Toplam üretim <strong id="oa-total-rate"></strong> /sa</span><span>Toplam kapasite <strong id="oa-total-cap"></strong></span></div></div></div>'+
- '<details class="oa-reference-note"><summary>Üretim ve kapasite açıklamaları</summary><p class="oa-note">Saatlik üretim seçilen hıza göre çarpılır. Dolma süresi, boş depodan başlayarak kesintisiz üretimle her hammaddenin kendi kapasitesine ulaşması için gereken süredir (saat:dakika:saniye). Kapasite, resmî vaha tablosundaki kaynak başına 1.000 / 2.000 referansıdır; farklı dünyalardaki kapasite değişimleri ayrıca doğrulanmalıdır. Üretimde ayrıntılı resmî tablonun 11 / 41 / 81 tahıl değerleri esas alınır; erken oyun rehberinde bunlar 10 / 40 / 80 olarak verilir. Natar bölgesine özel %50 odun, tuğla ve demir vahaları Avrupa haritasında bulunmaz.</p></details></section>'+
+ '<details class="oa-reference-note"><summary>Üretim ve kapasite açıklamaları</summary><p class="oa-note">Saatlik üretim seçilen hıza göre çarpılır. Dolma süresi, boş depodan başlayarak kesintisiz üretimle her hammaddenin kendi kapasitesine ulaşması için gereken süredir (saat:dakika:saniye). Kapasite, resmî vaha tablosundaki kaynak başına 1.000 / 2.000 referansıdır; farklı dünyalardaki kapasite değişimleri ayrıca doğrulanmalıdır. Üretimde Kirilloid ve resmî erken oyun vaha rehberiyle uyumlu 10 / 40 / 80 değerleri kullanılır; tahıl için de aynı kural geçerlidir. Natar bölgesine özel %50 odun, tuğla ve demir vahaları Avrupa haritasında bulunmaz.</p></details></section>'+
  '<div class="oa-grid">'+
  card("Fetih ve kahraman konağı",table(["Kahraman Konağı","Vaha yuvası"],[["Seviye 0–9",0],["Seviye 10–14",1],["Seviye 15–19",2],["Seviye 20",3]])+'<h3>Rakip köyün vahasını alma</h3>'+table(["Rakibin vaha sayısı","Gerekli kahraman saldırısı"],[[1,3],[2,2],[3,1]])+'<p class="oa-note">Köyün çevresindeki 7×7 alanda (her yönde en fazla 3 kare) boş vaha yuvası gerekir. Savunmayı temizle; kahramanla vatan sevgisi sıfırlanana kadar saldır. Saldırı adetleri tam bağlılık için referanstır. Kahraman tüketilmez.</p>')+
  card("Yağma, vatan sevgisi ve terk etme",table(["Mekanik","Değer"],[["Sahipli vaha yağması","En fazla %10"],["Yağma hakkının yenilenmesi","10 dk"],["Vatan sevgisi artışı","+%1 / 30 dk"],["Vahayı bırakma · 1x","Yaklaşık 6 sa"],["Vahayı bırakma · 3x","Yaklaşık 2 sa"],["Kendi vahanı yağmalama","Net kazanç 0"]])+'<p class="oa-note">Sahipli vaha yağmasında kaynaklar bağlı köyden gelir. Köy el değiştirirse vahalar serbest kalır. Vahaya gönderilen destekler bağlı köyden beslenir.</p>')+

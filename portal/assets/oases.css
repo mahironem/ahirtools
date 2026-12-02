@@ -62,3 +62,13 @@
 .oa-reference-note summary{cursor:pointer}
 @container (max-width:675px){.oa-reference-layout{grid-template-columns:1fr;gap:10px}.oa-type-panel{max-width:380px}.oa-detail-panel{max-width:520px}}
 @media(max-width:740px){.oa-reference-layout{grid-template-columns:1fr;gap:10px}}
+
+/* Nature list uses the same individual troop icons as the troop reference. */
+.oa-animal-list{display:grid;gap:2px;justify-items:start}
+.oa-animal{display:flex;align-items:center;gap:6px;min-height:24px;text-align:left}
+.oa-animal-icon{width:24px;height:24px;object-fit:contain;flex:none}
+.oa-defense-average{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:5px;padding-top:4px;border-top:1px solid var(--line)}
+.oa-defense-value{display:inline-flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums}
+.oa-defense-value .oa-icon{width:20px;height:20px}
+.oa-defense-label{font-size:11px;color:var(--muted)}
+.oa-reference-layout td.oa-fauna{text-align:left}
