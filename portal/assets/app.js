@@ -82,6 +82,7 @@
     if(page.id === "p-tablolar-saatlik-uretim") return '<div id="hourly-production"></div>';
     if(page.id === "p-tablolar-vahalar") return '<div id="oasis-reference"></div>';
     if(page.id === "p-tablolar-kahraman") return '<div id="hero-reference"></div>';
+    if(page.id === "p-hesaplayicilar-mesafe-varis") return '<div id="distance-calculator"></div>';
     if(page.id === "p-tablolar-kahraman-esyalari") return '<div id="hero-items-reference"></div>';
     if(page.kind === "home") return homeContent();
     if(page.kind === "section"){

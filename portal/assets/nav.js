@@ -301,9 +301,9 @@ window.AHIR_PORTAL = {
         {
           "id": "p-hesaplayicilar-mesafe-varis",
           "path": "/portal/hesaplayicilar/mesafe-varis/",
-          "title": "Mesafe / Varış",
+          "title": "Mesafe Hesaplayıcı",
           "icon": "route",
-          "status": "planned"
+          "status": "available"
         },
         {
           "id": "p-hesaplayicilar-reisleme",
@@ -995,11 +995,11 @@ window.AHIR_PORTAL = {
     {
       "id": "p-hesaplayicilar-mesafe-varis",
       "path": "/portal/hesaplayicilar/mesafe-varis/",
-      "title": "Mesafe / Varış",
-      "description": "Süre, hız ve çıkış zamanı.",
+      "title": "Mesafe Hesaplayıcı",
+      "description": "Koordinatlar, asker hızı, varış ve gönderim zamanı.",
       "icon": "route",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Hesaplayıcılar"
     },
     {
