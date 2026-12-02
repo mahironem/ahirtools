@@ -49,10 +49,10 @@ const panel=(title,body)=>'<section class="he-panel"><h2>'+title+'</h2>'+body+'<
 const skillIcons=["attack","attack","infantry-defense","total-resources"];
 const controls=i=>'<div class="he-points"><button type="button" data-skill="'+i+'" data-set="0" aria-label="'+skills[i]+' sıfırla">0</button><button type="button" data-skill="'+i+'" data-delta="-4" aria-label="'+skills[i]+' dört azalt">−4</button><input type="number" id="he-point-'+i+'" min="0" max="100" step="1" value="'+state.points[i]+'" aria-label="'+skills[i]+' puanı"><button type="button" data-skill="'+i+'" data-delta="4" aria-label="'+skills[i]+' dört artır">+4</button><button type="button" data-skill="'+i+'" data-set="100" aria-label="'+skills[i]+' maksimum">100</button></div>';
 root.innerHTML=
- '<section class="he-panel he-main"><div class="he-toolbar"><label>Sunucu <select id="he-speed">'+opts(speeds,n=>"T4.6 "+n+"x")+'</select></label><label>Kahraman seç <select id="he-tribe">'+opts(tribes,t=>t.name,t=>t.id)+'</select></label><button type="button" id="he-reset">Sıfırla</button></div>'+
+ '<section class="he-panel he-main"><div class="he-toolbar"><label>Sunucu <select id="he-speed">'+opts(speeds,n=>"T4.6 "+n+"x")+'</select></label><label>Kahraman seç <select id="he-tribe">'+opts(tribes,t=>t.name,t=>t.id)+'</select></label><button type="button" id="he-reset">Sıfırla</button><label class="he-gold-toggle" title="Tüm hammaddelere %25 altın üretim bonusu uygula"><input type="checkbox" id="he-gold-all"> Altın (+%25)</label></div>'+
  '<h2>Kahraman özellikleri</h2><div class="he-wrap"><table class="he-table he-skills"><thead><tr><th scope="col">Özellik</th><th scope="col">Puanlar (0–100)</th><th scope="col">Değerler</th></tr></thead><tbody>'+skills.map((n,i)=>'<tr><th scope="row">'+icon(skillIcons[i])+' '+n+'</th><td>'+controls(i)+'</td><td class="he-value" id="he-value-'+i+'"></td></tr>').join("")+'</tbody></table></div>'+
- '<div class="he-summary" aria-live="polite"><span>Gerekli en düşük seviye <strong id="he-level"></strong></span><span>Harcanan puan <strong id="he-spent"></strong></span><span>Kalan puan <strong id="he-left"></strong></span><span>Gerekli deneyim <strong id="he-xp"></strong></span></div>'+
- '<h2 class="he-subtitle">Saatlik hammadde üretimi</h2><div class="he-wrap"><table class="he-table he-production"><thead><tr><th scope="col">Üretim şekli</th>'+resHeads()+'</tr></thead><tbody><tr><th scope="row"><label class="he-check"><input type="checkbox" id="he-gold-all"> Altın (+%25)</label></th>'+keys.map((k,i)=>'<td><input type="checkbox" id="he-gold-'+i+'" aria-label="'+names[i]+' %25 üretim bonusu"></td>').join("")+'</tr><tr><th scope="row">Dengeli (4 kaynak)</th>'+keys.map((k,i)=>'<td id="he-all-'+i+'" class="he-value"></td>').join("")+'</tr><tr><th scope="row">Tek kaynağa odaklı</th>'+keys.map((k,i)=>'<td id="he-single-'+i+'" class="he-value"></td>').join("")+'</tr></tbody></table></div><p class="he-note">Tek kaynak satırındaki dört değer birbirinin alternatifidir; aynı anda üretilmez. Ekipman, köyün üretimi ve tahıl tüketimi dahil değildir. Altın üretim bonusu her kaynak için ayrı seçilebilir.</p><div class="he-ability"><strong id="he-ability-title"></strong><span id="he-ability"></span></div></section>'+
+ '<div class="he-summary" aria-live="polite"><span>Gerekli en düşük seviye <strong id="he-level"></strong></span><span>Harcanan puan <strong id="he-spent"></strong></span><span>Gerekli deneyim <strong id="he-xp"></strong></span></div>'+
+ '<p class="he-note he-production-note">Hammadde: 4× değer dengeli üretimde her bir kaynağın, | sonrasındaki değer tek kaynak seçildiğinde o kaynağın saatlik üretimidir.</p><div class="he-ability"><strong id="he-ability-title"></strong><span id="he-ability"></span></div></section>'+
  '<section class="he-panel"><div class="he-toolbar he-revive-heading"><div><h2>Canlandırma maliyeti &amp; zamanı</h2><p id="he-revive-note" class="he-note"></p></div><label>Seviyeye git <select id="he-jump">'+opts(Array.from({length:100},(_,i)=>i),n=>"Seviye "+n)+'</select></label></div>'+
  '<div class="he-wrap he-scroll" id="he-scroll" tabindex="0" aria-label="Seviyeye göre canlandırma tablosu"><table class="he-table he-revival"><thead><tr><th scope="col">Seviye</th>'+resHeads()+'<th scope="col">'+icon("total-resources")+' Toplam</th><th scope="col">'+icon("clock")+' Süre</th><th scope="col">Deneyim</th></tr></thead><tbody id="he-revival"></tbody></table></div>'+
  '<p class="he-note">0–99 seviyeleri gösterilir. Deneyim sütunu ilgili seviyeye ulaşmak için gereken toplam XP’dir (Kirilloid referansı). Canlandırma süresi resmî formülle hesaplanır: min(seviye + 1, 24) / aşağı yuvarla(hız/3 + 1), saat. Maliyet katsayıları yalnızca doğrulanmış kabileler için gösterilir. 99 üzeri seviyelerde farklı süre kuralı bulunur.</p></section>'+
@@ -67,11 +67,9 @@ function renderStats(){
  $("he-value-0").textContent=fmt(strength(state.tribe,p[0]));
  $("he-value-1").textContent="%"+fmt(bonus(p[1]));
  $("he-value-2").textContent="%"+fmt(bonus(p[2]));
- const same=xs=>xs.every(x=>x===xs[0]);
- $("he-value-3").textContent=(same(rates.all)?"4 × "+fmt(rates.all[0]):fmt(sum(rates.all))+" toplam")+" /sa";
- $("he-level").textContent=fmt(l);$("he-spent").textContent=fmt(sum(p));$("he-left").textContent=fmt(4*(l+1)-sum(p));$("he-xp").textContent=fmt(xp(l));
- for(let i=0;i<4;i++){ $("he-all-"+i).textContent=fmt(rates.all[i]);$("he-single-"+i).textContent=fmt(rates.single[i]);}
- $("he-gold-all").checked=state.gold.every(Boolean);$("he-gold-all").indeterminate=state.gold.some(Boolean)&&!state.gold.every(Boolean);
+ $("he-value-3").innerHTML='<span class="he-resource-value" title="Dengeli üretim: her kaynaktan saatlik miktar | Tek kaynak: seçilen kaynağın saatlik miktarı">4×'+fmt(rates.all[0])+' | '+fmt(rates.single[0])+' '+icon("total-resources")+'</span>';
+ $("he-level").textContent=fmt(l);$("he-spent").textContent=fmt(sum(p));$("he-xp").textContent=fmt(xp(l));
+ $("he-gold-all").checked=state.gold.every(Boolean);
  $("he-ability-title").textContent=t.name+" · ";$("he-ability").textContent=t.ability;
 }
 function renderRevival(){
@@ -86,13 +84,12 @@ function setPoint(i,v){state.points[i]=clamp(v);$("he-point-"+i).value=String(st
 for(let i=0;i<4;i++){
  $("he-point-"+i).addEventListener("input",e=>{if(e.target.value!=="")setPoint(i,e.target.value)});
  $("he-point-"+i).addEventListener("change",e=>setPoint(i,e.target.value));
- $("he-gold-"+i).addEventListener("change",e=>{state.gold[i]=e.target.checked;renderStats()});
 }
 root.addEventListener("click",e=>{const b=e.target.closest("button[data-skill]");if(!b)return;const i=Number(b.dataset.skill);setPoint(i,b.dataset.set!==undefined?Number(b.dataset.set):state.points[i]+Number(b.dataset.delta));});
-$("he-gold-all").addEventListener("change",e=>{state.gold.fill(e.target.checked);state.gold.forEach((v,i)=>{$("he-gold-"+i).checked=v});renderStats()});
+$("he-gold-all").addEventListener("change",e=>{state.gold.fill(e.target.checked);renderStats()});
 $("he-speed").addEventListener("change",e=>{state.speed=Number(e.target.value);renderStats();renderRevival()});
 $("he-tribe").addEventListener("change",e=>{state.tribe=e.target.value;renderStats();renderRevival()});
-$("he-reset").addEventListener("click",()=>{state.points=[0,0,0,4];state.gold.fill(false);state.points.forEach((v,i)=>{$("he-point-"+i).value=String(v);$("he-gold-"+i).checked=false});renderStats()});
+$("he-reset").addEventListener("click",()=>{state.points=[0,0,0,4];state.gold.fill(false);state.points.forEach((v,i)=>{$("he-point-"+i).value=String(v)});renderStats()});
 $("he-jump").addEventListener("change",e=>{const row=$("he-row-"+e.target.value);if(row){const wrap=$("he-scroll");wrap.scrollTop=row.offsetTop-wrap.offsetTop-wrap.querySelector("thead").offsetHeight;row.classList.add("he-selected");wrap.querySelectorAll("tr.he-selected").forEach(r=>{if(r!==row)r.classList.remove("he-selected")});}});
 renderStats();renderRevival();
 })();

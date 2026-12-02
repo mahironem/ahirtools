@@ -2,7 +2,6 @@
 #hero-reference{display:grid;gap:10px;width:100%;max-width:980px;font-size:12px}
 .he-panel{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px;min-width:0}
 .he-panel h2{font-size:14px;margin:0 0 7px}
-.he-panel h2.he-subtitle{margin-top:12px}
 .he-main{max-width:740px}
 .he-toolbar{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .he-toolbar label{display:grid;gap:3px;font-size:11px;font-weight:700;color:var(--muted)}
@@ -31,8 +30,6 @@
 .he-value,.he-cost-total{font-weight:700;color:var(--accent)}
 .he-summary{display:flex;flex-wrap:wrap;gap:5px 14px;border:1px solid var(--line);border-radius:7px;padding:6px 8px;margin-top:6px;font-size:11px;color:var(--muted)}
 .he-summary strong{color:var(--accent);font-size:13px;margin-left:3px}
-.he-production{min-width:455px;white-space:nowrap}
-.he-check{display:flex;align-items:center;gap:4px}
 #hero-reference input[type=checkbox]{width:15px;height:15px;accent-color:var(--accent);margin:0;vertical-align:middle;cursor:pointer}
 .he-note,.he-sources p{color:var(--muted);font-size:11px;line-height:1.5;margin:6px 0 0}
 .he-ability{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;font-size:12px}
@@ -49,3 +46,8 @@
 .he-sources a{color:var(--accent)}
 @media(max-width:900px){.he-grid{grid-template-columns:1fr}}
 @media(max-width:520px){.he-panel{padding:8px}.he-toolbar{gap:6px}.he-scroll{max-height:350px}}
+
+/* Single gold control and compact resource result. */
+#hero-reference .he-toolbar .he-gold-toggle{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:4px 7px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--text);font-size:12px;cursor:pointer;white-space:nowrap}
+.he-resource-value{display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.he-production-note{font-size:10px}
