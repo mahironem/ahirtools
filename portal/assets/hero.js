@@ -8,13 +8,13 @@
 "use strict";
 const root=document.getElementById("hero-reference");if(!root)return;
 const tribes=[
- {id:"romans",name:"Romalılar",cost:[130,115,180,75],ability:"Savaş gücü puanı başına +100 (diğerleri +80)."},
- {id:"teutons",name:"Cermenler",cost:[180,130,115,75],ability:"Kahramanla yağmada düşmanın sığınak koruması %20 azalır."},
- {id:"gauls",name:"Galyalılar",cost:[115,180,130,75],ability:"Atlı kahraman +5 alan/saat; hareket hızı katsayısıyla ölçeklenir."},
- {id:"egyptians",name:"Mısırlılar",cost:[115,180,130,75],ability:"Puan başına daha yüksek hammadde üretimi: dengeli 12, tek kaynak 40 (1x)."},
- {id:"huns",name:"Hunlar",cost:[180,130,115,75],ability:"Atlı kahramanın eşlik ettiği tamamen atlı ordu +3 alan/saat (1x)."},
- {id:"spartans",name:"Spartalılar",cost:null,ability:"Sparta silahlarından %50 fazla savaş gücü ve Sparta birlikleri için artan silah bonusu."},
- {id:"vikings",name:"Vikingler",cost:null,ability:"Düşman köyünün bağlılığını %5 düşürebilir; tek başına köy fethedemez."}
+ {id:"romans",name:"Romalılar",cost:[130,115,180,75],ability:"Savaş gücüne verilen her yetenek puanı kahramanın gücünü 80 yerine 100 artırır."},
+ {id:"teutons",name:"Cermenler",cost:[180,130,115,75],ability:"Yağma bonusu: kahraman yağmaya katıldığında düşmanın sığınak koruması %20 azalır."},
+ {id:"gauls",name:"Galyalılar",cost:[115,180,130,75],ability:"Atlı kahraman saatte +5 tarla hız bonusu kazanır (oyun hızına göre ölçeklenir)."},
+ {id:"egyptians",name:"Mısırlılar",cost:[115,180,130,75],ability:"Kahramanın hammadde üretimi daha yüksektir: 1x sunucuda puan başına dengeli üretimde her kaynaktan 12, tek kaynakta 40."},
+ {id:"huns",name:"Hunlar",cost:[180,130,115,75],ability:"Atlı kahramanın eşlik ettiği atlı ordular saatte +3 tarla hız bonusu kazanır (1x); orduda piyade bulunamaz."},
+ {id:"spartans",name:"Spartalılar",cost:null,ability:"Spartalı silahlarından %50 daha fazla savaş gücü kazanır; Spartalı askerler daha yüksek silah bonusları alır."},
+ {id:"vikings",name:"Vikingler",cost:null,ability:"Yöneticiler gibi düşman köyünün vatan sevgisini %5 azaltabilir. Yağmalarda da geçerlidir ancak köy fethedemez."}
 ];
 const speeds=[1,2,3,5,10],names=["Odun","Tuğla","Demir","Tahıl"],keys=["wood","clay","iron","crop"];
 const skills=["Savaş Gücü","Saldırı Bonusu","Savunma Bonusu","Hammadde"];
@@ -50,15 +50,50 @@ const skillIcons=["attack","attack","infantry-defense","total-resources"];
 const controls=i=>'<div class="he-points"><button type="button" data-skill="'+i+'" data-set="0" aria-label="'+skills[i]+' sıfırla">0</button><button type="button" data-skill="'+i+'" data-delta="-4" aria-label="'+skills[i]+' dört azalt">−4</button><input type="number" id="he-point-'+i+'" min="0" max="100" step="1" value="'+state.points[i]+'" aria-label="'+skills[i]+' puanı"><button type="button" data-skill="'+i+'" data-delta="4" aria-label="'+skills[i]+' dört artır">+4</button><button type="button" data-skill="'+i+'" data-set="100" aria-label="'+skills[i]+' maksimum">100</button></div>';
 root.innerHTML=
  '<section class="he-panel he-main"><div class="he-toolbar"><label>Sunucu <select id="he-speed">'+opts(speeds,n=>"T4.6 "+n+"x")+'</select></label><label>Kahraman seç <select id="he-tribe">'+opts(tribes,t=>t.name,t=>t.id)+'</select></label><button type="button" id="he-reset">Sıfırla</button><label class="he-gold-toggle" title="Tüm hammaddelere %25 altın üretim bonusu uygula"><input type="checkbox" id="he-gold-all"> Altın (+%25)</label></div>'+
- '<h2>Kahraman özellikleri</h2><div class="he-wrap"><table class="he-table he-skills"><thead><tr><th scope="col">Özellik</th><th scope="col">Puanlar (0–100)</th><th scope="col">Değerler</th></tr></thead><tbody>'+skills.map((n,i)=>'<tr><th scope="row">'+icon(skillIcons[i])+' '+n+'</th><td>'+controls(i)+'</td><td class="he-value" id="he-value-'+i+'"></td></tr>').join("")+'</tbody></table></div>'+
+ '<h2>Kahraman özellikleri hesaplayıcısı</h2><div class="he-wrap"><table class="he-table he-skills"><thead><tr><th scope="col">Özellik</th><th scope="col">Puanlar (0–100)</th><th scope="col">Değerler</th></tr></thead><tbody>'+skills.map((n,i)=>'<tr><th scope="row">'+icon(skillIcons[i])+' '+n+'</th><td>'+controls(i)+'</td><td class="he-value" id="he-value-'+i+'"></td></tr>').join("")+'</tbody></table></div>'+
  '<div class="he-summary" aria-live="polite"><span>Gerekli en düşük seviye <strong id="he-level"></strong></span><span>Harcanan puan <strong id="he-spent"></strong></span><span>Gerekli deneyim <strong id="he-xp"></strong></span></div>'+
  '<p class="he-note he-production-note">Hammadde: 4× değer dengeli üretimde her bir kaynağın, | sonrasındaki değer tek kaynak seçildiğinde o kaynağın saatlik üretimidir.</p><div class="he-ability"><strong id="he-ability-title"></strong><span id="he-ability"></span></div></section>'+
- '<section class="he-panel"><div class="he-toolbar he-revive-heading"><div><h2>Canlandırma maliyeti &amp; zamanı</h2><p id="he-revive-note" class="he-note"></p></div><label>Seviyeye git <select id="he-jump">'+opts(Array.from({length:100},(_,i)=>i),n=>"Seviye "+n)+'</select></label></div>'+
+ '<section class="he-panel"><div class="he-toolbar he-revive-heading"><div><h2>Canlandırma maliyeti &amp; zamanı</h2><p id="he-revive-note" class="he-note"></p></div></div>'+
  '<div class="he-wrap he-scroll" id="he-scroll" tabindex="0" aria-label="Seviyeye göre canlandırma tablosu"><table class="he-table he-revival"><thead><tr><th scope="col">Seviye</th>'+resHeads()+'<th scope="col">'+icon("total-resources")+' Toplam</th><th scope="col">'+icon("clock")+' Süre</th><th scope="col">Deneyim</th></tr></thead><tbody id="he-revival"></tbody></table></div>'+
  '<p class="he-note">0–99 seviyeleri gösterilir. Deneyim sütunu ilgili seviyeye ulaşmak için gereken toplam XP’dir (Kirilloid referansı). Canlandırma süresi resmî formülle hesaplanır: min(seviye + 1, 24) / aşağı yuvarla(hız/3 + 1), saat. Maliyet katsayıları yalnızca doğrulanmış kabileler için gösterilir. 99 üzeri seviyelerde farklı süre kuralı bulunur.</p></section>'+
- '<div class="he-grid">'+
- panel("Kabileye özel kahraman avantajları",table(["Kabile","Pasif özellik"],tribes.map(t=>[t.name,t.ability])))+
- panel("Temel kahraman bilgileri",table(["Özellik","Değer"],[["Başlangıç seviyesi","0"],["Başlangıç puanı","4 (hammaddeye atanmış)"],["Seviye başına yeni puan","+4"],["Özellik başına üst sınır","100"],["Dört özelliğin toplam sınırı","400"],["Temel savaş gücü","100"],["Saldırı / savunma bonusu üst sınırı","%20 / %20"],["Doğal can yenilenmesi","%10 / gün"],["Seviye atlama","Can tamamen yenilenir (ölü kahramanı canlandırmaz)"],["Savaş deneyimi","Öldürülen düşman birliğinin tahıl tüketimi başına 1 XP (savunmada paylaşılır)"],["Vaha yuvası açılan konak seviyeleri","10 · 15 · 20"],["Kahraman tek başına yağma taşıması","0"]]))+'</div>'+
+ '<div class="he-grid he-reference-grid">'+
+ panel("Kabileye özel kahraman avantajları",table(["Kabile","Kahraman yeteneği"],tribes.map(t=>[t.name,t.ability])))+
+ panel("Kahraman Özellikleri",table(["Özellik","Etkisi"],[
+ [icon("attack")+" Savaş gücü","Kahramanın kendi saldırı ve savunma değerlerini artırır. Atı yoksa piyade, atı varsa süvari sayılır."],
+ [icon("attack")+" Saldırı bonusu","Her puan, ordunun saldırı değerini %0,2 artırır; üst sınır %20’dir. Yalnızca kahraman saldırıya katıldığında uygulanır."],
+ [icon("infantry-defense")+" Savunma bonusu","Kahramanla birlikte savunma yapan kendi askerlerinin savunmasını puan başına %0,2 (en fazla %20) artırır. Askerlerin bağlı olduğu köy önemli değildir; müttefik askerler etkilenmez."],
+ [icon("total-resources")+" Hammadde","Kahramanın bağlı olduğu köyün hammadde üretimini artırır. Tek bir kaynak seçilebilir veya üretim dört kaynak arasında dağıtılabilir. Tercih istenildiğinde değiştirilebilir."]
+ ]))+
+ panel("Temel kahraman bilgileri",table(["Özellik","Açıklama"],[
+ ["Başlangıç seviyesi","0"],
+ ["Başlangıç puanı","4 (hammaddeye atanmış)"],
+ ["Seviye başına yeni puan","+4"],
+ ["Temel savaş gücü","100"],
+ ["Doğal can yenilenmesi","%10 / gün"],
+ ["Seviye atlama","Can tamamen yenilenir (ölü kahramanı canlandırmaz)."],
+ ["Savaş deneyimi","Öldürülen düşman birliğinin tahıl tüketimi başına 1 XP; savunmada paylaştırılır."],
+ ["Kahramanı taşımak","Kahraman kendi diğer köylerine normal askerler gibi destek olarak gönderilebilir."],
+ ["Merkez köyü değiştirme","1. Kahramanı kendi köyüne destek olarak gönder. <br>2. Göndermeden önce “Merkez köyü değiştir” seçeneğini işaretle. <br>3. Ulaştığında kahraman yeni köye bağlanır ve oradan kontrol edilir."],
+ ["Hareket hızı","Eşyalar ve bonuslar hızı etkiler; birlikte hareket eden bir grup en yavaş birimin hızıyla sınırlıdır."],
+ ["Kahraman Konağı","Yakındaki vahaları görmeyi ve fethetmeyi sağlar. 10, 15 ve 20. seviyelerde birer yeni vaha yuvası açılır. Fethedilen her vaha bağlı köye hammadde üretim bonusu verir."],
+ ["Macera konumları","Maceralar başkentin ve Kahraman Konağı bulunan köylerin çevresinde oluşabilir. 20 Kasım 2025 ve sonrasında başlayan dünyalarda her köyden maceraya aynı seyahat süresiyle gidilebilir."],
+ ["Yağma taşıma kapasitesi","Kahraman tek başına yağmadan hammadde taşıyamaz; beraberindeki askerler kendi taşıma kapasiteleriyle kaynak taşır."],
+ ["Yağma bonusu eşyaları","Bu eşyaların etkisi yalnızca kahramanla birlikte seyahat eden askerlere uygulanır."],
+ ["Sağlık","Savaş ve maceralar kahramanın canını azaltabilir. Sağlık durumunu düzenli kontrol et."]
+ ]))+
+ '<section class="he-panel he-experience"><h2>Kahraman Deneyimi</h2>'+
+ table(["Konu","Açıklama"],[
+ ["XP kazanma yolları","Savaşlar, maceralar, günlük görevler, görev sistemi ve bazı kahraman eşyaları XP kazandırır."],
+ ["Seviye atlama","Bir sonraki XP eşiğine ulaşınca 4 yeni özellik puanı kazanılır ve kahramanın canı tamamen yenilenir."],
+ ["Savaşlarda XP","Öldürülen düşman askerlerinin her 1 tahıl tüketimi 1 XP kazandırır."],
+ ["Saldırı savaşları","Kahraman saldırıya katılırsa öldürülen düşman askerlerinin toplam tahıl tüketimi kadar XP kazanır. Savaş kaybedilse veya kahraman savaşta ölse bile XP kazanılır."],
+ ["Savunma savaşları","XP, savunan kahramanların beraberindeki orduların tahıl tüketimi payına göre bölüşülür. Sonuçlar en yakın tam sayıya yuvarlanır."]
+ ])+
+ '<h3>Örnek 1 – Yalnızca kahramanlar</h3><p class="he-note">10 Toytatın Şimşeği ve 10 Falanks kaybedilir: toplam 30 XP. Savunmadaki 10 kahramanın her biri 6 tahıl tüketir; başka asker yoktur.</p>'+
+ table(["Savunan","Tahıl tüketimi","XP payı","Kazanılan XP"],[["Her kahraman (10 kişi)","6","%10","3"],["Toplam","60","%100","30"]])+
+ '<h3>Örnek 2 – Karışık savunma</h3><p class="he-note">Aynı saldırıda 30 XP dağıtılır. İki kahraman ve 88 Falanksın toplam tahıl tüketimi 100’dür.</p>'+
+ table(["Savunan","Tahıl tüketimi","XP payı","Kazanılan XP"],[["Kahraman 1 (tek başına)","6","%6","2"],["Kahraman 2 + 88 Falanks","94","%94","28"],["Toplam","100","%100","30"]])+
+ '<p class="he-note he-xp-links">İlgili rehberler: <a href="https://support.travian.com/articles/46" target="_blank" rel="noopener noreferrer">Maceralar</a> · <a href="https://support.travian.com/articles/16" target="_blank" rel="noopener noreferrer">Günlük görevler</a> · <a href="https://support.travian.com/articles/17" target="_blank" rel="noopener noreferrer">Görev sistemi</a> · <a href="https://support.travian.com/articles/89" target="_blank" rel="noopener noreferrer">Kahraman eşyaları</a> · <a href="https://support.travian.com/articles/45" target="_blank" rel="noopener noreferrer">Kahramana genel bakış</a> · <a href="https://support.travian.com/articles/49" target="_blank" rel="noopener noreferrer">Kahraman deneyimi</a></p></section></div>'+
  '<section class="he-panel he-sources"><h2>Kaynaklar</h2><p>Travian: Legends standart referansı. Özel oyun dünyalarında kurallar değişebilir. Canlandırma maliyetleri Kirilloid’in açık modeline göre hesaplanır; yeni kabilelerin katsayıları doğrulanmadığından boş bırakılır. Üretim değerleri eski model yerine güncel resmî rehberden alınmıştır.</p><div><a href="https://support.travian.com/en/articles/45-hero-overview" target="_blank" rel="noopener noreferrer">Kahraman özellikleri</a> · <a href="https://support.travian.com/en/articles/141-hero-in-the-early-game" target="_blank" rel="noopener noreferrer">Üretim</a> · <a href="https://support.travian.com/en/articles/47-hero-health-and-revival" target="_blank" rel="noopener noreferrer">Canlandırma</a> · <a href="https://support.travian.com/en/articles/49-hero-experience" target="_blank" rel="noopener noreferrer">Deneyim</a> · <a href="https://support.travian.com/en/articles/20-game-versions-and-speed" target="_blank" rel="noopener noreferrer">Sunucu hızları</a> · <a href="https://github.com/kirilloid/travian/blob/master/src/model/t4/hero.ts" target="_blank" rel="noopener noreferrer">Kirilloid maliyet modeli</a> · <a href="https://github.com/kirilloid/travian/blob/master/src/model/t4.fs/hero.ts" target="_blank" rel="noopener noreferrer">Mısır / Hun modeli</a></div></section>';
 const $=id=>document.getElementById(id);
 function renderStats(){
@@ -90,6 +125,5 @@ $("he-gold-all").addEventListener("change",e=>{state.gold.fill(e.target.checked)
 $("he-speed").addEventListener("change",e=>{state.speed=Number(e.target.value);renderStats();renderRevival()});
 $("he-tribe").addEventListener("change",e=>{state.tribe=e.target.value;renderStats();renderRevival()});
 $("he-reset").addEventListener("click",()=>{state.points=[0,0,0,4];state.gold.fill(false);state.points.forEach((v,i)=>{$("he-point-"+i).value=String(v)});renderStats()});
-$("he-jump").addEventListener("change",e=>{const row=$("he-row-"+e.target.value);if(row){const wrap=$("he-scroll");wrap.scrollTop=row.offsetTop-wrap.offsetTop-wrap.querySelector("thead").offsetHeight;row.classList.add("he-selected");wrap.querySelectorAll("tr.he-selected").forEach(r=>{if(r!==row)r.classList.remove("he-selected")});}});
 renderStats();renderRevival();
 })();
