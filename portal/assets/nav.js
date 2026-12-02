@@ -473,7 +473,7 @@ window.AHIR_PORTAL = {
           "path": "/portal/tablolar/kahraman-esyalari/",
           "title": "Kahraman Eşyaları",
           "icon": "crown",
-          "status": "planned"
+          "status": "available"
         },
         {
           "id": "p-tablolar-kabileler",
@@ -1226,10 +1226,10 @@ window.AHIR_PORTAL = {
       "id": "p-tablolar-kahraman-esyalari",
       "path": "/portal/tablolar/kahraman-esyalari/",
       "title": "Kahraman Eşyaları",
-      "description": "Eşya etkileri ve bonuslar.",
+      "description": "Dinamik eşya kataloğu, kademeler, kabile silahları ve bonuslar.",
       "icon": "crown",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Tablolar"
     },
     {
