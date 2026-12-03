@@ -1,0 +1,17 @@
+"use strict";
+const assert=require("node:assert/strict");
+const {parseMapSql,TRIBES}=require("../lib/map-sql");
+const sample="INSERT INTO \x60x_world\x60 VALUES (22028,173,146,5,31912,'Natars 173|146',1,'Natars',0,\"\",498,NULL,FALSE,NULL,NULL,NULL);";
+const special="INSERT INTO \x60x_world\x60 VALUES (36772,-80,109,6,9260,'LilaS',1744,'ashko',2,'UU #',948,'Venedae',TRUE,FALSE,FALSE,162);";
+const old="INSERT INTO x_world VALUES (11,2,-3,7,12,'O\\'Brien, (köy)',2,'A',0,'',10);";
+const a=parseMapSql(sample)[0];
+assert.equal(a.village_id,31912);assert.equal(a.tile_id,22028);assert.equal(a.is_capital,false);assert.equal(a.is_city,null);
+const s=parseMapSql(special)[0];assert.equal(s.x,-80);assert.equal(s.region,"Venedae");assert.equal(s.victory_points,162);assert.equal(s.is_capital,true);
+assert.equal(parseMapSql(old)[0].village_name,"O'Brien, (köy)");
+assert.equal(parseMapSql(old)[0].victory_points,null);
+assert.equal(parseMapSql("\uFEFF"+sample+"\r\n"+special).length,2);
+assert.equal(parseMapSql(sample.slice(0,-1)+","+special.slice(special.indexOf("VALUES")+6)).length,2);
+assert.equal(parseMapSql(sample.replace("'Natars'","'Nat''ars'"))[0].player_name,"Nat'ars");
+assert.equal(TRIBES[6],"Mısır");assert.equal(TRIBES[7],"Hun");
+for(const bad of ["", "<html>error</html>",sample.slice(0,-1),sample+sample,sample+" DROP TABLE x_world;",sample.replace(",5,31912",",99,31912"),sample.replace(",498,",",-1,"),sample.replace(",FALSE,",",'FALSE',"),sample.replace(",498,",",'498',"),sample.replace(",498,",",2147483648,")])assert.throws(()=>parseMapSql(bad));
+console.log("map.sql parser: all fixtures passed");
