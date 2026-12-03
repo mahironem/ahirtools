@@ -292,13 +292,6 @@ window.AHIR_PORTAL = {
           "status": "available"
         },
         {
-          "id": "p-hesaplayicilar-savas-simulatoru",
-          "path": "/portal/hesaplayicilar/savas-simulatoru/",
-          "title": "Savaş Simülatörü",
-          "icon": "scale",
-          "status": "planned"
-        },
-        {
           "id": "p-hesaplayicilar-mesafe-varis",
           "path": "/portal/hesaplayicilar/mesafe-varis/",
           "title": "Mesafe Hesaplayıcı",
@@ -318,13 +311,6 @@ window.AHIR_PORTAL = {
           "title": "Reisleme Hesaplayıcı",
           "icon": "flag",
           "status": "available"
-        },
-        {
-          "id": "p-hesaplayicilar-asker-egitim-suresi",
-          "path": "/portal/hesaplayicilar/asker-egitim-suresi/",
-          "title": "Asker Eğitim Süresi",
-          "icon": "clock",
-          "status": "planned"
         },
         {
           "id": "p-hesaplayicilar-kaynak-uretimi",
@@ -983,16 +969,6 @@ window.AHIR_PORTAL = {
       "section": "Hesaplayıcılar"
     },
     {
-      "id": "p-hesaplayicilar-savas-simulatoru",
-      "path": "/portal/hesaplayicilar/savas-simulatoru/",
-      "title": "Savaş Simülatörü",
-      "description": "Asker bileşimleri ve olası savaş sonuçları.",
-      "icon": "scale",
-      "kind": "page",
-      "status": "planned",
-      "section": "Hesaplayıcılar"
-    },
-    {
       "id": "p-hesaplayicilar-mesafe-varis",
       "path": "/portal/hesaplayicilar/mesafe-varis/",
       "title": "Mesafe Hesaplayıcı",
@@ -1020,16 +996,6 @@ window.AHIR_PORTAL = {
       "icon": "flag",
       "kind": "page",
       "status": "available",
-      "section": "Hesaplayıcılar"
-    },
-    {
-      "id": "p-hesaplayicilar-asker-egitim-suresi",
-      "path": "/portal/hesaplayicilar/asker-egitim-suresi/",
-      "title": "Asker Eğitim Süresi",
-      "description": "Eğitim binalarına göre süreler.",
-      "icon": "clock",
-      "kind": "page",
-      "status": "planned",
       "section": "Hesaplayıcılar"
     },
     {

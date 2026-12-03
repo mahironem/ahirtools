@@ -41,36 +41,72 @@
   function statCard(icon,val,label){
     return '<div class="metric">' + ico(icon) + '<div class="metric-value">' + esc(val) + '</div><div class="metric-label">' + esc(label) + '</div></div>';
   }
+  const homeSlides=[
+    {icon:"swords",label:"TRAVIAN İÇİN TEK PLATFORM",title:"Birliğin için <em>daha akıllı</em> bir merkez.",description:"Operasyonlarını planla, ordularını hazırla ve oyun içindeki kararlarını verilerle destekle. Travian araçları tek bir çalışma alanında."},
+    {icon:"shield",label:"SALDIRI VE SAVUNMA ORDULARI",title:"Ordunu <em>hesapla,</em> gücünü bil.",description:"Eğitim süresini, hammadde maliyetlerini ve ordu gücünü karşılaştır. Kabilene ve bonuslarına uygun orduyu planla."},
+    {icon:"crosshair",label:"MESAFE VE ASKER KİTLEME",title:"Her <em>saniye</em> önemli.",description:"Mesafeleri, varış saatlerini ve hız bonuslarını hesapla. Rakibin dönüşüne yönelik kilit zamanını belirle."},
+    {icon:"sprout",label:"SAATLİK ÜRETİM VE TARLALI KÖY GELİŞTİRME",title:"Her yatırımın <em>değerini</em> bil.",description:"Köyünün üretimini hesapla, vaha ve bina bonuslarını dene. En kısa geri dönüş süresine göre gelişim planını oluştur."},
+    {icon:"book-open",label:"TRAVIAN TABLOLARI",title:"Bilgi, <em>en güçlü</em> aracın.",description:"Askerleri, binaları, vahaları, kahramanı ve eşyalarını incele. İhtiyacın olan oyun verilerine tek yerden ulaş."},
+    {icon:"flag",label:"REİSLEME HESAPLAYICI",title:"Fetihlerini <em>planlayarak</em> ilerle.",description:"Reis sayısını, festival etkilerini ve saldırı dalgalarını karşılaştır; vatan sevgisindeki düşüşü ve tahmini fetih şansını hesapla."}
+  ];
   function homeContent(){
-    const highlights = ['birlik','yagma','harita','hesaplayicilar','tablolar','hesap'];
-    const cards = highlights.map(sl => byPath('/portal/'+sl+'/')).filter(Boolean);
-    const working = data.pages.filter(p=>p.status === 'existing');
-    return '<section class="hero"><div class="hero-sheen"></div><div class="hero-copy">' +
-      '<span class="eyebrow">' + ico('sparkles') + ' AHIRTOOLS YENİ PLATFORM ÖNİZLEMESİ</span>' +
-      '<h1>Birliğin için <em>daha akıllı</em> bir merkez.</h1>' +
-      '<p>Operasyonları planla, oyuncuları koordine et, haritayı analiz et. ' +
-      'Travian araçlarını tek bir modern çalışma alanında bir araya getiriyoruz.</p>' +
-      '<div class="hero-actions"><a class="button primary" href="/portal/birlik/">' + ico('shield') + ' Birlik Yönetimi</a>' +
-      '<a class="button subtle" href="/" target="_blank" rel="noopener">' + ico('external-link') + ' Mevcut Çalışan Panel</a></div>' +
-      '</div><div class="hero-symbol" aria-hidden="true">' + ico('swords') + '</div></section>' +
-      '<section class="metrics">'+statCard('panels-top-left','8','Ana modül')+
-      statCard('layers','2','Birlik yönetim modeli')+
-      statCard('check-circle-2',String(working.length),'Mevcut çalışan araç')+
-      statCard('shield-check','Ayrı','Test ortamı')+'</section>' +
-      '<section class="section-block"><div class="section-title"><div><span class="eyebrow">KEŞFET</span><h2>İhtiyacın olan araçlar, tek platformda</h2></div>' +
-      '<span class="subtle-text">Menüleri açarak tüm alt sayfaları görebilirsin.</span></div>' +
-      '<div class="tools-grid">'+cards.map(smallCard).join("")+'</div></section>' +
-      '<section class="section-block"><div class="section-title"><div><span class="eyebrow">ÇALIŞAN SİSTEM</span><h2>Mevcut araçlarımız</h2></div></div>' +
-      '<div class="working-strip">'+working.map(p=>'<a class="working-item" href="'+pageUrl(p)+'">'+ico(p.icon)+
-      '<span>'+esc(p.title)+'</span>'+ico('arrow-right')+'</a>').join('')+'</div>' +
-      '<p class="inline-info">' + ico('info') + ' Bu önizleme yalnızca yeni gezinme yapısını gösterir. ' +
-      'Çalışan dört modül geçiş tamamlanana kadar eski panelde kullanılmaya devam eder.</p></section>' +
-      '<section class="planning-grid"><div class="feature-panel"><div class="feature-icon">'+ico('globe')+'</div><h3>Sunucu seçimi</h3>' +
-      '<p>Her kullanıcı oynadığı dünyayı seçebilecek. Ordu, harita ve operasyon verileri birbirine karışmayacak.</p>' +
-      '<a href="/portal/hesap/oyun-dunyalarim/">Yol haritasını gör '+ico('arrow-right')+'</a></div>' +
-      '<div class="feature-panel"><div class="feature-icon">'+ico('chart-no-axes-combined')+'</div><h3>7–8 günlük harita geçmişi</h3>' +
-      '<p>Günlük nüfus farklarıyla pasif oyuncu adayları ve gelişim trendleri keşfedilebilecek.</p>' +
-      '<a href="/portal/yagma/pasif-oyuncu-ara/">Yol haritasını gör '+ico('arrow-right')+'</a></div></section>';
+    const sections=data.sections.map(s=>{
+      const items=[...s.items,...s.subgroups.flatMap(g=>g.items)];
+      return {...s,available:items.filter(p=>p.status==="available").length,existing:items.filter(p=>p.status==="existing").length};
+    });
+    const available=sections.reduce((n,s)=>n+s.available,0),existing=sections.reduce((n,s)=>n+s.existing,0);
+    const cards=sections.map(s=>{
+      const count=s.available+s.existing;
+      const badge=count?'<span class="status-tag existing">'+count+' çalışan araç</span>':'<span class="status-tag planned">Geliştiriliyor</span>';
+      const note=s.existing?'<span class="home-card-note">'+s.existing+' araç eski panelde çalışıyor</span>':s.available?'<span class="home-card-note">Kullanıma hazır</span>':'<span class="home-card-note">0 çalışan araç</span>';
+      return '<a href="'+esc(s.path)+'" class="tool-card"><div class="tool-top">'+ico(s.icon)+badge+'</div><div class="tool-title">'+esc(s.title)+'</div><p>'+esc(s.description)+'</p>'+note+'<span class="tool-link">Sayfayı aç '+ico('arrow-up-right')+'</span></a>';
+    }).join("");
+    const first=homeSlides[0];
+    return '<section class="hero home-hero" id="home-hero" aria-label="AhirTools tanıtımı" aria-roledescription="slayt gösterisi"><div class="hero-sheen"></div><div class="hero-copy" id="home-slide-copy" aria-live="off">'+
+      '<span class="eyebrow" id="home-slide-label">'+ico('sparkles')+' '+esc(first.label)+'</span><h1 id="home-slide-title">'+first.title+'</h1><p id="home-slide-description">'+esc(first.description)+'</p></div>'+
+      '<div class="hero-symbol" id="home-slide-symbol" aria-hidden="true">'+ico(first.icon)+'</div>'+
+      '<div class="home-slide-controls"><div class="home-slide-dots" role="group" aria-label="Tanıtım slaytları">'+homeSlides.map((s,i)=>'<button type="button" data-home-slide="'+i+'" aria-label="'+(i+1)+'. slayt: '+esc(s.label)+'" aria-pressed="'+(i===0)+'"></button>').join("")+'</div><div class="home-slide-buttons"><button type="button" id="home-prev" aria-label="Önceki slayt">'+ico('chevron-left')+'</button><button type="button" id="home-pause" aria-label="Slaytları duraklat">'+ico('pause')+'</button><button type="button" id="home-next" aria-label="Sonraki slayt">'+ico('chevron-right')+'</button></div></div></section>'+
+      '<section class="metrics home-metrics">'+statCard('panels-top-left',sections.length,'Ana modül')+statCard('check-circle-2',available,'Portalda çalışan araç')+statCard('layers',existing,'Eski panelde çalışan araç')+'</section>'+
+      '<section class="section-block home-discover"><div class="section-title"><div><span class="eyebrow">KEŞFET</span><h2>İhtiyacın olan araçlar, tek platformda</h2></div><span class="subtle-text">Menüleri açarak tüm alt sayfaları görebilirsin.</span></div><div class="tools-grid home-tools-grid">'+cards+'</div></section>';
+  }
+  function initHomeSlides(){
+    const hero=document.getElementById("home-hero");if(!hero)return;
+    const dots=Array.from(hero.querySelectorAll("[data-home-slide]"));
+    const pause=document.getElementById("home-pause");
+    const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let index=0,playing=!reduced,timer=null,hover=false,focused=false;
+    function show(i){
+      index=(i+homeSlides.length)%homeSlides.length;
+      const slide=homeSlides[index];
+      document.getElementById("home-slide-label").innerHTML=ico("sparkles")+" "+esc(slide.label);
+      document.getElementById("home-slide-title").innerHTML=slide.title;
+      document.getElementById("home-slide-description").textContent=slide.description;
+      document.getElementById("home-slide-symbol").innerHTML=ico(slide.icon);
+      dots.forEach((d,j)=>d.setAttribute("aria-pressed",String(j===index)));
+      if(window.lucide)window.lucide.createIcons();
+    }
+    function schedule(){
+      if(timer!==null){clearInterval(timer);timer=null;}
+      if(playing&&!hover&&!focused&&!document.hidden)timer=setInterval(()=>show(index+1),6500);
+    }
+    function updatePause(){
+      pause.setAttribute("aria-label",playing?"Slaytları duraklat":"Slaytları oynat");
+      pause.innerHTML=ico(playing?"pause":"play");
+      document.getElementById("home-slide-copy").setAttribute("aria-live",playing?"off":"polite");
+      if(window.lucide)window.lucide.createIcons();
+      schedule();
+    }
+    function manual(i){playing=false;show(i);updatePause();}
+    dots.forEach((d,i)=>d.addEventListener("click",()=>manual(i)));
+    document.getElementById("home-prev").addEventListener("click",()=>manual(index-1));
+    document.getElementById("home-next").addEventListener("click",()=>manual(index+1));
+    pause.addEventListener("click",()=>{playing=!playing;updatePause();});
+    hero.addEventListener("mouseenter",()=>{hover=true;schedule();});
+    hero.addEventListener("mouseleave",()=>{hover=false;schedule();});
+    hero.addEventListener("focusin",()=>{focused=true;schedule();});
+    hero.addEventListener("focusout",e=>{if(!hero.contains(e.relatedTarget)){focused=false;schedule();}});
+    document.addEventListener("visibilitychange",schedule);
+    updatePause();
   }
   function listing(items,intro){
     return '<div class="content-intro"><p>'+esc(intro || 'Bu bölümdeki araçlar ayrı adreslerle erişilebilir olacak.')+'</p></div>' +
@@ -142,7 +178,7 @@
   }
   root.innerHTML='<div class="app-shell">' +
     '<div class="scrim" id="scrim"></div><aside class="sidebar" id="sidebar">' +
-      '<a class="brand" href="/portal/" aria-label="AhirTools ana sayfa"><img class="brand-logo" src="/portal/assets/ahirtools-logo.webp" alt="AhirTools" width="250" height="100"></a>'+
+      '<a class="brand" href="/portal/" aria-label="AhirTools ana sayfa"><img class="brand-logo" src="/portal/assets/ahirtools-logo.webp" alt="AhirTools" width="210" height="84"></a>'+
       '<div class="sidebar-scroll">'+menu()+'</div>'+
       '<div class="sidebar-footer"><div class="preview-mark">'+ico('flask-conical')+' <span>Platform önizlemesi</span></div>'+
       '<a href="/portal/hesap/yardim/" class="footer-link">'+ico('circle-help')+' Yardım ve geri bildirim</a></div>'+
@@ -175,4 +211,5 @@
     applyTheme(document.documentElement.dataset.theme==="light"?"dark":"light");
   });
   if(window.lucide)window.lucide.createIcons();
+  if(page.kind==="home")initHomeSlides();
 })();
