@@ -86,6 +86,7 @@
     if(page.id === "p-hesaplayicilar-reisleme") return '<div id="conquest-calculator"></div>';
     if(page.id === "p-hesaplayicilar-saldiri-ordusu") return '<div id="offense-calculator"></div>';
     if(page.id === "p-hesaplayicilar-savunma-ordusu") return '<div id="defense-calculator"></div>';
+    if(page.id === "p-hesaplayicilar-kaynak-uretimi") return '<div id="crop-planner"></div>';
     if(page.id === "p-tablolar-kahraman-esyalari") return '<div id="hero-items-reference"></div>';
     if(page.kind === "home") return homeContent();
     if(page.kind === "section"){

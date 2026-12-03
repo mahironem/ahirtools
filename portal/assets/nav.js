@@ -329,9 +329,9 @@ window.AHIR_PORTAL = {
         {
           "id": "p-hesaplayicilar-kaynak-uretimi",
           "path": "/portal/hesaplayicilar/kaynak-uretimi/",
-          "title": "Kaynak Üretimi",
+          "title": "Tarlalı Köy Geliştirme",
           "icon": "sprout",
-          "status": "planned"
+          "status": "available"
         }
       ]
     },
@@ -1035,11 +1035,11 @@ window.AHIR_PORTAL = {
     {
       "id": "p-hesaplayicilar-kaynak-uretimi",
       "path": "/portal/hesaplayicilar/kaynak-uretimi/",
-      "title": "Kaynak Üretimi",
-      "description": "Üretim ve bonus tahminleri.",
+      "title": "Tarlalı Köy Geliştirme",
+      "description": "Tahıl üretimini en kısa geri dönüş sürelerine göre geliştirme planı.",
       "icon": "sprout",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Hesaplayıcılar"
     },
     {
