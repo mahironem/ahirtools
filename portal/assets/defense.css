@@ -72,9 +72,7 @@
 .of-army th:not(:last-child){width:9%}
 .of-army td{font-size:11px}
 
-/* Keep both training queues aligned; Roman trough occupies its own short row. */
+/* Keep both training queues aligned; Roman trough occupies its own aligned row. */
 .of-queue-row{grid-template-columns:minmax(112px,.8fr) minmax(0,2fr)}
-#defense-calculator .of-trough-row>.of-level{display:contents}
-#defense-calculator .of-trough-row>.of-level>span{padding:3px 4px;border-right:1px solid var(--line)}
-#defense-calculator .of-trough-row .of-level-input{justify-content:flex-start;padding:3px 6px}
+/* Use the same stacked label and level controls as the other buildings; leave the second cell empty. */
 @container(max-width:460px){.of-queue-row{grid-template-columns:repeat(2,minmax(0,1fr))}.of-queue-row:not(.of-trough-row)>.of-level{grid-column:1/-1;border-right:0}.of-queue-row.of-trough-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
