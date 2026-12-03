@@ -14,3 +14,19 @@
 .cp-table-wrap{overflow:auto;max-height:58vh;border:1px solid var(--line);border-radius:6px}
 .cp-table{width:100%;min-width:780px;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}.cp-table th,.cp-table td{padding:5px 7px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.cp-table th{position:sticky;top:0;background:var(--panel2);z-index:1;white-space:normal}.cp-table :is(th,td):nth-child(2){text-align:left;white-space:normal;min-width:155px}.cp-table td:nth-child(3){font-size:10px;color:var(--muted)}.cp-table tbody tr:nth-child(even){background:var(--panel2)}.cp-table tbody tr.cp-bonus{background:var(--accentbg)}.cp-gain{color:var(--accent)}.cp-icon{width:18px;height:18px;object-fit:contain}#cp-error{color:#d45b4b;font-weight:600}
 @media(max-width:650px){.cp-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-table-wrap{max-height:65vh}}
+
+#crop-planner [hidden]{display:none!important}
+.cp-mode-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:9px;padding:4px;background:var(--panel2);border:1px solid var(--line);border-radius:7px}
+#crop-planner .cp-mode-switch button{cursor:pointer;font-weight:700;padding:7px 10px;background:transparent;border-color:transparent}
+#crop-planner .cp-mode-switch button[aria-pressed=true]{background:var(--accentbg);color:var(--accent);border-color:var(--accent)}
+.cp-common,.cp-existing{border:1px solid var(--line);border-radius:7px;padding:8px;margin-bottom:8px}
+#crop-planner :is(.cp-common,.cp-existing) h3{font-size:13px;margin:0 0 7px;line-height:1.3;color:var(--text)}
+.cp-existing{background:var(--panel2);border-left:3px solid var(--accent)}
+.cp-owned{display:flex;flex-wrap:wrap;align-items:center;gap:5px 15px;padding-top:6px;border-top:1px solid var(--line)}
+.cp-mode-note{margin:5px 0 8px;color:var(--muted);font-size:11px}
+#crop-planner .cp-icon{display:inline-block;width:21px;height:21px;vertical-align:middle;object-fit:contain;flex:none;margin-right:4px}
+#crop-planner .cp-field>span{display:flex;align-items:center}
+.cp-mill{background:url('/portal/assets/building-art-v3/atlas.webp') 33.33333% center/1000% 100% no-repeat}
+.cp-water{background:url('/portal/assets/building-art-v5/atlas.webp') 100% center/400% 100% no-repeat}
+#crop-planner .cp-check input{width:14px;height:14px;flex:0 0 14px}
+@media(max-width:450px){#crop-planner .cp-mode-switch button{font-size:11px;padding:6px 3px}}
