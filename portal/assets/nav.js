@@ -462,13 +462,6 @@ window.AHIR_PORTAL = {
           "status": "available"
         },
         {
-          "id": "p-tablolar-kabileler",
-          "path": "/portal/tablolar/kabileler/",
-          "title": "Kabileler",
-          "icon": "flag",
-          "status": "planned"
-        },
-        {
           "id": "p-tablolar-vahalar",
           "path": "/portal/tablolar/vahalar/",
           "title": "Vahalar",
@@ -1196,16 +1189,6 @@ window.AHIR_PORTAL = {
       "icon": "crown",
       "kind": "page",
       "status": "available",
-      "section": "Tablolar"
-    },
-    {
-      "id": "p-tablolar-kabileler",
-      "path": "/portal/tablolar/kabileler/",
-      "title": "Kabileler",
-      "description": "Kabile özellikleri ve karşılaştırmalar.",
-      "icon": "flag",
-      "kind": "page",
-      "status": "planned",
       "section": "Tablolar"
     },
     {
