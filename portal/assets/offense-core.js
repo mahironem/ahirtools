@@ -11,7 +11,8 @@ const perc=[0,2,4,6,8,10];
 function trainingTime(u,level,o){
  if(!level)return null;
  let t=u.t*Math.pow(.9,level-1)/o.speed*(1-o.recruit/100)*o.artifact;
- if(u.building===o.helmetType)t*=1-o.helmet/100;
+ const helmet=o.helmets? (o.helmets[u.building]??0):(u.building===o.helmetType?o.helmet:0);
+ t*=1-helmet/100;
  if(o.tribe==="romans"&&u.building==="stable")t*=1-o.trough/100;
  return Math.max(1,Math.round(t));
 }
@@ -27,7 +28,7 @@ function attack(u,o,weapon){
 function calculate(data,items,o){
  const tribe=data.tribes.find(t=>t.id===o.tribe&&t.playable);
  if(!tribe||!allowed(o.speed,[1,2,3,5,10])||!Number.isFinite(o.hours)||o.hours<=0||o.hours>8766*999)throw Error("Geçersiz süre veya sunucu.");
- if(![o.smithy,o.trough,o.brewery].every(v=>allowed(v,levels))||![o.recruit,o.metal].every(v=>allowed(v,perc))||!allowed(o.helmet,[0,10,15,20])||!allowed(o.helmetType,["none","barracks","stable"])||!allowed(o.artifact,[1,.75,.5,1.5,2])||!allowed(o.diet,[1,.75,.5])||!Number.isFinite(o.hero)||o.hero<0||o.hero>20)throw Error("Geçersiz bonus.");
+ if(![o.smithy,o.trough,o.brewery].every(v=>allowed(v,levels))||![o.recruit,o.metal].every(v=>allowed(v,perc))||!(o.helmets?["barracks","stable"].every(k=>allowed(o.helmets[k],[0,10,15,20])):allowed(o.helmet,[0,10,15,20])&&allowed(o.helmetType,["none","barracks","stable"]))||!allowed(o.artifact,[1,.75,.5,1.5,2])||!allowed(o.diet,[1,.75,.5])||!Number.isFinite(o.hero)||o.hero<0||o.hero>20)throw Error("Geçersiz bonus.");
  const units=tribe.units.slice(0,8),byId=Object.fromEntries(units.map(u=>[u.id,u]));
  const weapon=items.flat().find(x=>x.id===o.weapon&&x.tribe===o.tribe&&x.cat==="weapons");
  const duration=Math.floor(o.hours*3600),counts=Object.fromEntries(units.map(u=>[u.id,0])),costs=[0,0,0,0],rows=[];
