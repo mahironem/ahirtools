@@ -66,3 +66,8 @@
 @container(max-width:680px){.of-layout{grid-template-columns:minmax(0,1fr)}.of-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#of-summary{border-top:0;border-left:1px solid var(--line)}}
 @container(max-width:460px){.of-queue-row{grid-template-columns:repeat(2,minmax(0,1fr))}.of-distribution,.of-single{grid-column:1/-1;border-top:1px solid var(--line)}.of-bonus-grid{grid-template-columns:1fr}.of-bonus-grid>*:nth-child(odd){border-right:0}.of-bonus-grid>*:nth-last-child(2):nth-child(odd){border-bottom:1px solid var(--line)}.of-results{grid-template-columns:1fr}#of-summary{border-left:0;border-top:2px solid var(--line)}}
 @media(pointer:coarse){#offense-calculator :is(select,input[type=number],button){min-height:32px}}
+
+/* Keep the complete, canonical ten-slot roster legible at narrow widths. */
+.of-army{min-width:330px}
+.of-army th:not(:last-child){width:9%}
+.of-army td{font-size:11px}
