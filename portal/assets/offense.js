@@ -54,7 +54,7 @@ function drawBonuses(){
  const training=field("Asker Eğitme Tılsımı","artifact",[[1,"Yok"],[.75,"Büyük (3/4)"],[.5,"Küçük / Eşsiz (1/2)"]],state.artifact,metric("trainer-artifact"))+field("Birlik eğitim bonusu","recruit",perc,state.recruit,metric("training-bonus"))+helmet("barracks","Piyade miğferi","infantry-helmet")+helmet("stable","Süvari miğferi","cavalry-helmet");
  const combat=field("Kahraman silahı","weapon",[[0,"Yok"],...weapons.map(x=>[x.id,x.name+" (+"+(x.effects.find(e=>e[0]==="unit")?.[1]||0)+")"])],state.weapon,metric("hero-weapon"))+field("Asker zırh seviyesi","smithy",Array.from({length:21},(_,i)=>[i,i]),state.smithy,metric("smithy-control"))+field("Metalürji bonusu","metal",perc,state.metal,metric("metallurgy-control"))+'<label class="of-field"><span>'+metric("hero-attack-bonus")+'Kahraman bonusu</span><span class="of-hero-input">'+num("hero",state.hero,0,20,.2,"Kahraman saldırı bonusu")+' %</span></label>'+(state.tribe==="teutons"?field("İçecek Fabrikası","brewery",Array.from({length:21},(_,i)=>[i,i?"%"+i:"Yok"]),state.brewery,metric("brewery-control")):"");
  const section=(kind,title,ic,body)=>'<section class="of-bonus-group of-'+kind+'" aria-label="'+title+'"><h3>'+metric(ic)+title+'</h3><div class="of-bonus-grid">'+body+'</div></section>';
- $("bonuses").innerHTML=section("training","Eğitim Hızı","clock",training)+section("combat","Zırh ve Saldırı Etkileri","armor-effects",combat);
+ $("bonuses").innerHTML=section("training","Asker Eğitim Hızı","clock",training)+section("combat","Zırh Etkileri","armor-effects",combat);
  $("diet").innerHTML=field("Tahıl tüketimi tılsımı","diet",[[1,"Yok"],[.75,"Büyük (3/4)"],[.5,"Küçük / Eşsiz (1/2)"]],state.diet,metric("diet-artifact"));
 }
 function sync(building,field,value){
