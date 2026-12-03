@@ -142,7 +142,7 @@
   }
   root.innerHTML='<div class="app-shell">' +
     '<div class="scrim" id="scrim"></div><aside class="sidebar" id="sidebar">' +
-      '<a class="brand" href="/portal/"><span class="brand-emblem">'+ico('swords')+'</span><span><strong>AHIR<span>TOOLS</span></strong><small>TRAVIAN COMMAND CENTER</small></span></a>'+
+      '<a class="brand" href="/portal/" aria-label="AhirTools ana sayfa"><img class="brand-logo" src="/portal/assets/ahirtools-logo.webp" alt="AhirTools" width="250" height="100"></a>'+
       '<div class="sidebar-scroll">'+menu()+'</div>'+
       '<div class="sidebar-footer"><div class="preview-mark">'+ico('flask-conical')+' <span>Platform önizlemesi</span></div>'+
       '<a href="/portal/hesap/yardim/" class="footer-link">'+ico('circle-help')+' Yardım ve geri bildirim</a></div>'+

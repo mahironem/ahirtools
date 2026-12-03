@@ -320,13 +320,6 @@ window.AHIR_PORTAL = {
           "status": "available"
         },
         {
-          "id": "p-hesaplayicilar-asker-kilitleme",
-          "path": "/portal/hesaplayicilar/asker-kilitleme/",
-          "title": "Asker Kilitleme",
-          "icon": "lock",
-          "status": "planned"
-        },
-        {
           "id": "p-hesaplayicilar-asker-egitim-suresi",
           "path": "/portal/hesaplayicilar/asker-egitim-suresi/",
           "title": "Asker Eğitim Süresi",
@@ -1027,16 +1020,6 @@ window.AHIR_PORTAL = {
       "icon": "flag",
       "kind": "page",
       "status": "available",
-      "section": "Hesaplayıcılar"
-    },
-    {
-      "id": "p-hesaplayicilar-asker-kilitleme",
-      "path": "/portal/hesaplayicilar/asker-kilitleme/",
-      "title": "Asker Kilitleme",
-      "description": "Asker hareket planları.",
-      "icon": "lock",
-      "kind": "page",
-      "status": "planned",
       "section": "Hesaplayıcılar"
     },
     {
