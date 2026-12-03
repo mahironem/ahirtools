@@ -66,5 +66,32 @@ function forecast(speed,slots,current,daily,extra=0){const target=requirement(sp
 function rewards(speed,village,account){const s=speeds.find(s=>s.speed===speed);return{small:Math.min(s.small,nonneg(village)),large:Math.min(s.large,nonneg(account)),art:Math.min(s.artCap,nonneg(account)*s.artFactor)};}
 function buildingCP(b,l){return l<=0?0:Math.round(b.cp*Math.pow(1.2,Math.min(l,b.max)));}
 function buildingCost(b,l){return l<=0?0:b.base.reduce((n,v)=>n+Math.round(v*Math.pow(b.k,l-1)/5)*5,0);}
-root.AHIR_CULTURE={thresholds,speeds,requirement,forecast,rewards,buildingCP,buildingCost};
+
+function nextSlot(speed,current){
+ const i=speeds.findIndex(s=>s.speed===speed);
+ if(i<0)return null;
+ const j=thresholds.findIndex(r=>r[i]>nonneg(current));
+ return j<0?null:{slot:j+1,target:thresholds[j][i],missing:thresholds[j][i]-nonneg(current)};
+}
+function festivalHours(speed,type,level){
+ const s=speeds.find(s=>s.speed===speed);
+ const l=Math.trunc(nonneg(level));
+ if(!s||!["small","large"].includes(type)||l<(type==="large"?10:1)||l>20)return null;
+ return (type==="large"?60:24)*Math.pow(.964,l-1)/s.divisor;
+}
+function festivalRate(speed,row,account){
+ const s=speeds.find(s=>s.speed===speed),count=Math.min(999,Math.trunc(nonneg(row.count)));
+ const hours=festivalHours(speed,row.type,row.level);
+ const cp=row.type==="large"?Math.min(s.large,nonneg(account)):Math.min(s.small,row.cp==null?s.small:nonneg(row.cp));
+ return {count,hours,cp,daily:hours?count*cp*24/hours:0};
+}
+function plan(speed,{current=0,missing=null,daily=0,bonus=0,extra=0,rows=[]}={}){
+ const next=missing==null?nextSlot(speed,current):null;
+ const need=missing==null?next?.missing??null:nonneg(missing);
+ const rates=rows.map(row=>festivalRate(speed,row,daily));
+ const festival=rates.reduce((n,r)=>n+r.daily,0),total=nonneg(daily)+nonneg(bonus)+festival;
+ const remaining=need==null?null:Math.max(0,need-nonneg(extra));
+ return {next,need,remaining,rates,festival,total,hours:remaining==null?null:remaining===0?0:total>0?remaining/total*24:Infinity};
+}
+root.AHIR_CULTURE={nextSlot,festivalHours,festivalRate,plan,thresholds,speeds,requirement,forecast,rewards,buildingCP,buildingCost};
 })(typeof window!=="undefined"?window:globalThis);

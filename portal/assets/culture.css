@@ -10,3 +10,23 @@
 .cp-side{border:1px solid var(--line);border-radius:8px;padding:10px}.cp-inputs{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px}.cp-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--line)}.cp-metrics>div{background:var(--panel2);padding:9px 8px;display:grid;gap:4px}.cp-metrics small{font-size:11px;color:var(--muted)}.cp-metrics strong{font-size:16px;color:var(--accent);overflow-wrap:anywhere}.cp-wide{margin-bottom:8px}
 #culture-reference progress{width:100%;height:9px;margin-top:10px;accent-color:var(--accent)}.cp-muted{font-size:11px;color:var(--muted);margin:8px 0 0}.cp-panel details{margin-top:10px}.cp-panel summary{cursor:pointer;font-weight:650}.cp-panel details .cp-scroll{margin-top:8px}.cp-panel a{color:var(--accent);font-weight:650}.cp-sources a{display:inline-block;margin:7px 12px 0 0}
 @media(max-width:1000px){.cp-split{grid-template-columns:1fr}}@media(max-width:600px){.cp-panel{padding:8px}.cp-metrics strong{font-size:13px}.cp-inputs{grid-template-columns:1fr 1fr}.cp-toolbar label{max-width:100%}}
+
+/* Compact recurring celebration planner */
+.cp-split{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.cp-planner .cp-inputs{gap:6px 10px;margin:8px 0}
+.cp-planner .cp-inputs input{max-width:none!important}
+.cp-mode{display:flex;align-items:end;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cp-mode label{display:grid;gap:3px;color:var(--muted);font-size:11px;font-weight:600}
+.cp-auto-target{color:var(--accent);font-weight:700;font-size:12px;padding:5px 0}
+.cp-party-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:8px 0 5px}
+#culture-reference .cp-party-head button{color:var(--accent);cursor:pointer}
+#culture-reference .cp-parties th,#culture-reference .cp-parties td{padding:4px;text-align:center;font-size:12px;white-space:nowrap}
+#culture-reference .cp-parties input,#culture-reference .cp-parties select,#culture-reference .cp-parties button{padding:3px 4px;min-height:27px;font-size:12px}
+#culture-reference .cp-parties input[data-key=count]{width:51px}
+#culture-reference .cp-parties input[data-key=cp]{width:60px}
+#culture-reference .cp-parties button{cursor:pointer;color:var(--muted);min-width:25px}
+.cp-planner .cp-metrics{margin-top:8px}.cp-planner .cp-metrics strong{font-size:15px}
+.cp-time-result{display:flex;align-items:center;gap:9px;margin-top:7px;border:1px solid var(--line);border-radius:7px;background:var(--accentbg);padding:8px}
+.cp-time-result>div{display:grid;gap:2px}.cp-time-result small{font-size:11px;color:var(--muted)}.cp-time-result strong{font-size:20px;color:var(--accent)}
+.cp-time-result .cp-icon{width:25px;height:25px}.cp-planner progress[hidden]{display:none}
+@media(max-width:1050px){.cp-split{grid-template-columns:1fr}}
