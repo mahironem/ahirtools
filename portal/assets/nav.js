@@ -480,7 +480,7 @@ window.AHIR_PORTAL = {
           "path": "/portal/tablolar/kultur-puanlari/",
           "title": "Kültür Puanları",
           "icon": "scroll-text",
-          "status": "planned"
+          "status": "available"
         }
       ]
     },
@@ -1225,7 +1225,7 @@ window.AHIR_PORTAL = {
       "description": "Kaynaklara göre kültür puanları.",
       "icon": "scroll-text",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Tablolar"
     },
     {
