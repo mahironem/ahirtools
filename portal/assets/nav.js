@@ -289,7 +289,7 @@ window.AHIR_PORTAL = {
           "path": "/portal/hesaplayicilar/savunma-ordusu/",
           "title": "Savunma Ordusu",
           "icon": "shield",
-          "status": "planned"
+          "status": "available"
         },
         {
           "id": "p-hesaplayicilar-savas-simulatoru",
@@ -976,10 +976,10 @@ window.AHIR_PORTAL = {
       "id": "p-hesaplayicilar-savunma-ordusu",
       "path": "/portal/hesaplayicilar/savunma-ordusu/",
       "title": "Savunma Ordusu",
-      "description": "Piyade ve süvari savunma gücü.",
+      "description": "Süreye göre savunma ordusu eğitimi, savunma gücü ve hammadde maliyeti.",
       "icon": "shield",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Hesaplayıcılar"
     },
     {
