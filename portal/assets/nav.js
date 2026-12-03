@@ -282,7 +282,7 @@ window.AHIR_PORTAL = {
           "path": "/portal/hesaplayicilar/saldiri-ordusu/",
           "title": "Saldırı Ordusu",
           "icon": "swords",
-          "status": "planned"
+          "status": "available"
         },
         {
           "id": "p-hesaplayicilar-savunma-ordusu",
@@ -966,10 +966,10 @@ window.AHIR_PORTAL = {
       "id": "p-hesaplayicilar-saldiri-ordusu",
       "path": "/portal/hesaplayicilar/saldiri-ordusu/",
       "title": "Saldırı Ordusu",
-      "description": "Kabile ve birimlere göre saldırı gücü.",
+      "description": "Süreye göre ordu eğitimi, saldırı gücü ve hammadde maliyeti.",
       "icon": "swords",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Hesaplayıcılar"
     },
     {
