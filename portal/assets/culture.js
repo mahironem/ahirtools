@@ -49,17 +49,9 @@ section("Köy kurma, fetih ve genişleme hakkı",table(["Konu","Kural"],[
 ["Yeni köy","KP eşiğinin hem göçmenler gönderildiğinde hem hedefe vardıklarında karşılanması gerekir."],
 ["Göçmenler","3 göçmen, her hammaddeden 750 ve boş genişleme yuvası gerekir."],
 ["Fetih","Saldırı ulaştığında yeterli KP ve boş genişleme hakkı gerekir; KP yetersizliği vatan sevgisinin düşürülmesini engeller."],
-["Köşk","10 ve 20. seviyelerde genişleme yuvası."],
-["Saray","10, 15 ve 20. seviyelerde genişleme yuvası."],
-["Komuta Merkezi","Kabileye özel yönetim binası; 3 genişleme yuvası. Seviye koşullarını Binalar sayfasından incele."],
-["Yerleşim yuvası","Köy bazlı genişleme yuvası ile hesap bazlı KP hakkı ayrı koşullardır. Fethedilen köyün kullanılmış yuvaları devralınır."],
-["Şehirler (özel dünyalar)","Belediye 20 ve boş yerleşim hakkı gerekir; şehir iki KP hakkı kullanır. Normal Legends dünyalarında şehir yükseltmesi yoktur."],
 ["Büyük festival","Saldıran veya savunan köyde savaş anında aktifse reisleme etkisini en fazla 5 yüzde puan artırır / azaltır."],
 ["Belediye yıkılırsa","Süren ve kuyruğa alınmış festivaller devam eder; yeniden inşa edilene kadar yeni festival başlatılamaz."]
 ])+'<p class="cp-muted"><a href="/portal/hesaplayicilar/reisleme/">Reisleme Hesaplayıcı ↗</a></p>')+
-section("Verimli KP köyü kurmak",table(["Bina","Seviye","KP/gün (resmî örnek)"],[
-["Merkez Binası / Köşk","20","77 (her biri)"],["Hammadde Deposu / Tahıl Ambarı","20","38 (her biri)"],["Elçilik / Akademi","20","153 (her biri)"],["Pazar","20","115"],["Belediye","10","31"],["Ticari Merkez","10","19"],["Ahır","10","12"],["Kışla / Sur / Askeri Üs","20","38 (her biri)"],["Demirci","20","77"],["Üretim bonusu binaları","5","2 (her biri)"]
-])+'<p class="cp-muted">Resmî pasif KP rehberinin örnek yapı değerleri. Erken oyunda ucuz bina seviyelerini karşılaştır; geç oyunda elçilik, akademi, pazar ve belediyeyi günlük KP üretimi açısından değerlendir. Köyün üretim ve savunma ihtiyaçlarını ihmal etme. Resmî örnek yaklaşık 1.000 KP/gün üzeri bir kaynak köyü hedefler.</p>')+
 '<details class="cp-panel cp-sources"><summary>Kaynaklar ve veri kapsamı</summary><p class="cp-muted">Standart T4.6 Legends, 1x/2x/3x/5x/10x. KP eşikleri ve hız sınırları resmî tablolardan; festival maliyet/süre modeli ve genel bina hesapları tarihî veri olarak ayrıca etiketlenmiştir. Özel oyun dünyaları farklı kurallar içerebilir.</p>'+sources.map(([name,url])=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+esc(name)+' ↗</a>').join("")+'</details>';
 function speed(){return Number($("speed").value);}
 function value(id){return num($(id).value);}
