@@ -445,7 +445,7 @@ window.AHIR_PORTAL = {
           "path": "/portal/tablolar/tilsimlar/",
           "title": "Tılsımlar",
           "icon": "gem",
-          "status": "planned"
+          "status": "available"
         },
         {
           "id": "p-tablolar-kahraman",
@@ -1175,7 +1175,7 @@ window.AHIR_PORTAL = {
       "description": "Tılsım türleri ve etkileri.",
       "icon": "gem",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Tablolar"
     },
     {

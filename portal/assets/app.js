@@ -117,6 +117,7 @@
     if(page.id === "p-tablolar-askerler") return '<div id="troops-calculator"></div>';
     if(page.id === "p-tablolar-saatlik-uretim") return '<div id="hourly-production"></div>';
     if(page.id === "p-tablolar-vahalar") return '<div id="oasis-reference"></div>';
+    if(page.id === "p-tablolar-tilsimlar") return '<div id="artefact-reference"></div>';
     if(page.id === "p-tablolar-kahraman") return '<div id="hero-reference"></div>';
     if(page.id === "p-hesaplayicilar-mesafe-varis") return '<div id="distance-calculator"></div>';
     if(page.id === "p-hesaplayicilar-asker-kitleme") return '<div id="lock-calculator"></div>';
