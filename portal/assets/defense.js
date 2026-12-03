@@ -42,9 +42,8 @@ function drawQueues(){
   const q=state.queues[keys[0]],us=eligible(state.tribe,building),a=us.find(u=>u.id===q.a),b=us.find(u=>u.id===q.b);
   const endpoint=(u,side)=>'<span class="of-endpoint">'+icon(u.id,u.name)+(us.length>2?'<select data-group="'+building+'" data-side="'+side+'" aria-label="'+label+' '+(side==="a"?"ilk":"ikinci")+' asker">'+opts(us.map(x=>[x.id,x.name]),u.id)+'</select>':'<span>'+esc(u.name)+'</span>')+'</span>';
   const distribution=us.length===1?'<div class="of-single">'+icon(a.id,a.name)+'<strong>'+esc(a.name)+'</strong></div>':'<div class="of-distribution"><div class="of-endpoints">'+endpoint(a,"a")+endpoint(b,"b")+'</div><div class="of-range"><output id="of-share-a-'+building+'">'+q.mix+'%</output><input type="range" data-group="'+building+'" data-side="mix" min="0" max="100" step="1" value="'+(100-q.mix)+'" aria-label="'+label+' eğitim süresi dağılımı"><output id="of-share-b-'+building+'">'+(100-q.mix)+'%</output></div></div>';
-  const romanStable=state.tribe==="romans"&&building==="stable";
-  return '<div class="of-queue-row'+(romanStable?' of-roman-stable':'')+'">'+levelBox(keys[0],levelNames[keys[0]],q.level,metric("training-building"))+(romanStable?levelBox("trough","Yalak",state.trough,metric("trough-control")):"")+distribution+'</div>';
- }).join("");
+  return '<div class="of-queue-row">'+levelBox(keys[0],levelNames[keys[0]],q.level,metric("training-building"))+distribution+'</div>';
+ }).join("")+(state.tribe==="romans"?'<div class="of-queue-row of-trough-row">'+levelBox("trough","Yalak",state.trough,metric("trough-control"))+'</div>':"");
 }
 function drawBonuses(){
  const allowed=new Set(eligible(state.tribe).map(u=>u.id));
