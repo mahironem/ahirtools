@@ -31,3 +31,5 @@
 .af-link,.af-sources a{color:var(--accent);font-weight:650}.af-sources summary{cursor:pointer;font-weight:700}.af-sources a{display:inline-block;margin:6px 14px 0 0}
 @media(max-width:1050px){.af-layout{grid-template-columns:1fr}}
 @media(max-width:600px){.af-panel{padding:8px}.af-top{align-items:start}.af-server .af-metrics{min-width:100%}.af-list th,.af-list td{padding:5px!important}}
+
+.af-effect-label{display:inline-flex;align-items:center;gap:7px}.af-effect-label img,.af-effect-label svg{width:23px;height:23px;object-fit:contain;flex:none;color:var(--accent)}

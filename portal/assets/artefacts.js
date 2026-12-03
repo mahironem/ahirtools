@@ -6,8 +6,9 @@ const icon=f=>f.image?'<img src="/portal/assets/metric-icons/'+f.image+'-v1.webp
 const family=id=>a.families.find(f=>f.id===id);
 const label=id=>a.sizes.find(s=>s.id===id).title;
 const tabs=[["all","Tümü"],["small","Küçük"],["large","Büyük"],["unique","Eşsiz"],["fool","Çılgın"]];
-const table=(headers,rows)=>'<div class="af-scroll"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,i)=>i===0?'<th scope="row">'+esc(v)+'</th>':'<td>'+esc(v)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
-const section=(title,content)=>'<section class="af-panel"><h2>'+esc(title)+'</h2>'+content+'</section>';
+const effectFamilies={"Bina dayanıklılığı":"architect","Asker hızı":"speed","Casus gücü":"spy","Tahıl tüketimi":"diet","Asker eğitim süresi":"trainer","Sığınak kapasitesi":"cranny","Büyük depo / ambar":"storage"};
+const table=(headers,rows)=>'<div class="af-scroll"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+esc(h)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,i)=>i===0?'<th scope="row">'+(headers[0]==="Etki"&&effectFamilies[v]?'<span class="af-effect-label">'+icon(family(effectFamilies[v]))+esc(v)+'</span>':esc(v))+'</th>':'<td>'+esc(v)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+const section=(title,content)=>'<section class="af-panel"><h2>'+(title==="Çılgın tılsımın olası etkileri"?'<span class="af-effect-label">'+icon(family("fool"))+esc(title)+'</span>':esc(title))+'</h2>'+content+'</section>';
 const sources=[
  ["Tılsımlar","https://support.travian.com/tr/articles/101-tilsimlar"],
  ["Tılsım Etkileri (İngilizce)","https://support.travian.com/en/articles/102-artefact-effects"],
