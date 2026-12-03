@@ -67,6 +67,12 @@ function rewards(speed,village,account){const s=speeds.find(s=>s.speed===speed);
 function buildingCP(b,l){return l<=0?0:Math.round(b.cp*Math.pow(1.2,Math.min(l,b.max)));}
 function buildingCost(b,l){return l<=0?0:b.base.reduce((n,v)=>n+Math.round(v*Math.pow(b.k,l-1)/5)*5,0);}
 
+function buildingTotalCost(b,l){
+ const level=Math.min(b.max,Math.floor(nonneg(l)));
+ let total=0;
+ for(let i=1;i<=level;i++)total+=buildingCost(b,i);
+ return total;
+}
 function nextSlot(speed,current){
  const i=speeds.findIndex(s=>s.speed===speed);
  if(i<0)return null;
@@ -93,5 +99,5 @@ function plan(speed,{current=0,missing=null,daily=0,bonus=0,extra=0,rows=[]}={})
  const remaining=need==null?null:Math.max(0,need-nonneg(extra));
  return {next,need,remaining,rates,festival,total,hours:remaining==null?null:remaining===0?0:total>0?remaining/total*24:Infinity};
 }
-root.AHIR_CULTURE={nextSlot,festivalHours,festivalRate,plan,thresholds,speeds,requirement,forecast,rewards,buildingCP,buildingCost};
+root.AHIR_CULTURE={buildingTotalCost,nextSlot,festivalHours,festivalRate,plan,thresholds,speeds,requirement,forecast,rewards,buildingCP,buildingCost};
 })(typeof window!=="undefined"?window:globalThis);
