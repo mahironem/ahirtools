@@ -306,6 +306,13 @@ window.AHIR_PORTAL = {
           "status": "available"
         },
         {
+          "id": "p-hesaplayicilar-asker-kitleme",
+          "path": "/portal/hesaplayicilar/asker-kitleme/",
+          "title": "Asker Kitleme",
+          "icon": "crosshair",
+          "status": "available"
+        },
+        {
           "id": "p-hesaplayicilar-reisleme",
           "path": "/portal/hesaplayicilar/reisleme/",
           "title": "Reisleme Hesaplayıcı",
@@ -998,6 +1005,16 @@ window.AHIR_PORTAL = {
       "title": "Mesafe Hesaplayıcı",
       "description": "Koordinatlar, asker hızı, varış ve gönderim zamanı.",
       "icon": "route",
+      "kind": "page",
+      "status": "available",
+      "section": "Hesaplayıcılar"
+    },
+    {
+      "id": "p-hesaplayicilar-asker-kitleme",
+      "path": "/portal/hesaplayicilar/asker-kitleme/",
+      "title": "Asker Kitleme",
+      "description": "Rakip ordunun köye dönüşü ve saniye hassasiyetinde kilit gönderim zamanı.",
+      "icon": "crosshair",
       "kind": "page",
       "status": "available",
       "section": "Hesaplayıcılar"
