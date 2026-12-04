@@ -199,6 +199,14 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sıradaki test: Vercel Ready, /portal/ Ctrl+F5; Europe 11 üst barı ve sunucu dialogu; portal Yönetici görünümü, Profilim, Oyun Dünyalarım, çıkış/yeniden giriş, sayfa geçişinde oturum, eski panel linki seçili sekmeyi açar ve tekrar giriş istemez; bir hesaplayıcı ve Askerler tablosu smoke test. Portal public hesaplayıcıları korur. Sonra dört modülü kendi portal adreslerinde birer birer taşımak, kök adresi en son portala yönlendirmek. İkinci dünya daha sonra; üyelik izolasyonu tamamlanmadı.
 - İlk otomatik harita aktarım kontrolü 5 Aralık 08:00 sonrası bekliyor. Ücretsiz paketler.
 
+## 2026-12-04 — Portal ortak giriş testleri başarılı, Ordular entegrasyonu başladı
+
+- Kullanıcı 11/11 portal canlı testinin başarılı olduğunu bildirdi: dünya menüsü, Yönetici, Profilim, Oyun Dünyalarım, çıkış/yeniden giriş, sayfalar arası oturum, eski panel ile ortak oturum, hesaplayıcılar ve Askerler tablosu.
+- test commit 66c945b: mevcut index.html motoru için yalnız iframe içinde embed=ordular sunum modu; eski başlık, mobil navigasyon ve giriş formu gizli, harita durumu görünür. Gerçek Supabase Auth ve admin doğrulaması, 15 dünya kapsamlı sorgu ve mevcut hesaplama/CRUD korunuyor. Geçici hata durumunda iframe ortak oturumu kapatmıyor. Eski kök panel normal kullanımda korunuyor. 4 inline JS bloğu sözdizimi kontrolü geçti.
+- test commit d428b4e: /portal/birlik/bireysel/ordular/ artık yalnız doğrulanmış yönetici ve aktif dünya olduğunda aynı origin iframe içinde mevcut Ordular motorunu açar; çıkışta iframe kaldırılır, dünya değişiminde yeniden yüklenir. Oturum yoksa portal girişini açan düğme görünür. Tek motor, geçici iframe izolasyonu (Tailwind ve modal çakışmalarını önlemek için); henüz bağımsız native portal bileşeni olarak yeniden yazılmadı. c96964a: nav.js Ordular durumunu available yaptı. JS syntax başarılı. Canlı tarayıcı/iframe ve mobil görünüm testleri bekleniyor.
+- Sıradaki test: Vercel Ready ve Ctrl+F5 sonrası /portal/birlik/bireysel/ordular/ sayfası; portal üst/yan menüleri korunuyor, ayrı giriş/legacy menü yok, Europe 11 harita etiketi ve eski kayıtlar görünüyor. Yeni deneme ordu ekle (koordinat autofill dahil), detay/durum/düzenleme/silme; portal çıkışında kayıtlar gizli, yeniden girişte görünür. Diğer üç modül henüz eski panele gider. Eski kök adresi yönlendirmeden önce motorun kalıcı ayrı adresi veya native modül tasarlanmalı. İkinci dünya daha sonra; ücretsiz paketler.
+- 5 Aralık 08:00 sonrası ilk otomatik harita aktarımı kontrolü bekliyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
