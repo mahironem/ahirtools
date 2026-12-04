@@ -311,7 +311,14 @@
         new Intl.DateTimeFormat("en",{timeZone:w.server_timezone});seen.add(w.id);return Object.freeze({...w});
       });
       let saved=null;try{saved=localStorage.getItem(WORLD_KEY);}catch(_){}
-      world=worlds.find(w=>w.id===saved)||worlds.find(w=>w.hostname==="ts11.x1.europe.travian.com")||worlds[0];
+      const url=new URL(location.href), requested=url.searchParams.get("world");
+      if(requested!==null){
+        world=worlds.find(w=>w.id===requested)||null;
+        if(!world){renderWorlds("Seçilen sunucu aktif değil. Portal ana sayfasından yeniden başla.");return;}
+        url.searchParams.delete("world");history.replaceState(null,"",url);
+      }else{
+        world=worlds.find(w=>w.id===saved)||worlds.find(w=>w.hostname==="ts11.x1.europe.travian.com")||worlds[0];
+      }
       try{localStorage.setItem(WORLD_KEY,world.id);}catch(_){}
       renderWorlds();
     }catch(_){worlds=[];world=null;renderWorlds("Sunucu listesi alınamadı. Sayfayı yenile.");}

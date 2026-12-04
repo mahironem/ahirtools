@@ -1,0 +1,4 @@
+# Local Windows test launcher (not deployed)
+/AhirTools-Baslat.bat
+/AhirTools-Yerel.py
+/__pycache__/
