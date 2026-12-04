@@ -102,6 +102,14 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sıradaki kullanıcı adımı: bu sohbette verilen transaction SQL'i ahirtools-test SQL Editor'de çalıştır ve sonucu bildir. SQL, yalnız tek onaylı hesap ve boş profil tablosu varsa admin profili oluşturur, erişim politikalarını ekler; mevcut ordu/rakip/operasyon satırlarını değiştirmez. Kullanıcı çalıştırana kadar yetkiler verilmiş sayılmaz. Sonra index.html içindeki istemci parolalı girişi gerçek Supabase Auth e-posta/parola ve admin profil doğrulaması ile değiştir; eski localStorage sahte girişini kaldır; canlı kayıt testleri. Geniş ekip/sunucu yetki modeli henüz tasarlanmadı.
 - Yarın (5 Aralık 08:00 sonrası) otomatik harita aktarımı kontrolü bekliyor.
 
+## 2026-12-04 — Yönetici politikaları uygulandı ve gerçek giriş kodlandı
+
+- Kullanıcı, yönetici profilini ve RLS politikalarını oluşturan transaction SQL'ini çalıştırdı; sonuç Success. No rows returned. authenticated rolüne profiller SELECT, üç iş tablosunda CRUD ve ilgili sequence USAGE verildi; RLS yalnız admin profiline izin veriyor. Mevcut eski 4 ordu kaydına sahiplik atanmıyor. Yetkilerin gerçek oturumla çalışması henüz doğrulanmadı.
+- Commit `4e0692b`: index.html e-posta/parola ile db.auth.signInWithPassword kullanır. db.auth.getUser ve profiller tablosunda kendi admin satırını kontrol etmeden ana panel açılmaz. Önceki kod içi parola ve yerel sahte oturum kaldırıldı. Çıkışta Supabase local signOut, panel/veri temizliği ve yenileme; başka hesap/oturum kapanma olayları kontrol edilir. Mevcut public/publishable key kullanılır, sunucu secret key tarayıcıya eklenmedi. Ordu, rakip, operasyon okuma hataları ekrana bildiriliyor; ordu kaydından sonra liste yenilemesi bekleniyor.
+- Statik kontrol: HTML içindeki 3 JS bloğu derlendi; eski parola haritası ve localStorage ile sahte giriş kaldırıldı. Gerçek Auth, RLS ve kayıt işlevleri henüz canlı test edilmedi. Bu, kapsamlı güvenlik denetimi veya ekip bazlı yetkilendirme değildir. Eski kodda bulunan parola Git geçmişinde kalabilir; başka yerde kullanılıyorsa değiştirilmeli.
+- Sıradaki kullanıcı adımı: Vercel test dağıtımı Ready olduktan sonra test sitesinde Ctrl+F5, yeni e-posta/parolayla giriş. Üstte Yönetici ve Europe 11 harita etiketi, Ordular/Arşivde önceki kayıtlar kontrol edilecek. Ardından bir deneme ordusu kaydet, iki listede görünüyor mu kontrol et; hata mesajı varsa gönder. E-posta/parola paylaşma. Başarıdan sonra rakip/operasyon CRUD ve çıkış/yenileme, yetkisiz erişim testleri, filtre ve kimlik numarası sorunları varsa incele. Çoklu sunucuya geçmeden erişim testlerini tamamla.
+- 5 Aralık 08:00 sonrası ilk otomatik harita aktarımı kontrolü bekliyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
