@@ -215,6 +215,14 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sıradaki canlı test: iki native portal adresinde açık/koyu temalar (modallar dahil), sayfa yenileme ve giriş/çıkış, harita/autofill, filtre/sıralama/detay/durum, yeni deneme ordu ekle/Arşivde düzenle/sil. Ekran görünümü ve mobil henüz test edilmedi. Sonra Rakipler ve Operasyon Kurgu da iframe olmadan native taşınacak. Ortak motorun kalan tekrarları temizlenecek; kök panel ancak tüm modüller doğrulandıktan sonra yönlendirilecek. İkinci dünya ve üyelik izolasyonu sonraki aşamalar.
 - 5 Aralık 08:00 sonrası ilk otomatik harita aktarımı kontrolü bekliyor. Ücretsiz paketler.
 
+## 2026-12-04 — Native Ordular/Arşiv testleri başarılı; native Rakipler
+
+- Kullanıcı yeni native Ordular ve Ordu Arşivi sisteminin 8/8 canlı testlerinin başarılı olduğunu bildirdi (görünüm, açık/koyu tema, yenileme, ekleme, düzenleme/silme, sıralama/filtre/detay).
+- test ddb80dc: portal/assets/native-rivals.js, mevcut Rakipler tablosu, hedef ekleme/düzenleme formları, koordinat otomatik doldurma, tekil ve toplu silmeyi doğrudan portal DOM'una taşıyor. Ortak Supabase client ve world nesnesi, tüm 5 sorguda dünya kapsamı (INSERT açık world_id); koordinat sınır kontrolü, HTML escaping, eski istek/DOM cleanup. Portal tema değişkenleri kullanılıyor; iframe ve ikinci auth yok.
+- test e1682fb: app.js native Rakipler modülünü doğrulanmış oturum ve dünya ile yükler; 7832874: nav.js Rakipler available. JS syntax ve sahte DOM/DB ile liste, escaping, world filtresi, harita koordinat autofill, cleanup başarılı. Canlı görünüm ve CRUD henüz doğrulanmadı.
+- Sıradaki kullanıcı testi: Vercel Ready, /portal/birlik/bireysel/rakipler/ Ctrl+F5; açık/koyu görünüm, mevcut hedefler, koordinat autofill, yeni deneme hedefi ekleme/düzenleme/tekil silme ve yalnız deneme kayıtları ile toplu silme; çıkışta kayıtlar gizli. Ardından Operasyon Kurgu native taşınacak (sihirbaz iki mod, zamanlama, toplu kayıt, WhatsApp çıktı dahil). Eski kök panel hâlâ korunuyor; tüm modüller doğrulanmadan yönlendirme yapılmaz. İkinci dünya eklenmedi.
+- İlk otomatik harita aktarımı 5 Aralık 08:00 sonrası bekliyor. Ücretsiz paketler.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
