@@ -9,6 +9,28 @@ function snapshotDate(timezone, now = new Date()) {
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
+// Travian publishes a daily map at server midnight: https://support.travian.com/en/articles/156-what-is-mapsql
+// Without Last-Modified the date is inferred, not independently verified.
+function checkSourceDate(headers, timezone, date, now = new Date()) {
+  const modified = headers.get('last-modified');
+  const observed = headers.get('date');
+  const age = headers.get('age');
+  const day = t => {
+    const p = new Intl.DateTimeFormat('en-CA',{timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(t);
+    return ['year','month','day'].map(k=>p.find(x=>x.type===k).value).join('-');
+  };
+  if (modified !== null) {
+    const t = new Date(modified);
+    if (!Number.isFinite(t.getTime()) || t.getTime()>now.getTime()+300000 || day(t)!==date) throw new Error('source_date_mismatch');
+    return 'last_modified';
+  }
+  const t = observed ? new Date(observed) : null;
+  const hour = Number(new Intl.DateTimeFormat('en-GB',{timeZone:timezone,hour:'2-digit',hourCycle:'h23'}).format(now));
+  if (!t || !Number.isFinite(t.getTime()) || Math.abs(t.getTime()-now.getTime())>300000 || day(t)!==date ||
+      hour<2 || (age!==null && (!/^\d+$/.test(age) || Number(age)>300))) throw new Error('source_date_unverified');
+  return 'scheduled_daily_inference';
+}
+
 async function db(path, options = {}) {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
@@ -36,10 +58,7 @@ async function importWorld(world) {
     signal: AbortSignal.timeout(20000), redirect: 'error', cache: 'no-store'
   });
   if (!response.ok) throw new Error('travian_http_' + response.status);
-  const modified = response.headers.get('last-modified');
-  const modifiedAt = modified ? new Date(modified) : null;
-  if (!modifiedAt || !Number.isFinite(modifiedAt.getTime())) throw new Error('missing_source_timestamp');
-  if (modifiedAt.getTime() > Date.now() + 300000 || snapshotDate(world.server_timezone, modifiedAt) !== date) throw new Error('source_date_mismatch');
+  const dateBasis = checkSourceDate(response.headers, world.server_timezone, date);
   if (!response.body || Number(response.headers.get('content-length') || 0) > MAX_BYTES) throw new Error('invalid_map_size');
   const reader = response.body.getReader();
   const chunks = [];
@@ -66,15 +85,21 @@ async function importWorld(world) {
     }
   }
   if (snapshotDate(world.server_timezone) !== date) throw new Error('world_date_changed');
+  const hash = createHash('sha256').update(bytes).digest('hex');
+  if (dateBasis === 'scheduled_daily_inference') {
+    const previous = await db('map_snapshots?select=snapshot_date,source_sha256&world_id=eq.' + encodeURIComponent(world.id) + '&status=eq.ready&snapshot_date=lt.' + date + '&order=snapshot_date.desc&limit=1');
+    // Identical bytes may be valid, but cannot be distinguished from a stale file.
+    if (previous.length && previous[0].source_sha256 === hash) throw new Error('source_unchanged_unverified');
+  }
   const result = await db('rpc/import_map_snapshot', {
     method: 'POST',
     body: JSON.stringify({
       p_world_id: world.id, p_snapshot_date: date,
-      p_source_sha256: createHash('sha256').update(bytes).digest('hex'),
+      p_source_sha256: hash,
       p_villages: rows
     })
   });
-  return {world: world.name, date, ...result};
+  return {world: world.name, date, date_basis: dateBasis, ...result};
 }
 
 module.exports = async (req, res) => {
@@ -96,7 +121,7 @@ module.exports = async (req, res) => {
     for (const world of worlds) {
       try { results.push(await importWorld(world)); }
       catch (e) {
-        const message = typeof e.message === 'string' && /^(database_http_\d+(?:_[A-Z0-9]+)?|travian_http_\d+|[a-z]+_map_[a-z_]+|invalid_world_hostname|world_date_changed|missing_world_metadata|missing_source_timestamp|source_date_mismatch|map_integer_range|duplicate_map_village|empty_map|unsupported_map_columns)$/.test(e.message) ? e.message : 'import_failed';
+        const message = typeof e.message === 'string' && /^(database_http_\d+(?:_[A-Z0-9]+)?|travian_http_\d+|[a-z]+_map_[a-z_]+|invalid_world_hostname|world_date_changed|missing_world_metadata|missing_source_timestamp|source_date_mismatch|source_date_unverified|source_unchanged_unverified|map_integer_range|duplicate_map_village|empty_map|unsupported_map_columns)$/.test(e.message) ? e.message : 'import_failed';
         console.error('map_import', world.id, message);
         results.push({world: world.name, status:'error', error:message});
       }
