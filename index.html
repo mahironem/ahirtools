@@ -1136,12 +1136,18 @@
         }
 
         // 2. EUROPE 11 — SUPABASE HAZIR HARİTA KAYDINI OKU
-        const HARITA_CACHE_KEY = 'ahir_harita_supabase_europe11_v1';
+        // Geçiş aşaması: yalnız Europe 11. Sunucu seçimi eklenene kadar sabit kapsam.
+        const AKTIF_DUNYA = Object.freeze({
+            id: '6e00bf4f-3c9a-47da-bda8-dd17646a942f',
+            name: 'Europe 11',
+            hostname: 'ts11.x1.europe.travian.com'
+        });
+        const HARITA_CACHE_KEY = 'ahir_harita_supabase_' + AKTIF_DUNYA.id + '_v1';
         let haritaYuklemeNo = 0;
 
         function haritaVerisiniDogrula(data) {
     if (!data || data.success !== true || data.source !== 'supabase' ||
-        !data.world || data.world.hostname !== 'ts11.x1.europe.travian.com' ||
+        !data.world || data.world.id !== AKTIF_DUNYA.id || data.world.hostname !== AKTIF_DUNYA.hostname ||
         data.world.map_radius !== 200 ||
         typeof data.snapshot_id !== 'string' || !data.snapshot_id ||
         typeof data.snapshot_date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.snapshot_date) ||
@@ -1173,7 +1179,7 @@
     const date = ['year','month','day'].map(k=>today.find(p=>p.type===k).value).join('-');
     const old = data.snapshot_date !== date;
     const label = data.snapshot_date.split('-').reverse().join('.');
-    return {old, text: 'Europe 11 · '+label+' · '+data.count.toLocaleString('tr-TR')+' Köy'+(cache?' (Önbellek)':old?' (Eski kayıt)':'')};
+    return {old, text: AKTIF_DUNYA.name+' · '+label+' · '+data.count.toLocaleString('tr-TR')+' Köy'+(cache?' (Önbellek)':old?' (Eski kayıt)':'')};
 }
 
         async function haritayiIndirVeBellegeAl() {
@@ -1192,7 +1198,7 @@
                 dotEl.className = 'w-2 h-2 rounded-full ' + (onbellek || etiket.old ? 'bg-amber-400' : 'bg-emerald-400');
             }
 
-            durumEl.textContent = 'Europe 11 · Harita yükleniyor...';
+            durumEl.textContent = AKTIF_DUNYA.name + ' · Harita yükleniyor...';
             dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
             try {
                 const raw = localStorage.getItem(HARITA_CACHE_KEY);
@@ -1216,7 +1222,7 @@
                 if (no !== haritaYuklemeNo) return;
                 console.error('Harita okuma hatası:', err);
                 if (!cache) {
-                    durumEl.textContent = 'Europe 11 · Harita alınamadı';
+                    durumEl.textContent = AKTIF_DUNYA.name + ' · Harita alınamadı';
                     dotEl.className = 'w-2 h-2 rounded-full bg-rose-400';
                 }
             } finally { clearTimeout(timeout); }
@@ -1416,6 +1422,7 @@
             };
 
             const { error } = await db.from('ordular').insert([{
+                world_id: AKTIF_DUNYA.id,
                 kullanici_adi: nick,
                 koy_adi: koy,
                 x_koordinat: x,
@@ -1492,7 +1499,7 @@
         // 9. DURUM DEĞİŞTİR
         async function durumDegistir(id, yeniDurum, event) {
             if (event) event.stopPropagation();
-            const { error } = await db.from('ordular').update({ durum: yeniDurum }).eq('id', id);
+            const { error } = await db.from('ordular').update({ durum: yeniDurum }).eq('world_id', AKTIF_DUNYA.id).eq('id', id);
             if (error) {
                 alert("Durum güncellenemedi: " + error.message);
             } else {
@@ -1505,7 +1512,7 @@
             if (event) event.stopPropagation();
             if (!confirm("Bu ordu kaydını kalıcı olarak silmek istediğinize emin misiniz?")) return;
 
-            const { error } = await db.from('ordular').delete().eq('id', id);
+            const { error } = await db.from('ordular').delete().eq('world_id', AKTIF_DUNYA.id).eq('id', id);
             if (error) {
                 alert("Silinemedi: " + error.message);
             } else {
@@ -1600,7 +1607,7 @@
                 guc_puani: toplamGuc,
                 asker_verileri: payloadData,
                 son_guncelleme: new Date().toISOString()
-            }).eq('id', id);
+            }).eq('world_id', AKTIF_DUNYA.id).eq('id', id);
 
             if (error) {
                 alert("Güncelleme Hatası: " + error.message);
@@ -1614,7 +1621,7 @@
         // 11. RAKİP SİLME & DÜZENLEME & TOPLU SİLME
         async function rakipSil(id) {
             if (!confirm("Bu hedefi silmek istediğinize emin misiniz?")) return;
-            const { error } = await db.from('rakipler').delete().eq('id', id);
+            const { error } = await db.from('rakipler').delete().eq('world_id', AKTIF_DUNYA.id).eq('id', id);
             if (error) alert("Silinemedi: " + error.message);
             else verileriYukle();
         }
@@ -1657,7 +1664,7 @@
                 irk: irk,
                 koy_turu: tur,
                 notlar: not
-            }).eq('id', id);
+            }).eq('world_id', AKTIF_DUNYA.id).eq('id', id);
 
             if (error) {
                 alert("Güncelleme Hatası: " + error.message);
@@ -1692,7 +1699,7 @@
 
             if (!confirm(`Seçilen ${secilenler.length} hedefi silmek istediğinize emin misiniz?`)) return;
 
-            const { error } = await db.from('rakipler').delete().in('id', secilenler);
+            const { error } = await db.from('rakipler').delete().eq('world_id', AKTIF_DUNYA.id).in('id', secilenler);
             if (error) alert("Toplu silme hatası: " + error.message);
             else verileriYukle();
         }
@@ -2062,7 +2069,7 @@
             if (!aktifAuthId) return false;
             const surum = oturumSurumu;
             try {
-                const { data: ordular, error: ordularErr } = await db.from('ordular').select('*').order('id', { ascending: false });
+                const { data: ordular, error: ordularErr } = await db.from('ordular').select('*').eq('world_id', AKTIF_DUNYA.id).order('id', { ascending: false });
                 if (surum !== oturumSurumu) return false;
                 if (ordularErr) throw Error("Ordular okunamadı: " + ordularErr.message);
                 window.tumArsivKayitlari = ordular || [];
@@ -2086,7 +2093,7 @@
 
                 arsivTablosunuCiz();
 
-                const { data: rakipler, error: rakiplerErr } = await db.from('rakipler').select('*').order('id', { ascending: false });
+                const { data: rakipler, error: rakiplerErr } = await db.from('rakipler').select('*').eq('world_id', AKTIF_DUNYA.id).order('id', { ascending: false });
                 if (surum !== oturumSurumu) return false;
                 if (rakiplerErr) throw Error("Rakipler okunamadı: " + rakiplerErr.message);
                 window.tumRakipler = rakipler || [];
@@ -2148,6 +2155,7 @@
             const not = document.getElementById('m-rakip-not').value;
 
             const { error } = await db.from('rakipler').insert([{
+                world_id: AKTIF_DUNYA.id,
                 oyuncu_adi: nick,
                 koy_adi: koy,
                 x_koordinat: x,
@@ -2947,6 +2955,7 @@
             btn.innerText = "Kayıtlar Aktarılıyor...";
 
             const kayitlar = window.sihirbazEslesmeler.map(item => ({
+                world_id: AKTIF_DUNYA.id,
                 saldiran_oyuncu: item.saldiranNick,
                 saldiran_koordinat: `(${item.saldiranX}|${item.saldiranY})`,
                 turnuva_yeri: item.turnuvaYeri,
@@ -3157,7 +3166,7 @@
         async function operasyonlariListele() {
             if (!aktifAuthId) return false;
             const surum = oturumSurumu;
-            const { data: operasyonlar, error } = await db.from('operasyonlar').select('*').order('cikis_saati', { ascending: true });
+            const { data: operasyonlar, error } = await db.from('operasyonlar').select('*').eq('world_id', AKTIF_DUNYA.id).order('cikis_saati', { ascending: true });
             if (surum !== oturumSurumu) return false;
             if (error) { alert('Operasyonlar okunamadı: ' + error.message); return false; }
             window.tumOperasyonlar = operasyonlar || [];
@@ -3273,7 +3282,7 @@
                 varis_saati: varisDate.toISOString(),
                 saldiri_sayisi: adet,
                 oyuncu_notu: not
-            }).eq('id', id);
+            }).eq('world_id', AKTIF_DUNYA.id).eq('id', id);
 
             if (error) {
                 alert("Operasyon güncellenemedi: " + error.message);
@@ -3286,14 +3295,14 @@
 
         async function operasyonSil(id) {
             if (!confirm("Bu operasyon görevini silmek istediğinize emin misiniz?")) return;
-            const { error } = await db.from('operasyonlar').delete().eq('id', id);
+            const { error } = await db.from('operasyonlar').delete().eq('world_id', AKTIF_DUNYA.id).eq('id', id);
             if (error) alert("Silinemedi: " + error.message);
             else operasyonlariListele();
         }
 
         async function tumOperasyonlariTemizle() {
-            if (!confirm("Planlanan TÜM operasyon görevlerini silmek istediğinize emin misiniz?")) return;
-            const { error } = await db.from('operasyonlar').delete().neq('id', 0);
+            if (!confirm(AKTIF_DUNYA.name + " sunucusundaki TÜM operasyon görevlerini silmek istediğinize emin misiniz?")) return;
+            const { error } = await db.from('operasyonlar').delete().eq('world_id', AKTIF_DUNYA.id).neq('id', 0);
             if (error) alert("Temizlenemedi: " + error.message);
             else operasyonlariListele();
         }
