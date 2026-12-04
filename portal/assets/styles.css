@@ -163,3 +163,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 @media(min-width:1450px){.home-tools-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:650px){.home-hero{min-height:290px;padding:23px 18px 66px}.home-hero .hero-copy{max-width:100%}.home-slide-controls{left:14px;right:14px}.home-hero h1{font-size:29px}.home-metrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.home-metrics .metric{padding:10px}.home-metrics .metric-label{font-size:11px}.home-metrics .metric-value{font-size:23px}}
 @media(max-width:360px){.home-slide-dots button{width:22px}.home-slide-buttons button{width:26px}}
+
+/* Native management: portal theme, stable layout and correctly sized status dots. */
+.nav-leaf .status-dot{flex:0 0 6px;width:6px;height:6px;border-radius:50%;margin-left:auto}
+.army-loading{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:16px;min-height:245px}
+.army-loading span{height:14px;width:100%;background:var(--panel2);border-radius:5px}.army-loading span:first-child{width:40%;height:20px}.army-loading span:nth-child(2){width:85%}.army-loading span:nth-child(3){width:70%}
