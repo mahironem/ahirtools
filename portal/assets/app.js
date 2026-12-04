@@ -240,7 +240,7 @@
     if(existing)return Promise.resolve(existing);
     if(!armyLoad)armyLoad=new Promise((resolve,reject)=>{
       const script=document.createElement("script");
-      script.src=operation?"/portal/assets/native-operation.js?v=1":rivals?"/portal/assets/native-rivals.js?v=1":"/portal/assets/native-army.js?v=1";
+      script.src=operation?"/portal/assets/native-operation.js?v=2":rivals?"/portal/assets/native-rivals.js?v=1":"/portal/assets/native-army.js?v=1";
       script.onload=()=>{const engine=operation?window.AhirNativeOperation:rivals?window.AhirNativeRivals:window.AhirNativeArmy;engine?resolve(engine):reject(Error("Modül yüklenemedi."));};
       script.onerror=()=>reject(Error("Modül yüklenemedi."));
       document.head.appendChild(script);

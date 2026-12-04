@@ -1330,6 +1330,20 @@ state.wizMod = 'hedef_odakli'; // 'hedef_odakli' veya 'ordu_odakli'
             modalAc('modal-whatsapp-dagitim');
         }
 
+        // Export badges deliberately use only hex/rgba colors: html2canvas 1.4.1
+        // cannot parse CSS Color 4 color() values produced by portal color-mix().
+        function gorevGorselRozeti(tur) {
+            const palette = new Map([
+                ['Saldırı', ['#4c182b','#fb7185','#9f1239']],
+                ['Sahte', ['#10352b','#34d399','#047857']],
+                ['Yağma', ['#422c12','#fbbf24','#92400e']],
+                ['Reisleme', ['#38204d','#d8b4fe','#7e22ce']],
+                ['Casuslama', ['#172f50','#93c5fd','#1d4ed8']]
+            ]);
+            const [bg, fg, border] = palette.get(tur) || ['#1e293b','#cbd5e1','#475569'];
+            return '<span style="display:inline-block;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700;white-space:nowrap;background-color:'+bg+';color:'+fg+';border:1px solid '+border+'">'+guvenliMetin(tur || '-')+'</span>';
+        }
+
         async function oyuncuGorevResmiKopyala(oyuncuAdi) {
             const gorevler = state.tumOperasyonlar.filter(o => o.saldiran_oyuncu === oyuncuAdi);
             if (!gorevler || gorevler.length === 0) return;
@@ -1385,7 +1399,7 @@ state.wizMod = 'hedef_odakli'; // 'hedef_odakli' veya 'ordu_odakli'
                                             <span style="font-size: 10px; color: #f43f5e; display: block; font-family: monospace;">${guvenliMetin(g.hedef_koordinat)}</span>
                                         </td>
                                         <td style="padding: 10px; text-align: center;">
-                                            ${getSaldiriTuruRozet(g.saldiri_turu)}
+                                            ${gorevGorselRozeti(g.saldiri_turu)}
                                         </td>
                                         <td style="padding: 10px; font-family: monospace; color: #94a3b8;">${guvenliMetin(g.asker_hizi)}</td>
                                         <td style="padding: 10px; font-size: 10px;">
@@ -1415,7 +1429,15 @@ state.wizMod = 'hedef_odakli'; // 'hedef_odakli' veya 'ordu_odakli'
                 if(!alive)return;
                 const canvas = await render(kartAlani.firstElementChild, {
                     backgroundColor: '#090d16',
-                    scale: 2
+                    scale: 2,
+                    // Keep the exported card independent of portal-wide theme rules.
+                    onclone: (clonedDocument) => {
+                        const card = clonedDocument.getElementById('brifing-kart-alani');
+                        if (!card) return;
+                        card.style.color = '#f8fafc';
+                        card.style.backgroundColor = '#090d16';
+                        for (const cell of card.querySelectorAll('td,th')) cell.style.borderBottomColor = '#1e293b';
+                    }
                 });
 
                 if(!alive)return;

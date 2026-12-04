@@ -237,6 +237,12 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sıradaki: Ready/Production dağıtım sonrası portal Operasyon Kurgu açık/koyu tema, eski görevler, iki sihirbaz modu, süre/çıkış/varış, bonuslar, yeni deneme kayıtları, filtre/sıralama, düzenleme/tekil silme, WhatsApp metin ve görsel kopyalama. Mevcut kayıtlar varken tümünü silme testi yapılmasın. Sonra kök paneli portal ana sayfasına yönlendirme ve geçiş performansı. İkinci dünya/üyelik izolasyonu daha sonra.
 - Ücretsiz paketler; tek atomik commit çalışma prensibi uygulanmıştır. 5 Aralık 08:00 sonrası cron kontrolü bekliyor.
 
+## 2026-12-04 — Operasyon canlı testleri 13/14; WhatsApp görsel uyumluluğu
+
+- Kullanıcı 0332d69 dağıtımının Ready olduğunu ve önceki 14 testten yalnız WhatsApp görev görseli oluşturmanın başarısız olduğunu bildirdi. Her iki sihirbaz modu, süre/bonus hesapları, CRUD, filtre/sıralama, tema ve WhatsApp metin başarılı. Hata: html2canvas "Attempting to parse an unsupported color function \"color\"".
+- Bu atomik commit native-operation.js içinde dışa aktarılan görev kartı rozetini portal color-mix CSS'inden ayırıyor; beş saldırı türü ve bilinmeyen tür için sabit HEX renkli inline rozet ve escaping. Klon kartının zemin/metin ve hücre alt sınır renkleri açıkça atanıyor. Portal tablosu ve hesaplama/kayıt mantığı korunuyor. app.js native-operation.js?v=2 önbellek sürümü. JS sözdizimi, altı rozet senaryosu ve export içindeki portal rozet bağımlılığının kaldırılması statik kontrol edildi. Gerçek html2canvas/tarayıcı testi bekliyor.
+- Sıradaki: Ready/Production sonrası Operasyon Kurgu Ctrl+F5, mevcut görevden WhatsApp görseli kopyalama (tablodaki kamera ve dağıtım penceresindeki buton), açık/koyu temada kontrol; pano kısıtlıysa PNG indirme davranışı. Hata çözülünce portalın ana adres olması ve eski panelin kaldırılması planına geç. Ücretsiz paketler, tek atomik commit. Cron kontrolü 5 Aralık 08:00 sonrası bekliyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
