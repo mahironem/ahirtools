@@ -325,6 +325,12 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Mevcut /api/map-import iki aktif dünyayı sırayla işler; bugün hazır Europe 11 kaydını atlar (already_ready), Europe 8 için ilk aktarımı dener. Vercel ahirtools-test Settings > Cron Jobs > /api/map-import > Run (varsa) ile mevcut dağıtım üzerinden tetikle; yeni deploy veya secret paylaşımı yok. Ardından map_snapshots/game_worlds LEFT JOIN ile iki dünyanın kayıt durumunu kontrol et. Europe 8 imported/ready henüz doğrulanmadı. Manuel çalıştırma otomatik zamanlama kanıtı değildir.
 - Sonra yerel portal sunucu seçimi, harita koordinatları ve iş kayıtlarının iki dünya arasında ayrımı test edilecek. 5 Aralık 08:00 Türkiye saati sonrası planlı cron kontrolü bekliyor. Üyelik izolasyonu sonraki aşama. Uygulama kodu değişmedi.
 
+## 2026-12-04 — İkinci dünya ilk harita aktarımı başarılı
+
+- Kullanıcı Vercel manuel çalıştırma adımından sonra SQL sonuçlarını doğruladı: Europe 11, 2026-12-04, ready, 11077 köy, fetched_at 2026-12-04 04:53:35.643126+00; Europe 8, 2026-12-04, ready, 7078 köy, fetched_at 2026-12-04 12:08:58.724262+00. Toplam 18155 köy. İkinci dünya ilk aktarımı başarılı, mevcut Europe 11 kaydı korunmuş. Radius koordinat doğrulaması aktarım kodunda mevcut; timezone bağımsız doğrulanmadı. Manuel aktarım otomatik cron kanıtı değildir.
+- Sıradaki kullanıcı testi: yerel portal 127.0.0.1:8765/portal/ Ctrl+F5, üst dünya seçicisi Europe 11 → Europe 8, yeni dünya ve 7078 köy harita etiketi, Ordular/Ordu Arşivi/Rakipler/Operasyon Kurgu ve oyuncu takibi başlangıçta boş; Europe 11'e dönünce önceki kayıtlar korunmalı. Sonra her iki dünyada koordinat otomatik doldurma ve geçici deneme kayıtlarıyla yazma/okuma/filtre/yenileme izolasyonu. İlk aşamada kayıt oluşturmadan veya silmeden kontrol. Oturum ve seçili dünya sayfa geçişlerinde korunmalı.
+- 5 Aralık 08:00 Türkiye saati sonrası iki dünya için günlük cron sonucu kontrol edilecek. Üyelik izolasyonu sonraki aşama. Bu adımda uygulama kodu değişmedi, yeni SQL veya deploy gerekmiyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
