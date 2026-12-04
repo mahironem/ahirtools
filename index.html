@@ -191,6 +191,7 @@
                 <select id="dunya-secimi" onchange="dunyaDegistir(this.value)" disabled class="max-w-[220px] bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-bold text-emerald-400 outline-none focus:border-emerald-500 disabled:opacity-60">
                     <option>Yükleniyor...</option>
                 </select>
+                <a href="/portal/" class="ml-auto text-xs font-semibold text-emerald-400 hover:text-emerald-300 flex items-center gap-1.5"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Portal</a>
             </div>
         </header>
 
@@ -1073,7 +1074,8 @@
             document.getElementById('auth-ekrani').classList.add('hidden');
             document.getElementById('ana-panel').classList.remove('hidden');
             document.getElementById('kullanici-etiket').textContent = profil.kullanici_adi || 'Yönetici';
-            tabDegistir('ordular');
+            const requestedTab = new URL(window.location.href).searchParams.get('tab');
+            tabDegistir(['ordular','arsiv','rakipler','operasyon'].includes(requestedTab) ? requestedTab : 'ordular');
             verileriYukle();
             haritayiIndirVeBellegeAl();
             lucide.createIcons();
@@ -1199,11 +1201,14 @@
                 });
                 const url = new URL(window.location.href);
                 const requested = url.searchParams.get('world');
+                let savedWorld = null;
+                try { savedWorld = localStorage.getItem('ahirtools-active-world-v1'); } catch (_) {}
                 const chosen = requested === null
-                    ? (DUNYALAR.find(w => w.hostname === 'ts11.x1.europe.travian.com') || DUNYALAR[0])
+                    ? (DUNYALAR.find(w => w.id === savedWorld) || DUNYALAR.find(w => w.hostname === 'ts11.x1.europe.travian.com') || DUNYALAR[0])
                     : DUNYALAR.find(w => w.id === requested);
                 if (!chosen) throw Error('Seçilen sunucu aktif değil. AhirTools ana adresini yeniden aç.');
                 AKTIF_DUNYA = chosen;
+                try { localStorage.setItem('ahirtools-active-world-v1', chosen.id); } catch (_) {}
                 HARITA_CACHE_KEY = 'ahir_harita_supabase_' + chosen.id + '_v1';
                 const select = document.getElementById('dunya-secimi');
                 select.replaceChildren();
