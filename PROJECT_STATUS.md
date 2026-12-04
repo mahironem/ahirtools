@@ -319,6 +319,12 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Mevcut map-read ve map-import dünya bazlı çalışır; en çok 3 aktif/senkronize dünya, okuma 200 yarıçaplı dünyalarla sınırlı. Yeni dünya eklemeden önce canlı game_worlds sütunları ve Europe 11 metadata kontrolü, ardından doğru yeni kayıt ve ilk map import. Yerel test aracı canlı Vercel API'sine bağlı olduğundan API davranışı canlı doğrulanmalı. Cron ilk otomatik çalışma 5 Aralık 08:00 sonrası bekliyor. Europe 11 iş kayıtlarına dokunulmayacak. Üyelik izolasyonu sonraki aşama.
 - Bu adımda yalnız proje durumu kaydedildi; yeni dünya DB'ye henüz eklenmedi, uygulama kodu değişmedi.
 
+## 2026-12-04 — Europe 8 veritabanına eklendi
+
+- Kullanıcı SQL INSERT başarı sonucunu ve game_worlds listesini doğruladı. Europe 8 UUID 2c2f0d28-fa81-4305-8d4b-774ddde746ec, hostname ts8.x1.europe.travian.com, Europe, speed=1, active, sync_enabled=true, map_radius=200, server_timezone=Europe/London, started_on=null. Europe 11 mevcut UUID ve metadata değişmedi. Radius ve timezone Europe 11 ile aynı varsayıldı; kaynak henüz bağımsız doğrulanmadı.
+- Mevcut /api/map-import iki aktif dünyayı sırayla işler; bugün hazır Europe 11 kaydını atlar (already_ready), Europe 8 için ilk aktarımı dener. Vercel ahirtools-test Settings > Cron Jobs > /api/map-import > Run (varsa) ile mevcut dağıtım üzerinden tetikle; yeni deploy veya secret paylaşımı yok. Ardından map_snapshots/game_worlds LEFT JOIN ile iki dünyanın kayıt durumunu kontrol et. Europe 8 imported/ready henüz doğrulanmadı. Manuel çalıştırma otomatik zamanlama kanıtı değildir.
+- Sonra yerel portal sunucu seçimi, harita koordinatları ve iş kayıtlarının iki dünya arasında ayrımı test edilecek. 5 Aralık 08:00 Türkiye saati sonrası planlı cron kontrolü bekliyor. Üyelik izolasyonu sonraki aşama. Uygulama kodu değişmedi.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
