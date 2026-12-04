@@ -133,6 +133,13 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sonrasında çoklu sunucu veri modeli: eski iş kayıtlarının Europe 11'e ait olup olmadığını kullanıcıyla doğrula; world_id FK ve indeksler, güvenli sunucu seçimi, sorgular ve önbellek ayrımı. Yönetici erişimi ile ekip/üyelik izolasyonunu birbirine karıştırma.
 - 5 Aralık 08:00 sonrası ilk otomatik aktarım kontrolü bekliyor. Bu aşamada uygulama kodu veya veritabanı değiştirilmedi.
 
+## 2026-12-04 — Yönetici olmayan kimlik için okuma testi başarılı
+
+- Kullanıcı, authenticated rolü ve profili olmayan UUID ile transaction/ROLLBACK okuma testinde ordular, rakipler, operasyonlar ve profiller için 0/0/0/0 görünür kayıt sonucunu aldı. Bu senaryoda RLS okuma engeli doğrulandı.
+- Sıradaki test: aynı kimlikle rakipler tablosuna açık negatif id kullanarak geçerli deneme kaydı INSERT et; SQLSTATE 42501 yakalanmalı ve hata metni RLS ihlalini göstermeli. Transaction ROLLBACK ile bitir; identity sequence kullanılmaz. Sonuç bekleniyor. Bu test yeni gerçek kullanıcı oluşturmaz.
+- Ardından çoklu sunucu kayıt ayrımı için mevcut eski iş kayıtlarının Europe 11'e ait olup olmadığını doğrula ve dünya bazlı FK, indeks, istemci sorguları ve önbellek tasarımına geç. Bu aşamada uygulama kodu ve DB ayarları değiştirilmedi.
+- 5 Aralık 08:00 sonrası ilk otomatik aktarım kontrolü bekliyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
