@@ -37,7 +37,7 @@ async function handler(req,res){
   res.setHeader("Cache-Control","no-store");
   if(req.method!=="GET")return res.status(405).json({error:"method_not_allowed"});
   if(!authorized(req,process.env.CRON_SECRET))return res.status(401).json({error:"unauthorized"});
-  const url=process.env.AHIR_SUPABASE_URL,key=process.env.AHIR_SUPABASE_SECRET_KEY;
+  const url=process.env.SUPABASE_URL,key=process.env.SUPABASE_SECRET_KEY;
   if(url!=="https://uugkawqalmdjovzgyrkn.supabase.co"||!key||!key.startsWith("sb_secret_"))return res.status(503).json({error:"test_database_configuration_required"});
   try{
     const r=await fetch(url+"/rest/v1/game_worlds?select=id,name,hostname,status,sync_enabled,server_timezone,map_radius&status=in.(pending,active)&limit=100",{headers:{apikey:key},redirect:"error",signal:AbortSignal.timeout(8000)});
