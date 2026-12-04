@@ -191,6 +191,14 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sıradaki kontrol: mevcut panelde birer yeni deneme ordu, rakip ve operasyon kaydı oluştur; SQL ile son kayıtların Europe 11 world_id bağlantısını ve üç sütunun varsayılanının null, is_nullable NO olduğunu doğrula; sadece deneme kayıtlarını sil. Ardından ortak portal Auth ve dünya seçimi entegrasyonuna geçilecek. Bu turda uygulama kodu değiştirilmedi.
 - İlk otomatik harita aktarımı 5 Aralık 08:00 sonrası bekliyor.
 
+## 2026-12-04 — Açık world_id kayıtları doğrulandı; portal ortak oturum ve dünya seçimi
+
+- Kullanıcı geçici DEFAULT kaldırıldıktan sonra yeni kayıt testi sonuçlarını bildirdi: Europe 11 ordular 7, rakipler 3, operasyonlar 5 (toplam 15). Açık world_id ile yazma çalışıyor. Deneme kayıtları henüz silinmiş sayılmaz.
+- test commit 4fde03e: portal/assets/app.js ortak üst menüsünde gerçek Supabase Auth oturum doğrulaması, giriş, admin profil kontrolü, Profilim sayfası, çıkış; gerçek aktif dünya listesi /api/map-read?worlds=1 ve Oyun Dünyalarım sayfası. UUID ile dünya tercihi localStorage (yalnız tercih, yetki değil); portal sayfalarında korunur. Portal mevcut hesaplayıcı ve tabloları giriş zorunluluğu olmadan erişilebilir tutar; yönetim verileri mevcut RLS korumasında. Kullanıcı farklı bir erişim modeli isterse ayrıca değerlendir. Sadece publishable key, secret key yok. JS sözdizimi kontrolü geçti.
+- test commit c9a486a: kök panel URL tab parametresinden yalnız izin verilen dört sekmeyi açar; portal seçili dünya UUID ve tab ile yönlendirir. Kök panel de ortak dünya tercihini kullanır; Portal dönüş bağlantısı eklendi. 3 inline JS bloğu derlendi. Modüller henüz portal içine taşınmadı; eski panel çalışmaya devam eder. Canlı tarayıcı testi bekliyor.
+- Sıradaki test: Vercel Ready, /portal/ Ctrl+F5; Europe 11 üst barı ve sunucu dialogu; portal Yönetici görünümü, Profilim, Oyun Dünyalarım, çıkış/yeniden giriş, sayfa geçişinde oturum, eski panel linki seçili sekmeyi açar ve tekrar giriş istemez; bir hesaplayıcı ve Askerler tablosu smoke test. Portal public hesaplayıcıları korur. Sonra dört modülü kendi portal adreslerinde birer birer taşımak, kök adresi en son portala yönlendirmek. İkinci dünya daha sonra; üyelik izolasyonu tamamlanmadı.
+- İlk otomatik harita aktarım kontrolü 5 Aralık 08:00 sonrası bekliyor. Ücretsiz paketler.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
