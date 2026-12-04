@@ -295,6 +295,12 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Bu atomik commit yalnız güncel ordu kartlarının CSS'ini değiştirir: tüm kartlar 900px hedef genişlik, max-width:100%, border-box; sola hizalı, aynı boyut, 10 eşit sütun, 820px minimum asker tablosu genişliği. Dar ekranda kart içi yatay kaydırma korunur, asker sayısı genişliği değiştirmez. Hücre boşluğu ve başlık boşluğu biraz azaltıldı; asker sayıları 16px. İkonlar, asker sıralaması, veri/hesap mantığı, notlar ve arşiv kayıtları tablosu değişmedi. JS syntax ve CSS/tek sıra markup kontrolleri başarılı; tarayıcı görünümü henüz doğrulanmadı. Yeni SQL gerekmez.
 - Sıradaki: Fetch/Pull + Ctrl+F5, birden çok ordu kartının eşit genişliği ve 10 birim tek sıra; ardından ikinci dünya planına dön. Ücretsiz paket, tek commit, yerel test. Otomatik harita kontrolü bekliyor.
 
+## 2026-12-04 — Ordular detayında ortak 10 asker ikonlu kart
+
+- Kullanıcı Ordular satırına tıklayınca açılan Taarruz Kadrosu etiketlerini, Ordu Arşivi Güncel orduları kartıyla aynı sunuma dönüştürmek istedi.
+- Bu atomik commit native-army.js içinde ortak renderArmyCard(o) fonksiyonu ve iki sekmede aynı CSS: köy/koordinat, ırk/durum/güç, son güncelleme, mevcut gerçek WebP ikonları, standart sırada tek satır 10 asker ve sayıları. 900px hedef, max-width:100%, 820px minimum tablo, küçük ekranda kart içi yatay kaydırma. Kaydedilmeyen birimler 0. Eski tıklama/aç-kapat davranışı ve mevcut veri, sıralama, kayıt, hesaplama mantığı korunur. Arşiv kartı aynı ortak renderer kullanır; arşiv kayıtlarının kendi detay satırı değişmedi. JS syntax ve beş ırk için 10 ikon/sütun, sayı, sıfır ve escaping simülasyonu başarılı. Tarayıcı görünümü henüz doğrulanmadı. Yeni SQL yok.
+- app.js native-army v8, iki sekme HTML cache etiketi güncellendi. Fetch/Pull + Ctrl+F5; Ordular'da satıra tıkla, aç/kapat, ikon/sayı ve iki tema kontrolü. Sonra ana plana dön: ikinci Travian dünyası ve dünya ayrımı; ilk otomatik harita aktarım kontrolü bekliyor. Ücretsiz paket, tek commit, yerel test.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
