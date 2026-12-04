@@ -301,6 +301,12 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Bu atomik commit native-army.js içinde ortak renderArmyCard(o) fonksiyonu ve iki sekmede aynı CSS: köy/koordinat, ırk/durum/güç, son güncelleme, mevcut gerçek WebP ikonları, standart sırada tek satır 10 asker ve sayıları. 900px hedef, max-width:100%, 820px minimum tablo, küçük ekranda kart içi yatay kaydırma. Kaydedilmeyen birimler 0. Eski tıklama/aç-kapat davranışı ve mevcut veri, sıralama, kayıt, hesaplama mantığı korunur. Arşiv kartı aynı ortak renderer kullanır; arşiv kayıtlarının kendi detay satırı değişmedi. JS syntax ve beş ırk için 10 ikon/sütun, sayı, sıfır ve escaping simülasyonu başarılı. Tarayıcı görünümü henüz doğrulanmadı. Yeni SQL yok.
 - app.js native-army v8, iki sekme HTML cache etiketi güncellendi. Fetch/Pull + Ctrl+F5; Ordular'da satıra tıkla, aç/kapat, ikon/sayı ve iki tema kontrolü. Sonra ana plana dön: ikinci Travian dünyası ve dünya ayrımı; ilk otomatik harita aktarım kontrolü bekliyor. Ücretsiz paket, tek commit, yerel test.
 
+## 2026-12-04 — Ordular açılır detay kartı %60 ölçeğinde
+
+- Kullanıcı Ordular açılır detay kartının çalıştığını ekran görüntüsüyle gösterdi, ancak kartı mevcut boyutunun %60'ına küçültmek istedi.
+- Sadece Ordular açılır kartına özel CSS: 900px → 540px, 30px ikon → 18px, 520px minimum iç tablo, daha kompakt padding ve yazı boyutları (başlık 12px, asker ismi 10px, sayı 12px). 10 birim tek satır ve eşit sütunlar; dar ekranda kart içi kaydırma. Ordu Arşivi Güncel Ordular kartı 900px olarak aynen korunur. Ortak renderer, kayıtlar, hesaplar ve diğer bölümler değişmedi. JS syntax ve yalnız CSS değiştiği kontrol edildi; canlı görünüm bekliyor.
+- app.js native-army v9 ve Ordular HTML cache etiketi güncellendi. Fetch/Pull + Ctrl+F5 ile kontrol. Sonrasında ikinci Travian dünyası ve dünya ayrımı aşamasına dön. İlk otomatik harita aktarımı kontrolü bekliyor. Ücretsiz paket, tek commit, yeni SQL yok.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
