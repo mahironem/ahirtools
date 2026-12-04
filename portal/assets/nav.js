@@ -25,7 +25,7 @@ window.AHIR_PORTAL = {
               "path": "/portal/birlik/bireysel/ordu-arsivi/",
               "title": "Ordu Arşivi",
               "icon": "archive",
-              "status": "existing"
+              "status": "available"
             },
             {
               "id": "p-bireysel-rakipler",
@@ -578,7 +578,7 @@ window.AHIR_PORTAL = {
       "description": "Kayıtlı orduları ve asker güncellemelerini görüntüle.",
       "icon": "archive",
       "kind": "page",
-      "status": "existing",
+      "status": "available",
       "section": "Birlik Yönetimi",
       "subsection": "Bireysel Yönetim"
     },
