@@ -10,7 +10,7 @@
   const ico = (name, className) => '<i data-lucide="' + esc(name || 'circle') + '" class="' + (className || '') + '"></i>';
   const pageUrl = p => esc(p.path);
   const status = p => p.status === "available" ? '<span class="status-tag existing">Kullanıma açık</span>' : p.status === "existing" ? '<span class="status-tag existing">Çalışan araç</span>' : '<span class="status-tag planned">Geliştiriliyor</span>';
-  const metaLink = (p, className) => '<a class="' + (className || "nav-leaf") + (p.id === page.id ? ' active' : '') + '" href="' + pageUrl(p) + '">' + ico(p.icon) + '<span>' + esc(p.title) + '</span>' + (["existing","available"].includes(p.status) ? '<span class="status-dot" title="Mevcut panelde çalışıyor"></span>' : '') + '</a>';
+  const metaLink = (p, className) => '<a class="' + (className || "nav-leaf") + (p.id === page.id ? ' active' : '') + '" href="' + pageUrl(p) + '">' + ico(p.icon) + '<span>' + esc(p.title) + '</span>' + (["existing","available"].includes(p.status) ? '<span class="status-dot" title="Kullanılabilir araç"></span>' : '') + '</a>';
   function menu() {
     const html = data.sections.map(s => {
       const selected = page.path.startsWith(s.path);
@@ -127,7 +127,7 @@
     if(page.id === "p-hesaplayicilar-savunma-ordusu") return '<div id="defense-calculator"></div>';
     if(page.id === "p-hesaplayicilar-kaynak-uretimi") return '<div id="crop-planner"></div>';
     if(page.id === "p-tablolar-kahraman-esyalari") return '<div id="hero-items-reference"></div>';
-    if(page.id === "p-bireysel-ordular") return '<div id="portal-army-module" class="feature-panel" role="region" aria-label="Ordular"><p>Oturum ve sunucu kontrol ediliyor...</p></div>';
+    if(["p-bireysel-ordular","p-bireysel-ordu-arsivi"].includes(page.id)) return '<div id="portal-army-module" role="region" aria-label="'+esc(page.title)+'"><div class="army-loading" aria-busy="true"><span></span><span></span><span></span><span></span></div></div>';
     if(page.id === "p-hesap-profilim") return '<section class="feature-panel"><h2>Hesap bilgileri</h2><div id="portal-profile-content">Oturum kontrol ediliyor...</div></section>';
     if(page.id === "p-hesap-oyun-dunyalarim") return '<section class="feature-panel"><h2>Aktif oyun dünyası</h2><p>Seçimin portal sayfalarında korunur.</p><div id="portal-world-content">Sunucular yükleniyor...</div></section>';
     if(page.kind === "home") return homeContent();
@@ -192,7 +192,7 @@
       '<div class="top-breadcrumbs">'+breadcrumbs()+'</div></div>'+
       '<div class="topbar-right"><button class="server-picker" id="server-picker" title="Oyun dünyası seç" aria-label="Oyun dünyası seç">'+ico('globe')+'<span id="portal-world-label">Sunucular yükleniyor</span>'+ico('chevron-down')+'</button>'+
       '<button class="icon-button theme-button" id="theme-toggle" title="Açık / koyu tema" aria-label="Temayı değiştir">'+ico('sun-moon')+'</button>'+
-      '<button type="button" id="portal-account-button" class="profile-button" title="Hesap" aria-label="Hesap" disabled>'+ico('user-round')+'<span>Kontrol ediliyor...</span></button></div></header>'+
+      '<button type="button" id="portal-account-button" class="profile-button" title="Hesap" aria-label="Hesap" disabled>'+ico('user-round')+'<span>Hesap</span></button></div></header>'+
       '<main class="page-content"><div class="page-heading"><div><div class="section-kicker">AHIRTOOLS PLATFORM</div>'+
       (page.id==="home"?'':'<h1 class="page-title">'+esc(page.title)+'</h1>')+'</div><span class="environment-tag">'+ico('shield-check')+' TEST / ÖNİZLEME</span></div>'+
       pageContent()+'</main><footer class="site-footer"><span>© AhirTools · Yeni platform önizlemesi</span><span>Ortak oturum ve sunucu seçimi · Test ortamı</span></footer></div></div>' +
@@ -230,35 +230,44 @@
   style.textContent=".portal-account-form,.portal-world-list{display:grid;gap:12px}.portal-account-form label,.portal-world-list label{display:grid;gap:6px;font-size:12px;color:var(--muted)}.portal-account-form input,.portal-world-select{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:11px}.portal-account-form button:disabled,.portal-world-list button:disabled{opacity:.55;cursor:default}.portal-account-actions{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}.portal-account-detail{overflow-wrap:anywhere}#portal-account-message{margin-top:12px;color:var(--muted)}.portal-world-list p{margin:0}.portal-world-list button{justify-self:start}";
   document.head.appendChild(style);
 
-  // Mount the existing army engine only after both account and world validation.
-  // The same-origin frame isolates legacy Tailwind and fixed dialogs from portal CSS.
+  // Native portal module: one verified account/client and selected world.
+  let armyScope=null,armyCleanup=null,armyLoad=null,armyRevision=0;
+  const skeleton='<div class="army-loading" aria-busy="true"><span></span><span></span><span></span><span></span></div>';
+  function loadArmyEngine(){
+    if(window.AhirNativeArmy)return Promise.resolve(window.AhirNativeArmy);
+    if(!armyLoad)armyLoad=new Promise((resolve,reject)=>{
+      const script=document.createElement("script");
+      script.src="/portal/assets/native-army.js?v=1";
+      script.onload=()=>window.AhirNativeArmy?resolve(window.AhirNativeArmy):reject(Error("Ordu modülü yüklenemedi."));
+      script.onerror=()=>reject(Error("Ordu modülü yüklenemedi."));
+      document.head.appendChild(script);
+    }).catch(err=>{armyLoad=null;throw err;});
+    return armyLoad;
+  }
   function renderArmyModule(){
     if(!armyModule)return;
-    const old=armyModule.querySelector("iframe");
     if(ready&&account&&world&&!busy){
       const key=account.id+":"+world.id;
-      if(old?.dataset.scope===key)return;
-      const url=new URL("/",location.origin);
-      url.searchParams.set("embed","ordular");
-      url.searchParams.set("world",world.id);
-      url.searchParams.set("tab","ordular");
-      const frame=document.createElement("iframe");
-      frame.title="Ordular yönetimi — "+world.name;
-      frame.dataset.scope=key;
-      frame.src=url.pathname+url.search;
-      frame.style.cssText="display:block;width:100%;height:calc(100vh - 180px);min-height:660px;border:0;border-radius:12px;background:#020617";
-      armyModule.style.padding="0";
-      armyModule.replaceChildren(frame);
+      if(armyScope===key)return;
+      if(armyCleanup)armyCleanup();
+      armyCleanup=null;armyScope=key;const revision=++armyRevision;
+      armyModule.innerHTML=skeleton;
+      loadArmyEngine().then(engine=>{
+        if(revision!==armyRevision||armyScope!==key||!account||!world||busy)return;
+        armyCleanup=engine.mount(armyModule,client,world,page.id==="p-bireysel-ordu-arsivi"?"arsiv":"ordular");
+      }).catch(()=>{
+        if(revision!==armyRevision)return;
+        armyScope=null;armyModule.textContent="Ordu modülü yüklenemedi. Sayfayı yenile.";
+      });
       return;
     }
-    armyModule.style.padding="";
-    if(!ready||busy){armyModule.textContent="Oturum kontrol ediliyor...";return;}
+    ++armyRevision;armyScope=null;if(armyCleanup)armyCleanup();armyCleanup=null;
+    if(!ready||busy){armyModule.innerHTML=skeleton;return;}
     if(!account){
-      armyModule.innerHTML='<h2>Ordular</h2><p>Ordu kayıtlarını görüntülemek ve düzenlemek için giriş yap.</p><button type="button" class="button primary">Giriş yap</button>';
-      armyModule.querySelector("button").addEventListener("click",openAccount);
-      return;
+      armyModule.innerHTML='<section class="feature-panel"><h2>'+esc(page.title)+'</h2><p>Ordu kayıtlarını görüntülemek ve düzenlemek için giriş yap.</p><button type="button" class="button primary">Giriş yap</button></section>';
+      armyModule.querySelector("button").addEventListener("click",openAccount);return;
     }
-    armyModule.textContent="Sunucu bilgisi yüklenemedi. Sayfayı yenile.";
+    armyModule.innerHTML=skeleton;
   }
   function renderWorlds(error){
     $("portal-world-label").textContent=world?world.name:"Sunucu alınamadı";
@@ -308,7 +317,7 @@
   function renderAccount(){
     renderArmyModule();
     accountButton.disabled=!ready||busy;
-    accountButton.querySelector("span").textContent=!ready?"Kontrol ediliyor...":account?account.name:"Giriş yap";
+    accountButton.querySelector("span").textContent=!ready?"Hesap":account?account.name:"Giriş yap";
     accountButton.title=account?"Hesap: "+account.name:"Giriş yap";
     if(!ready){accountContent.textContent="Oturum kontrol ediliyor...";if(profileContent)profileContent.textContent="Oturum kontrol ediliyor...";return;}
     if(account){
