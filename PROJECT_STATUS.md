@@ -83,6 +83,12 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sonra identity/sequence ve FK/rol/var olan profil bilgileri kontrol edilerek en az yetkili RLS ve gerçek Auth arayüzü hazırlanacak. Eski istemci tarafı parola kaldırılacak; eski parola başka yerde kullanılmışsa değiştirilmeli. Bu aşamada uygulama kodu ve DB yetkileri değiştirilmedi.
 - İlk otomatik aktarım kontrolü 5 Aralık 08:00 sonrası hâlâ bekliyor.
 
+## 2026-12-04 — İlk Auth hesabı oluşturuldu
+
+- Kullanıcı, ahirtools-test Authentication > Users ekranında e-posta sağlayıcılı yeni hesabı oluşturduğunu ekran görüntüsüyle doğruladı. Hesap e-postası, UUID ve parola burada tutulmuyor. E-posta onay durumu henüz SQL ile doğrulanmadı.
+- Sonraki kullanıcı işlemi: Sign In / Providers bölümünde açık kayıt ve anonim giriş kapalı, Email sağlayıcısı açık, Confirm email açık olacak şekilde kontrol et. SQL Editor'de identity/sequence, eski iş tablolarının kısıtları, mevcut profil ve sahiplik sayıları ile onaylı Auth kullanıcı sayısını salt okunur sorgula.
+- Ardından yalnız belirlenmiş test yöneticisine izin veren RLS politikaları ve gerçek giriş arayüzü kurulacak. Henüz tablo yetkileri veya uygulama kodu değiştirilmedi. İlk otomatik harita aktarımı kontrolü 5 Aralık 08:00 sonrası bekliyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
