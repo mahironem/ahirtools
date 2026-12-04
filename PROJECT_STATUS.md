@@ -57,6 +57,15 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sıradaki kullanıcı adımı: son test dağıtımı Ready ise https://ahirtools-test.vercel.app/ adresini aç, giriş yap ve Ctrl+F5 ile yenile; üstte Europe 11 · 04.12.2026 · 11.077 Köy etiketini kontrol et ve ekran görüntüsü gönder. Ardından Ordu Ekle/Rakip Ekle penceresinde bilinen köy koordinatı ile alanların otomatik dolmasını kayıt yapmadan dene. Mevcut ordu, rakip ve operasyon sayfalarının normal açıldığını kontrol et. Hatalıysa ekran ve varsa konsol hata mesajını iste.
 - 5 Aralık 08:00 sonrası otomatik aktarım kontrolü hâlâ bekliyor. Çoklu sunucu seçimi henüz yok; kullanıcı/ordu/operasyon kayıtları sunucu bazında izole edilmeden seçim özelliği eklenmemeli.
 
+## 2026-12-04 — Arayüz canlı testleri ve ordu kaydı sorunu
+
+- Kullanıcının ekran görüntüsü: son dağıtımlar Ready; arayüzde yeşil Europe 11 · 04.12.2026 · 11.077 Köy etiketi görüldü.
+- Kullanıcı doğruladı: Ordular, Rakipler ve Operasyon sekmeleri açılıyor; Ordu Ekle ve Rakip Ekle koordinatları girildiğinde otomatik alanlar doluyor.
+- Açık hata: Kullanıcı ordu eklediğinde kayıt Ordular ve Ordu Arşivi sekmelerinde görünmüyor. Arşiv sekmesinin diğer davranışları henüz bağımsız doğrulanmadı. Rakip ve operasyon kayıt yazımı da doğrulanmadı.
+- Kod incelemesi: orduKaydet() doğrudan Supabase ordular tablosuna insert yapar; verileriYukle() aynı tablodan select yapar, okuma hatasını konsola yazıp boş listeye düşer. İstemci taraflı giriş gerçek Supabase Auth oturumu oluşturmaz. Hatanın insert, select/RLS, filtre veya render kaynaklı olduğu henüz bilinmiyor. RLS kapatma veya anonim yetkileri genişletme yoluna gidilmemeli.
+- Sıradaki işlem: SQL Editor'den salt okunur ordular kayıt sayısı/son kayıtlar, RLS/politikalar ve anon tablo yetkilerini kontrol et. Kullanıcıdan kayıt sırasında başarı/hata bildirimi olup olmadığını öğren. Sonuca göre düzeltme ve yeniden test. Bu hata çözülmeden çoklu sunucu entegrasyonuna geçme.
+- Yarınki ilk otomatik aktarım kontrolü aynen bekliyor. Bu incelemede uygulama kodu veya veritabanı değiştirilmedi.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
