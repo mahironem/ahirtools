@@ -1,0 +1,53 @@
+# AhirTools — Geliştirme günlüğü ve devir notu
+
+Son güncelleme: 2026-12-04 (Türkiye saati)
+
+Bu dosya sohbetler arasında teknik süreklilik için tutulur. Yeni sohbette önce bu dosyayı, ardından ilgili kod ve veritabanı durumunu kontrol et. Buradaki durum kayıtları canlı kontrollerin yerine geçmez. Gizli anahtar, parola, kullanıcı verisi veya ham harita dosyası ekleme.
+
+## Çalışma kuralları
+
+- GitHub: `mahironem/ahirtools`; yalnızca `test` dalında geliştirme. `main` dalını değiştirme.
+- Vercel: `ahirtools-test` (Production ortamı GitHub `test` dalını izliyor); Supabase: `ahirtools-test`.
+- Vercel Hobby ve Supabase Free paketleriyle ilerle; başlangıçta 1–3 Travian sunucusu. Yeni test sitesi veya ücretli paket gerekmiyor.
+- Mevcut çalışan arayüz ve eski tablolar korunacak. Kod düzenlemelerini mümkün olduğunda GitHub üzerinden asistan yapar; panel/SQL ve gizli anahtar işlemlerini kullanıcı yapar.
+- Gizli anahtarlar yalnızca Vercel Production ortamında: `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `CRON_SECRET`. Değerleri isteme, yazdırma veya GitHub'a kaydetme.
+
+## Tamamlanan işler ve kanıtlar
+
+- Kullanıcı veritabanı yedeğini tamamladı.
+- `game_worlds`, `map_snapshots`, `map_villages` tabloları mevcut. RLS aktif; kontrol sırasında bu tablolarda normal kullanıcı politikası yoktu.
+- `database/manual/003_import_map_snapshot.sql`: atomik kayıt, günlük benzersizlik, köy sayısında %50'den fazla düşüşte durdurma ve dünya başına son 8 başarılı kayıt. Eski 8 kayıt dışındakiler başarılı işlemde silinir; köyler FK CASCADE ile temizlenir. `database/tests/003_import_map_snapshot_smoke.sql` geri alma amaçlı test dosyasıdır; canlı 8 kayıt döngüsü henüz doğrulanmadı.
+- Supabase'de hem `import_map_snapshot` hem `ahirtools_save_map_snapshot` mevcut. Yeni API ilkini kullanır; ikincisi bu akışta kullanılmıyor ve 8 kayıt sınırı içermiyor. Şimdilik silme.
+- Europe 11: `ts11.x1.europe.travian.com`, x1, active, sync_enabled=true, map_radius=200, server_timezone=Europe/London (yapılandırılmış değer; bağımsız doğrulama gerekirse tekrar kontrol et).
+- `lib/map-sql.js`: 11/16 alanlı SQL verisini çalıştırmadan ayrıştırır. `api/map-inspect.js`: yetkili, salt-okunur canlı teşhis. `api/map-import.js`: yetkili aktarım, test DB koruması, en çok 3 etkin sunucu, tarih/koordinat ve SHA256 kontrolü. Eski `api/sync.js` ve arayüz henüz değişmedi.
+- 2026-12-04 canlı inceleme: 11.077 köy, 1.331.123 bayt, gözlenen azami koordinat 200. Last-Modified ve ETag yok. HTTP Date mevcut.
+- Tarih, Last-Modified yoksa en az iki saatlik bekleme ve güncel HTTP Date ile günlük yayın düzeninden çıkarılıyor; kesin kaynak güncelleme tarihi değildir. Önceki kaydın SHA256'sı aynıysa yeni tarih doğrulanamadığından aktarım reddedilir. İlgili commit: 5e26361.
+- 2026-12-04 ilk gerçek aktarım başarılı: status=imported, village_count=11077, deleted_snapshots=0, date_basis=scheduled_daily_inference. Tekrar çağrı: already_ready, count=11077.
+- Ölçüm: map_villages toplam 2800 kB (1312 kB veri + 1488 kB indeks), DB toplam 14 MB. Benzer büyüklükte 3 sunucu/8 kayıt yaklaşık 66 MB harita alanı; PostgreSQL boş alan/indeks büyümesi ve diğer tablolar dahil gerçek kota izlenmeli. Free kotası çalışma varsayımı 500 MB; güncel sağlayıcı sınırını doğrula.
+- `vercel.json` commit 1aac7ed: `/api/map-import`, cron `0 4 * * *` (04:00 UTC, Türkiye 07:00–07:59 Hobby çalıştırma penceresi). Vercel ekranında Active; ilk planlı çalıştırma henüz gerçekleşmedi. Cron Jobs ekranında Legacy/deprecation uyarısı var; güncel geçiş gereksinimlerini takip et.
+
+## Bekleyen kontrol — 2026-12-05, Türkiye saati 08:00 sonrası
+
+Supabase SQL Editor'de (salt okuma):
+
+```sql
+SELECT g.name, s.snapshot_date, s.status, s.village_count, s.fetched_at
+FROM public.map_snapshots s
+JOIN public.game_worlds g ON g.id = s.world_id
+ORDER BY s.snapshot_date DESC;
+```
+
+Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel ahirtools-test Logs/Invocations üzerinden /api/map-import çağrısı ve hatalar kontrol edilir; CRON_SECRET değerini paylaşma. Başarı görülene kadar otomatik aktarımın doğrulandığını söyleme. Bu kontrol arayüz geliştirmesini engellemez.
+
+## Sıradaki geliştirme — arayüz entegrasyonu
+
+1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
+2. Yeni veritabanından yalnızca `ready` harita kaydının okunabileceği güvenli bir API tasarla; sayfalama ve sonuç bütünlüğü, sunucu/harita tarihi ayrımı, hata ve önbellek davranışı önemli. Kullanıcı verileri veya ayrıcalıklı anahtarlar tarayıcıya çıkmamalı. Eski sistemle yan yana test et.
+3. Europe 11 için yeni okuma yolunu mevcut çalışan ekranları bozmadan entegre et. Sunucu değişiminde önbelleklerin karışmamasını sağla. Diğer operasyon/ordu kayıtlarının sunucu kapsamını ayrıca incele; yalnızca harita değiştirerek tüm siteyi çoklu sunuculu ilan etme.
+4. İkinci sunucu ve sekiz kayıt döngüsü testleri; kapasite ve cron hatalarının izlenmesi; son sistem testleri.
+5. Her önemli aşama sonunda bu dosyayı gerçekleşen durum, ilgili commit, doğrulanan testler ve bekleyenler ile güncelle.
+
+## Yeni sohbet başlatma
+
+"AhirTools projesine kaldığımız yerden devam edelim. GitHub mahironem/ahirtools test dalındaki PROJECT_STATUS.md dosyasını oku; tamamlanan işleri tekrarlamadan sıradaki adımı ve bekleyen kontrolleri ele al."
+
