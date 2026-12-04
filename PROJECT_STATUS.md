@@ -147,6 +147,14 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sonraki aşama: çoklu dünya desteği. Önce eski ordular/rakipler/operasyonlar kayıtlarının Europe 11'e ait olup olmadığını kullanıcıdan teyit et. Sonra world_id FK ve indeksleri, mevcut kayıtların korunması, istemci sorgu ve yazmalarının dünya kapsamı, harita API/önbellek ve seçim arayüzünü birlikte tasarla. Geçiş sırasında mevcut tek dünya çalışır kalmalı; birden fazla dünya eklenmeden önce izolasyon testleri yapılmalı.
 - Bu aşamada uygulama kodu veya DB ayarları değiştirilmedi. İlk otomatik aktarım kontrolü 5 Aralık 08:00 sonrası hâlâ bekliyor. Ücretsiz paketlerle devam.
 
+## 2026-12-04 — Çoklu sunucu veri ayrımı başlatıldı
+
+- Kullanıcı tüm mevcut ordular, rakipler ve operasyonlar kayıtlarının Europe 11'e ait olduğunu açıkça teyit etti.
+- api/map-read.js mevcut Europe 11 dünyasını public.game_worlds hostname=ts11.x1.europe.travian.com üzerinden okuyor. SQL migration aynı hostname ile tek uuid bulacak; üç iş tablosuna NOT NULL world_id, game_worlds(id) FK ON DELETE RESTRICT ve (world_id,id) indeksi ekleyecek. Mevcut tüm satırlar korunup Europe 11'e bağlanacak.
+- Geçici uyumluluk kararı: world_id DEFAULT Europe 11 UUID. Eski istemci çalışmaya devam eder. Birden fazla dünya etkinleştirilmeden önce tüm istemci SELECT/INSERT/UPDATE/DELETE işlemlerinde world_id açıkça kullanılmalı, önbellek ve eşzamanlı istekler dünya kapsamlı olmalı, geçici DEFAULT kaldırılmalı. Bu FK bir üyelik yetkilendirmesi değildir; mevcut admin tüm dünyalara erişebilir.
+- Kullanıcıya transaction migration ve sonrasında kayıt sayısı/doğru dünya eşlemesi sorgusu verildi. SQL henüz kullanıcı tarafından çalıştırılmadı; uygulama kodu değişmedi. İkinci dünya eklenmeden önce mevcut dünyada CRUD ve izolasyon testleri yapılacak.
+- İlk otomatik harita aktarımı kontrolü 5 Aralık 08:00 sonrası bekliyor. Ücretsiz paketler.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
