@@ -312,6 +312,13 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Kullanıcı 540px detay kartını mevcut boyutuna göre %20 büyütmek istedi. Yalnız Ordular açılır detay kartı 648px, minimum iç tablo 624px; ikon 21.6px, asker isimleri 12px ve sayıları 14.4px. Boşluklar orantılı artırıldı. 10 birim tek sıra, arşiv 900px ve diğer modüller değişmedi. JS syntax ve sadece CSS değişikliği kontrol edildi. Tarayıcı görünümü bekliyor; yeni SQL yok.
 - app.js native-army v10 ve Ordular HTML cache etiketi güncellendi. Tek atomik commit. Fetch/Pull + Ctrl+F5 sonrası ikinci dünya ve çoklu sunucu testleri planına dön. İlk otomatik harita aktarımı kontrolü bekliyor.
 
+## 2026-12-04 — İkinci dünya seçildi: Europe 8
+
+- Kullanıcı 648px Ordular detay kartı son düzenlemesini onayladı; ana çoklu dünya planına dönüldü.
+- Kullanıcı ikinci dünya olarak ts8.x1.europe.travian.com (Europe 8, x1) seçti. Güncel dış sunucu listeleri aktif olduğunu gösteriyor. Doğrudan harita dosyası, yarıçap ve sunucu zaman dilimi henüz doğrulanmadı.
+- Mevcut map-read ve map-import dünya bazlı çalışır; en çok 3 aktif/senkronize dünya, okuma 200 yarıçaplı dünyalarla sınırlı. Yeni dünya eklemeden önce canlı game_worlds sütunları ve Europe 11 metadata kontrolü, ardından doğru yeni kayıt ve ilk map import. Yerel test aracı canlı Vercel API'sine bağlı olduğundan API davranışı canlı doğrulanmalı. Cron ilk otomatik çalışma 5 Aralık 08:00 sonrası bekliyor. Europe 11 iş kayıtlarına dokunulmayacak. Üyelik izolasyonu sonraki aşama.
+- Bu adımda yalnız proje durumu kaydedildi; yeni dünya DB'ye henüz eklenmedi, uygulama kodu değişmedi.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
