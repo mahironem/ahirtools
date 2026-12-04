@@ -162,6 +162,14 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Geçici DEFAULT Europe 11 DB'de hâlâ mevcut. Vercel Ready ve Ctrl+F5 sonrasında mevcut 5/2/1 kayıtlarının, harita etiketinin, her üç tablo CRUD'unun ve yeni kayıt world_id bilgisinin doğrulanması gerekiyor. Yalnız deneme kayıtları üzerinde düzenleme/silme yap. Toplu silme gerçek kayıtlar üzerinde test edilmemeli. Ardından geçici default kaldırılacak, dünya listesi ve seçim arayüzü/API/istek izolasyonu geliştirilecek. İkinci sunucu henüz eklenmedi. Uygulama sorgu kapsamı DB üyelik izolasyonu değildir.
 - İlk otomatik aktarım kontrolü 5 Aralık 08:00 sonrası bekliyor. Ücretsiz paketler.
 
+## 2026-12-04 — Dünya kapsamı canlı testleri başarılı; sunucu seçimi kodlandı
+
+- Kullanıcı Vercel'de ceb8a78 ve 654d98a dağıtımlarının Ready olduğunu gösterdi; 8/8 canlı test başarılı (Auth, harita, mevcut 5/2/1 kayıt, üç iş tablosunda CRUD).
+- test dalı 8e03535: api/map-read.js artık ?worlds=1 ile yalnız aktif, sync_enabled ve radius 200 olan en çok üç dünyanın açık metadata alanlarını listeler; ?world_id=UUID ile seçilen dünyanın son ready haritasını okur. Parametresiz eski Europe 11 erişimi korunur. UUID, dünya metadata ve snapshot bütünlüğü doğrulanır. Sahte iki dünya ile liste ve ikinci dünyanın harita okuma testi, geçersiz UUID reddi başarılı.
+- test dalı 5307209: index.html üst menüye mobilde de görünen sunucu seçicisi ekler. Girişte doğrulanmış dünya listesini API'den alır, URL world parametresine göre seçim yapar; parametre yoksa Europe 11 (yoksa ilk aktif dünya), geçersiz seçili UUID için ana adresi açma uyarısı. Tek dünyada seçim pasif. Dünya değişiminde onay ve tam sayfa navigasyonu; oturum korunur, kaydedilmemiş formlar sıfırlanır, ayrı dünya UUID önbelleği ve tüm 15 sorgu kapsamı korunur. Harita tarihi dünya timezone'una göre etiketlenir. 3 JS bloğu derlendi ve 15 sorgu kapsamı statik kontrol edildi. Şu an 200 yarıçaplı en çok üç aktif/senkronize dünya desteklenecek; başka harita boyutları henüz desteklenmez. Dünya listesi alınmazsa panel açılmaz; geçici bağlantı hatasında yeniden giriş gerekebilir.
+- Sıradaki kullanıcı testi: Vercel Ready, Ctrl+F5, Europe 11 seçici görünümü, harita ve eski veriler; sayfa yenileme/oturum, bir deneme kayıt ekleme. API liste endpoint'i ve seçili dünya summary yanıtını kontrol et. Sonra DB geçici world_id DEFAULT değerlerini kaldır ve yeni CRUD'u doğrula. İkinci dünyayı henüz ekleme; önce yeni sürümün doğrulanması ve cron kontrolü. Üyelik izolasyonu hâlâ yok; admin bütün dünyaları yönetebilir.
+- İlk otomatik harita aktarımı 5 Aralık 08:00 sonrası kontrol edilecek. Ücretsiz paketler korunuyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
