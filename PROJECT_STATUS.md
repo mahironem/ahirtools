@@ -39,6 +39,15 @@ ORDER BY s.snapshot_date DESC;
 
 Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel ahirtools-test Logs/Invocations üzerinden /api/map-import çağrısı ve hatalar kontrol edilir; CRON_SECRET değerini paylaşma. Başarı görülene kadar otomatik aktarımın doğrulandığını söyleme. Bu kontrol arayüz geliştirmesini engellemez.
 
+## 2026-12-04 — Yeni harita okuma API'si
+
+- Kullanıcı, her önemli geliştirme ve test sonrasında bu dosyanın ayrıca hatırlatma gerektirmeden güncellenmesini istedi. Güncellemeler çalışma sırasında yapılır; sohbet dışında otomatik dosya değişikliği yapılmaz.
+- `index.html` incelendi: `haritayiIndirVeBellegeAl()` eski `/api/sync` adresini kullanıyor; `ahir_harita_v5` yerel önbelleği ve `HARITA_BELLEGI` sözlüğü koordinat, ordu ve rakip işlemlerinde kullanılıyor.
+- Commit `33124db`: `api/map-read.js` eklendi. Yalnız Europe 11'in en yeni ready kaydını, 1000 satırlık ID sayfalarıyla okur; satır sayısı, koordinat, kabile ve son kayıt bütünlüğünü kontrol eder. Eski sözlük biçimini döndürür. Yalnız zaten herkese açık Travian harita alanları sunulur; kullanıcı verisi, geçmiş arşiv ve anahtarlar sunulmaz. Başarılı yanıt 5 dakika CDN önbelleğine alınabilir. `?summary=1` tam okumanın özetini verir.
+- Yapay 1001 kayıtlı sayfalama, kabile eşleştirme, eksik/olmayan/silinmiş kayıt testleri geçti. Canlı test yapılmadı. Mevcut arayüz ve `/api/sync` değiştirilmedi.
+- Sıradaki kullanıcı adımı: Vercel test dağıtımı Ready olduktan sonra https://ahirtools-test.vercel.app/api/map-read?summary=1 adresini açıp sonucu gönder. Beklenti: success=true, source=supabase, snapshot_date=2026-12-04, count=11077 ve verified_coordinates=11077 (daha yeni otomatik kayıt oluşmuşsa tarih/sayı değişebilir). Gizli anahtar gerekmez.
+- Arayüz entegrasyonundan önce dış kaynaklı köy/oyuncu/birlik metinlerinin HTML'e güvenli yazılması, eski önbellek ayrımı ve tarih gösterimi kontrol edilmeli. Gerçek kullanıcı kimlik doğrulaması ve tüm kullanıcı tablolarının sunucu izolasyonu daha sonraki ayrı işlerdir.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
