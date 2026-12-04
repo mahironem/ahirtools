@@ -178,6 +178,13 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Güncellenen öncelik: açılış düzeltmesini doğrula; geçici world_id DEFAULT değerlerini kaldırıp açık world_id CRUD testlerini yap; ortak Supabase Auth ve dünya seçimi katmanını portal için çıkar; portal üst barında profil/giriş/çıkış ve sunucu seçimi; dört eski modülü kendi mevcut portal adreslerine taşırken çalışan işlevleri, harita/CRUD kapsamı ve RLS'yi koru. Eski kök adres ancak portal canlı testleri başarılı olduktan sonra portal ana sayfasına yönlendirilecek. İkinci dünyayı ekleme ve gerçek geçiş testleri bundan sonra; üyelik izolasyonu ayrıca geliştirilecek. Hesaplayıcı/tabloların mevcut işlevleri korunmalı. Bu turda portal kodu veya veritabanı değiştirilmedi.
 - İlk otomatik harita aktarımı 5 Aralık 08:00 sonrası bekliyor. Ücretsiz paketlerle devam.
 
+## 2026-12-04 — Oturum açılış ekranı doğrulandı
+
+- Kullanıcı aae495e sonrası sayfa açılışında "Oturum kontrol ediliyor..." ekranını gördüğünü doğruladı.
+- Portal birleşimi öncesi sıradaki işlem: public.ordular, public.rakipler, public.operasyonlar world_id sütunlarındaki geçici Europe 11 DEFAULT değerlerini transaction içinde kaldır. NOT NULL ve FK kısıtları ile mevcut satırlar korunacak. 15 istemci sorgusu dünya kapsamlı, üç INSERT açık world_id gönderiyor. SQL kullanıcı tarafından henüz çalıştırılmadı.
+- Sonra yeni deneme ordu/rakip/operasyon kayıtlarını oluşturup world_id değerlerinin Europe 11 olduğunu kontrol et; sadece deneme kayıtlarını sil. Ardından ortak portal Auth/dünya seçimi ve dört iş modülünün taşınmasına geç. Bu turda uygulama kodu veya DB değiştirilmedi.
+- İlk otomatik harita aktarımı 5 Aralık 08:00 sonrası bekliyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
