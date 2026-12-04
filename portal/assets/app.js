@@ -1,4 +1,4 @@
-/* AhirTools Portal preview — navigation/layout only, no game data access. */
+/* AhirTools Portal — navigation, shared account and active game world. */
 (function () {
   "use strict";
   const data = window.AHIR_PORTAL;
@@ -127,6 +127,8 @@
     if(page.id === "p-hesaplayicilar-savunma-ordusu") return '<div id="defense-calculator"></div>';
     if(page.id === "p-hesaplayicilar-kaynak-uretimi") return '<div id="crop-planner"></div>';
     if(page.id === "p-tablolar-kahraman-esyalari") return '<div id="hero-items-reference"></div>';
+    if(page.id === "p-hesap-profilim") return '<section class="feature-panel"><h2>Hesap bilgileri</h2><div id="portal-profile-content">Oturum kontrol ediliyor...</div></section>';
+    if(page.id === "p-hesap-oyun-dunyalarim") return '<section class="feature-panel"><h2>Aktif oyun dünyası</h2><p>Seçimin portal sayfalarında korunur.</p><div id="portal-world-content">Sunucular yükleniyor...</div></section>';
     if(page.kind === "home") return homeContent();
     if(page.kind === "section"){
       const s=data.sections.find(x=>x.path===page.path);
@@ -152,7 +154,7 @@
        '<h2>Bu araç mevcut AhirTools panelinde çalışıyor.</h2>'+
        '<p>Yeni portal iskeletini güvenle sınamak için çalışan modülü henüz taşımadık. '+
        'Geçiş aşamasında araç bağımsız sayfasına alınacak ve bu adres kalıcı giriş noktası olacak.</p>'+
-       '<a class="button primary" href="/" target="_blank" rel="noopener">'+ico('external-link')+' Mevcut Çalışan Panele Git</a></div>' :
+       '<a class="button primary" id="legacy-module-link" href="/">'+ico('external-link')+' Mevcut Çalışan Panele Git</a></div>' :
        '<div class="feature-panel main-message"><div class="feature-icon">'+ico('hammer')+'</div>'+
        '<h2>Bu araç geliştirme aşamasında.</h2><p>Yeni menü ve paylaşılabilir sayfa adresi hazır. '+
        'Özelliğin gerçek işlevleri ilerleyen geliştirme adımlarında eklenecek.</p>'+
@@ -187,15 +189,15 @@
     '</aside><div class="app-main"><header class="topbar">' +
       '<div class="topbar-left"><button class="icon-button menu-button" id="menu-toggle" aria-label="Menüyü aç">'+ico('menu')+'</button>'+
       '<div class="top-breadcrumbs">'+breadcrumbs()+'</div></div>'+
-      '<div class="topbar-right"><button class="server-picker" id="server-picker" title="Sunucu seçimi henüz geliştirme aşamasında">'+ico('globe')+'<span>Sunucu seçimi <small>yakında</small></span>'+ico('chevron-down')+'</button>'+
+      '<div class="topbar-right"><button class="server-picker" id="server-picker" title="Oyun dünyası seç" aria-label="Oyun dünyası seç">'+ico('globe')+'<span id="portal-world-label">Sunucular yükleniyor</span>'+ico('chevron-down')+'</button>'+
       '<button class="icon-button theme-button" id="theme-toggle" title="Açık / koyu tema" aria-label="Temayı değiştir">'+ico('sun-moon')+'</button>'+
-      '<a class="profile-button" href="/portal/hesap/profilim/" title="Profil (geliştirme aşamasında)">'+ico('user-round')+'<span>Profil</span></a></div></header>'+
+      '<button type="button" id="portal-account-button" class="profile-button" title="Hesap" aria-label="Hesap" disabled>'+ico('user-round')+'<span>Kontrol ediliyor...</span></button></div></header>'+
       '<main class="page-content"><div class="page-heading"><div><div class="section-kicker">AHIRTOOLS PLATFORM</div>'+
       (page.id==="home"?'':'<h1 class="page-title">'+esc(page.title)+'</h1>')+'</div><span class="environment-tag">'+ico('shield-check')+' TEST / ÖNİZLEME</span></div>'+
-      pageContent()+'</main><footer class="site-footer"><span>© AhirTools · Yeni platform önizlemesi</span><span>Bu arayüz henüz gerçek verilere bağlı değildir.</span></footer></div></div>' +
+      pageContent()+'</main><footer class="site-footer"><span>© AhirTools · Yeni platform önizlemesi</span><span>Ortak oturum ve sunucu seçimi · Test ortamı</span></footer></div></div>' +
       '<div id="server-modal" class="server-modal" hidden><div class="server-dialog" role="dialog" aria-modal="true" aria-labelledby="server-title"><button class="close-dialog icon-button" id="server-close" aria-label="Kapat">'+ico('x')+'</button>'+
-      '<div class="feature-icon">'+ico('globe')+'</div><h2 id="server-title">Oyun dünyası seçimi</h2><p>Hangi Travian sunucusunda oynadığını seçebileceğin alanı hazırlıyoruz. Şimdilik sunucu değiştirmek veya veri taşımak mümkün değil.</p>'+
-      '<a class="button primary" href="/portal/hesap/oyun-dunyalarim/">Planlanan sayfayı gör</a></div></div>';
+      '<div class="feature-icon">'+ico('globe')+'</div><h2 id="server-title">Oyun dünyası seçimi</h2><div id="portal-world-options" role="status">Sunucular yükleniyor...</div></div></div>'+
+      '<div id="portal-account-modal" class="server-modal" hidden><div class="server-dialog" role="dialog" aria-modal="true" aria-labelledby="portal-account-title"><button class="close-dialog icon-button" id="portal-account-close" aria-label="Kapat">'+ico('x')+'</button><div class="feature-icon">'+ico('user-round')+'</div><h2 id="portal-account-title">AhirTools hesabı</h2><div id="portal-account-content"></div><p id="portal-account-message" role="status" aria-live="polite"></p></div></div>';
   const sidebar=document.getElementById("sidebar");
   const scrim=document.getElementById("scrim");
   function closeMenu(){sidebar.classList.remove("open");scrim.classList.remove("visible");}
@@ -214,4 +216,139 @@
   });
   if(window.lucide)window.lucide.createIcons();
   if(page.kind==="home")initHomeSlides();
+
+  // Common portal session. Existing public tools remain accessible without login.
+  const $=id=>document.getElementById(id);
+  const WORLD_KEY="ahirtools-active-world-v1";
+  const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  let worlds=[],world=null,client=null,account=null,ready=false,busy=false,epoch=0;
+  const accountButton=$("portal-account-button"), accountModal=$("portal-account-modal"),
+    accountContent=$("portal-account-content"),message=$("portal-account-message"),
+    profileContent=$("portal-profile-content"),legacyLink=$("legacy-module-link");
+  const style=document.createElement("style");
+  style.textContent=".portal-account-form,.portal-world-list{display:grid;gap:12px}.portal-account-form label,.portal-world-list label{display:grid;gap:6px;font-size:12px;color:var(--muted)}.portal-account-form input,.portal-world-select{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:11px}.portal-account-form button:disabled,.portal-world-list button:disabled{opacity:.55;cursor:default}.portal-account-actions{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}.portal-account-detail{overflow-wrap:anywhere}#portal-account-message{margin-top:12px;color:var(--muted)}.portal-world-list p{margin:0}.portal-world-list button{justify-self:start}";
+  document.head.appendChild(style);
+
+  function renderWorlds(error){
+    $("portal-world-label").textContent=world?world.name:"Sunucu alınamadı";
+    $("server-picker").title=world?world.name:"Oyun dünyası seç";
+    for(const el of [$("portal-world-options"),$("portal-world-content")]){
+      if(!el)continue;
+      if(!world){el.textContent=error||"Sunucu listesi alınamadı. Sayfayı yenile.";continue;}
+      el.innerHTML='<div class="portal-world-list"><label>Oyun dünyası<select class="portal-world-select">'+worlds.map(w=>'<option value="'+esc(w.id)+'"'+(w.id===world.id?' selected':'')+'>'+esc(w.name)+'</option>').join("")+'</select></label><p>'+esc(world.hostname)+'</p><button type="button" class="button primary">Seçimi uygula</button></div>';
+      const select=el.querySelector("select"),button=el.querySelector("button");
+      select.disabled=button.disabled=worlds.length===1;
+      button.addEventListener("click",()=>{
+        const chosen=worlds.find(w=>w.id===select.value);if(!chosen)return;
+        if(chosen.id!==world.id&&!confirm("Sunucu değiştirilsin mi? Kaydedilmemiş hesaplamalar sıfırlanabilir.")){select.value=world.id;return;}
+        try{localStorage.setItem(WORLD_KEY,chosen.id);}catch(_){alert("Sunucu seçimi kaydedilemedi.");return;}
+        location.reload();
+      });
+    }
+    if(legacyLink&&world){
+      const u=new URL("/",location.origin);
+      u.searchParams.set("world",world.id);
+      const tab={"p-bireysel-ordular":"ordular","p-bireysel-ordu-arsivi":"arsiv","p-bireysel-rakipler":"rakipler","p-bireysel-operasyon-kurgu":"operasyon"}[page.id];
+      if(tab)u.searchParams.set("tab",tab);
+      legacyLink.href=u.pathname+u.search;
+    }
+  }
+  async function loadWorlds(){
+    try{
+      const response=await fetch("/api/map-read?worlds=1",{cache:"no-store",signal:AbortSignal.timeout(15000)});
+      if(!response.ok)throw Error();
+      const result=await response.json(),seen=new Set();
+      if(result.success!==true||!Array.isArray(result.worlds)||result.worlds.length<1||result.worlds.length>3)throw Error();
+      worlds=result.worlds.map(w=>{
+        if(!w||!UUID.test(w.id)||seen.has(w.id)||typeof w.name!=="string"||!w.name||
+          typeof w.hostname!=="string"||! /^[a-z0-9.-]+\.travian\.com$/i.test(w.hostname)||w.map_radius!==200||typeof w.server_timezone!=="string")throw Error();
+        new Intl.DateTimeFormat("en",{timeZone:w.server_timezone});seen.add(w.id);return Object.freeze({...w});
+      });
+      let saved=null;try{saved=localStorage.getItem(WORLD_KEY);}catch(_){}
+      world=worlds.find(w=>w.id===saved)||worlds.find(w=>w.hostname==="ts11.x1.europe.travian.com")||worlds[0];
+      try{localStorage.setItem(WORLD_KEY,world.id);}catch(_){}
+      renderWorlds();
+    }catch(_){worlds=[];world=null;renderWorlds("Sunucu listesi alınamadı. Sayfayı yenile.");}
+  }
+  if(legacyLink)legacyLink.addEventListener("click",e=>{if(!world){e.preventDefault();alert("Önce sunucu listesinin yüklenmesini bekle.");}});
+
+  function openAccount(){accountModal.hidden=false;message.textContent="";renderAccount();}
+  function renderAccount(){
+    accountButton.disabled=!ready||busy;
+    accountButton.querySelector("span").textContent=!ready?"Kontrol ediliyor...":account?account.name:"Giriş yap";
+    accountButton.title=account?"Hesap: "+account.name:"Giriş yap";
+    if(!ready){accountContent.textContent="Oturum kontrol ediliyor...";if(profileContent)profileContent.textContent="Oturum kontrol ediliyor...";return;}
+    if(account){
+      const detail='<div class="portal-account-detail"><p><strong>'+esc(account.name)+'</strong></p><p>'+esc(account.email)+'</p><p>Yetki: Yönetici</p></div>';
+      accountContent.innerHTML=detail+'<div class="portal-account-actions"><a class="button subtle" href="/portal/hesap/profilim/">Profilim</a><button type="button" class="button primary">Çıkış yap</button></div>';
+      accountContent.querySelector("button").disabled=busy;
+      accountContent.querySelector("button").addEventListener("click",signOut);
+      if(profileContent){profileContent.innerHTML=detail+'<button type="button" class="button subtle">Çıkış yap</button>';profileContent.querySelector("button").disabled=busy;profileContent.querySelector("button").addEventListener("click",signOut);}
+    }else{
+      if(!client)accountContent.textContent="Giriş hizmeti yüklenemedi. Sayfayı yenile.";
+      else{
+        accountContent.innerHTML='<form class="portal-account-form"><label>E-posta adresi<input name="email" type="email" autocomplete="username" required></label><label>Şifre<input name="password" type="password" autocomplete="current-password" required></label><button type="submit" class="button primary">Giriş yap</button></form>';
+        accountContent.querySelector("button").disabled=busy;
+        accountContent.querySelector("form").addEventListener("submit",signIn);
+      }
+      if(profileContent){profileContent.innerHTML='<p>Hesap bilgilerini görmek için giriş yap.</p><button type="button" class="button primary">Giriş yap</button>';profileContent.querySelector("button").addEventListener("click",openAccount);}
+    }
+  }
+  async function verifyAccount(){
+    const {data,error}=await client.auth.getUser();
+    if(error||!data?.user)throw Error("Oturum doğrulanamadı.");
+    const user=data.user;
+    const {data:profile,error:profileError}=await client.from("profiller").select("id,kullanici_adi,rol").eq("id",user.id).maybeSingle();
+    if(profileError)throw Error("Profil okunamadı.");
+    if(!profile||profile.id!==user.id||profile.rol!=="admin")throw Error("Bu hesabın yönetim erişimi yok.");
+    return {id:user.id,email:user.email||"",name:profile.kullanici_adi||"Yönetici"};
+  }
+  async function signIn(e){
+    e.preventDefault();if(busy||!client)return;
+    const form=e.currentTarget,email=form.elements.email.value.trim(),password=form.elements.password.value;
+    busy=true;form.querySelector("button").disabled=true;message.textContent="Giriş doğrulanıyor...";
+    try{
+      const {error}=await client.auth.signInWithPassword({email,password});
+      if(error)throw Error("Giriş yapılamadı. E-posta ve şifreni kontrol et.");
+      const version=epoch,verified=await verifyAccount();
+      if(version!==epoch)throw Error("Oturum değişti. Tekrar giriş yap.");
+      account=verified;message.textContent="Giriş başarılı.";
+    }catch(err){account=null;try{await client.auth.signOut({scope:"local"});}catch(_){}message.textContent=err.message||"Giriş yapılamadı.";}
+    finally{form.elements.password.value="";busy=false;renderAccount();}
+  }
+  async function signOut(){
+    if(busy||!client)return;
+    busy=true;renderAccount();message.textContent="Çıkış yapılıyor...";
+    try{const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;account=null;message.textContent="Çıkış yapıldı.";}
+    catch(_){message.textContent="Çıkış tamamlanamadı. Tekrar dene.";accountModal.hidden=false;}
+    finally{busy=false;renderAccount();}
+  }
+  async function initAccount(){
+    try{
+      if(!window.supabase?.createClient)await new Promise((resolve,reject)=>{
+        const script=document.createElement("script"),timeout=setTimeout(()=>reject(Error("Giriş hizmeti zaman aşımı.")),15000);
+        script.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+        script.onload=()=>{clearTimeout(timeout);resolve();};script.onerror=()=>{clearTimeout(timeout);reject(Error());};
+        document.head.appendChild(script);
+      });
+      client=window.supabase.createClient("https://uugkawqalmdjovzgyrkn.supabase.co","sb_publishable_wwoa8FRqOkjEt4tk4LaLLg_hZV_kXH8");
+      client.auth.onAuthStateChange((event,session)=>{
+        if(event==="SIGNED_OUT"){epoch++;account=null;if(ready&&!busy)renderAccount();}
+        else if(event==="SIGNED_IN"&&ready&&!busy&&(!account||account.id!==session?.user?.id)){
+          const version=++epoch;account=null;ready=false;renderAccount();
+          setTimeout(async()=>{try{const verified=await verifyAccount();if(version===epoch)account=verified;}catch(_){}finally{ready=true;renderAccount();}},0);
+        }
+      });
+      const {data,error}=await client.auth.getSession();
+      if(error)throw error;
+      if(data?.session){const version=epoch,verified=await verifyAccount();if(version===epoch)account=verified;}
+    }catch(_){account=null;if(client){try{await client.auth.signOut({scope:"local"});}catch(_){}}}
+    finally{ready=true;renderAccount();}
+  }
+  accountButton.addEventListener("click",openAccount);
+  $("portal-account-close").addEventListener("click",()=>{accountModal.hidden=true;});
+  accountModal.addEventListener("click",e=>{if(e.target===accountModal)accountModal.hidden=true;});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")accountModal.hidden=true;});
+  loadWorlds();initAccount();
+
 })();
