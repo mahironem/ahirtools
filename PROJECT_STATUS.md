@@ -185,6 +185,12 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sonra yeni deneme ordu/rakip/operasyon kayıtlarını oluşturup world_id değerlerinin Europe 11 olduğunu kontrol et; sadece deneme kayıtlarını sil. Ardından ortak portal Auth/dünya seçimi ve dört iş modülünün taşınmasına geç. Bu turda uygulama kodu veya DB değiştirilmedi.
 - İlk otomatik harita aktarımı 5 Aralık 08:00 sonrası bekliyor.
 
+## 2026-12-04 — Geçici world_id varsayılanı kaldırıldı
+
+- Kullanıcı üç iş tablosunun world_id DROP DEFAULT migration işleminin Success. No rows returned sonucuyla tamamlandığını bildirdi. Önceki kayıtlar ve NOT NULL/FK kısıtları korunur; yeni kayıtlar açık world_id gerektirir.
+- Sıradaki kontrol: mevcut panelde birer yeni deneme ordu, rakip ve operasyon kaydı oluştur; SQL ile son kayıtların Europe 11 world_id bağlantısını ve üç sütunun varsayılanının null, is_nullable NO olduğunu doğrula; sadece deneme kayıtlarını sil. Ardından ortak portal Auth ve dünya seçimi entegrasyonuna geçilecek. Bu turda uygulama kodu değiştirilmedi.
+- İlk otomatik harita aktarımı 5 Aralık 08:00 sonrası bekliyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
