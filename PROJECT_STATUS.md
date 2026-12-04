@@ -331,6 +331,12 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sıradaki kullanıcı testi: yerel portal 127.0.0.1:8765/portal/ Ctrl+F5, üst dünya seçicisi Europe 11 → Europe 8, yeni dünya ve 7078 köy harita etiketi, Ordular/Ordu Arşivi/Rakipler/Operasyon Kurgu ve oyuncu takibi başlangıçta boş; Europe 11'e dönünce önceki kayıtlar korunmalı. Sonra her iki dünyada koordinat otomatik doldurma ve geçici deneme kayıtlarıyla yazma/okuma/filtre/yenileme izolasyonu. İlk aşamada kayıt oluşturmadan veya silmeden kontrol. Oturum ve seçili dünya sayfa geçişlerinde korunmalı.
 - 5 Aralık 08:00 Türkiye saati sonrası iki dünya için günlük cron sonucu kontrol edilecek. Üyelik izolasyonu sonraki aşama. Bu adımda uygulama kodu değişmedi, yeni SQL veya deploy gerekmiyor.
 
+## 2026-12-04 — İki gerçek dünya geçiş testi 7/7 başarılı
+
+- Kullanıcı 7 kontrolün tamamını doğruladı: Europe 8 seçiliyor, 7078 köy gösteriliyor, Ordular/Ordu Arşivi/Rakipler/Operasyon Kurgu başlangıçta boş, Europe 11'e dönüşte eski kayıtlar görünüyor. Okuma ve seçim ayrımı başarılı; yazma/düzenleme/silme ve üyelik izolasyonu henüz gerçek iki dünyada test edilmiş değil.
+- Sıradaki: Europe 8'de gerçek harita koordinatıyla deneme ordusu ve rakip oluştur, oyuncu notu ve mümkünse deneme operasyonu ekle. Europe 11'e geçerek bunların görünmediğini ve eski kayıtların korunduğunu doğrula. Europe 8'e dön, kayıtları düzenle, yenile ve sadece deneme kayıtlarını sil. Koordinat autofill ve dünya bazlı kayıt sayıları SQL ile kontrol edilecek. Toplu silme yok. 5 Aralık 08:00 Türkiye saati sonrası iki dünya cron kontrolü bekliyor. Üyelik yetkilendirmesi sonraki aşama.
+- Bu adımda yalnız proje durumu güncellendi; uygulama kodu değişmedi, yeni deploy gerekmiyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
