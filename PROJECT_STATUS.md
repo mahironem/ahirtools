@@ -170,6 +170,14 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sıradaki kullanıcı testi: Vercel Ready, Ctrl+F5, Europe 11 seçici görünümü, harita ve eski veriler; sayfa yenileme/oturum, bir deneme kayıt ekleme. API liste endpoint'i ve seçili dünya summary yanıtını kontrol et. Sonra DB geçici world_id DEFAULT değerlerini kaldır ve yeni CRUD'u doğrula. İkinci dünyayı henüz ekleme; önce yeni sürümün doğrulanması ve cron kontrolü. Üyelik izolasyonu hâlâ yok; admin bütün dünyaları yönetebilir.
 - İlk otomatik harita aktarımı 5 Aralık 08:00 sonrası kontrol edilecek. Ücretsiz paketler korunuyor.
 
+## 2026-12-04 — Sunucu seçici canlı testi başarılı; portal birleşimi önceliklendirildi
+
+- Kullanıcı yeni sürüm testlerinin başarılı olduğunu, F5 sonrası oturumun korunduğunu ancak giriş ekranının kısa süreli göründüğünü bildirdi.
+- test dalı aae495e: index.html açılışta hem giriş hem ana panel gizli, bağımsız CSS ile AhirTools oturum kontrol ekranı görünür. Oturum ve admin doğrulaması bitince uygun ekran açılır. Üç inline JS bloğu sözdizimi kontrolünden geçti. Canlı test bekliyor.
+- portal/index.html, portal/assets/nav.js ve portal/assets/app.js incelendi: mevcut portal hesaplayıcıları ve tabloları barındırıyor; dört eski iş modülü existing statüsünde, kök panele yönlendiren geçici açıklama gösteriyor. Kullanıcı ortak portal arayüzünde kullanıcı girişi, sunucu seçimi ve tüm araçların birleşmesini istedi. Ayrı siteler kalıcı çözüm değil.
+- Güncellenen öncelik: açılış düzeltmesini doğrula; geçici world_id DEFAULT değerlerini kaldırıp açık world_id CRUD testlerini yap; ortak Supabase Auth ve dünya seçimi katmanını portal için çıkar; portal üst barında profil/giriş/çıkış ve sunucu seçimi; dört eski modülü kendi mevcut portal adreslerine taşırken çalışan işlevleri, harita/CRUD kapsamı ve RLS'yi koru. Eski kök adres ancak portal canlı testleri başarılı olduktan sonra portal ana sayfasına yönlendirilecek. İkinci dünyayı ekleme ve gerçek geçiş testleri bundan sonra; üyelik izolasyonu ayrıca geliştirilecek. Hesaplayıcı/tabloların mevcut işlevleri korunmalı. Bu turda portal kodu veya veritabanı değiştirilmedi.
+- İlk otomatik harita aktarımı 5 Aralık 08:00 sonrası bekliyor. Ücretsiz paketlerle devam.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
