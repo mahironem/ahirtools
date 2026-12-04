@@ -117,6 +117,14 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Çoklu sunucu kapsamı henüz yok. Kullanıcı ve sunucu bazlı veri izolasyonu, mevcut kayıtların hangi dünyaya ait olduğunun doğrulanması ve ekip yetki modeli sonraki tasarım aşamasıdır.
 - 5 Aralık 08:00 sonrası ilk otomatik harita aktarımı kontrolü bekliyor. Bu aşamada uygulama kodunda yeni değişiklik yapılmadı.
 
+## 2026-12-04 — Rakip, operasyon ve oturum işlevleri doğrulandı
+
+- Kullanıcı dokuz canlı testin tamamının başarılı olduğunu bildirdi: rakip ekleme/düzenleme/silme, operasyon oluşturma/düzenleme/silme, F5 ile oturumun korunması, çıkış ve tekrar e-posta/parola ile giriş.
+- Önceki başarılı ordu ve koordinat testleriyle birlikte mevcut tek sunuculu arayüzün temel işlevleri doğrulandı.
+- Sıradaki adım: salt okunur/ROLLBACK ile anon tablo yetkileri ve gerçek JWT kimliği simülasyonu altında yönetici ile admin olmayan authenticated rolünün RLS davranışını kontrol et. Anon için SELECT/INSERT/UPDATE/DELETE yetkileri olmamalı; non-admin iş tablolarında hiçbir satır görmemeli ve insert reddedilmeli; yönetici mevcut kayıtları okuyabilmeli. Uygulama kodu veya veritabanı bu adımda değiştirilmedi.
+- Ardından çoklu sunucu veri modeli ve mevcut kayıtların dünyaya atanması tasarlanacak; henüz kullanıcı/ekip izolasyonu tamamlanmış değil.
+- 5 Aralık 08:00 sonrası ilk otomatik harita aktarımı kontrolü bekliyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
