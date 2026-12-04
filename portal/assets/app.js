@@ -222,7 +222,7 @@
   const $=id=>document.getElementById(id);
   const WORLD_KEY="ahirtools-active-world-v1";
   const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  let worlds=[],world=null,client=null,account=null,ready=false,busy=false,epoch=0;
+  let worlds=[],world=null,worldReady=false,client=null,account=null,ready=false,busy=false,epoch=0;
   const accountButton=$("portal-account-button"), accountModal=$("portal-account-modal"),
     accountContent=$("portal-account-content"),message=$("portal-account-message"),
     profileContent=$("portal-profile-content"),legacyLink=$("legacy-module-link"),armyModule=$("portal-army-module");
@@ -267,9 +267,11 @@
       armyModule.innerHTML='<section class="feature-panel"><h2>'+esc(page.title)+'</h2><p>Ordu kayıtlarını görüntülemek ve düzenlemek için giriş yap.</p><button type="button" class="button primary">Giriş yap</button></section>';
       armyModule.querySelector("button").addEventListener("click",openAccount);return;
     }
-    armyModule.innerHTML=skeleton;
+    if(worldReady)armyModule.textContent="Sunucu bilgisi alınamadı. Sayfayı yenile.";
+    else armyModule.innerHTML=skeleton;
   }
   function renderWorlds(error){
+    worldReady=true;
     $("portal-world-label").textContent=world?world.name:"Sunucu alınamadı";
     $("server-picker").title=world?world.name:"Oyun dünyası seç";
     for(const el of [$("portal-world-options"),$("portal-world-content")]){
@@ -391,6 +393,8 @@
   $("portal-account-close").addEventListener("click",()=>{accountModal.hidden=true;});
   accountModal.addEventListener("click",e=>{if(e.target===accountModal)accountModal.hidden=true;});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")accountModal.hidden=true;});
+  // Fetch module code alongside account and world checks rather than serially.
+  if(armyModule)loadArmyEngine().catch(()=>{});
   loadWorlds();initAccount();
 
 })();
