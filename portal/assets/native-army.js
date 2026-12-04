@@ -194,6 +194,7 @@ window.AhirNativeArmy={mount(root,db,AKTIF_DUNYA,tab){
             } else {
                 modalKapat('modal-ordu');
                 const ok = await verileriYukle();
+                if (!alive) return;
                 alert(ok ? "Ordu başarıyla kaydedildi!" : "Ordu kaydedildi, ancak listeler yenilenemedi. Sayfayı yenileyip kontrol et; tekrar kaydetme.");
             }
         }

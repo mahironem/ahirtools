@@ -3,7 +3,7 @@
   "use strict";
   const data = window.AHIR_PORTAL;
   if (!data) return;
-  const page = data.pages.find(p => p.id === document.body.dataset.page) || data.pages[0];
+  let page = data.pages.find(p => p.id === document.body.dataset.page) || data.pages[0];
   const root = document.getElementById("app");
   const byPath = path => data.pages.find(p => p.path === path);
   const esc = val => String(val == null ? "" : val).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -107,6 +107,7 @@
     hero.addEventListener("focusout",e=>{if(!hero.contains(e.relatedTarget)){focused=false;schedule();}});
     document.addEventListener("visibilitychange",schedule);
     updatePause();
+    return ()=>{if(timer!==null)clearInterval(timer);document.removeEventListener("visibilitychange",schedule);};
   }
   function listing(items,intro){
     return '<div class="content-intro"><p>'+esc(intro || 'Bu bölümdeki araçlar ayrı adreslerle erişilebilir olacak.')+'</p></div>' +
@@ -216,7 +217,7 @@
     applyTheme(document.documentElement.dataset.theme==="light"?"dark":"light");
   });
   if(window.lucide)window.lucide.createIcons();
-  if(page.kind==="home")initHomeSlides();
+  let homeCleanup=page.kind==="home"?initHomeSlides():null;
 
   // Common portal session. Existing public tools remain accessible without login.
   const $=id=>document.getElementById(id);
@@ -224,33 +225,35 @@
   const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   let worlds=[],world=null,worldReady=false,client=null,account=null,ready=false,busy=false,epoch=0;
   const accountButton=$("portal-account-button"), accountModal=$("portal-account-modal"),
-    accountContent=$("portal-account-content"),message=$("portal-account-message"),
-    profileContent=$("portal-profile-content"),legacyLink=$("legacy-module-link"),armyModule=$("portal-army-module");
+    accountContent=$("portal-account-content"),message=$("portal-account-message");
+  let profileContent=$("portal-profile-content"),legacyLink=$("legacy-module-link"),armyModule=$("portal-army-module");
   const style=document.createElement("style");
   style.textContent=".portal-account-form,.portal-world-list{display:grid;gap:12px}.portal-account-form label,.portal-world-list label{display:grid;gap:6px;font-size:12px;color:var(--muted)}.portal-account-form input,.portal-world-select{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:11px}.portal-account-form button:disabled,.portal-world-list button:disabled{opacity:.55;cursor:default}.portal-account-actions{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}.portal-account-detail{overflow-wrap:anywhere}#portal-account-message{margin-top:12px;color:var(--muted)}.portal-world-list p{margin:0}.portal-world-list button{justify-self:start}";
   document.head.appendChild(style);
 
   // Native portal module: one verified account/client and selected world.
-  let armyScope=null,armyCleanup=null,armyLoad=null,armyRevision=0;
+  let armyScope=null,armyCleanup=null,armyRevision=0;
+  const moduleLoads=new Map();
   const skeleton='<div class="army-loading" aria-busy="true"><span></span><span></span><span></span><span></span></div>';
   function loadArmyEngine(){
     const rivals=page.id==="p-bireysel-rakipler";
     const operation=page.id==="p-bireysel-operasyon-kurgu";
     const existing=operation?window.AhirNativeOperation:rivals?window.AhirNativeRivals:window.AhirNativeArmy;
     if(existing)return Promise.resolve(existing);
-    if(!armyLoad)armyLoad=new Promise((resolve,reject)=>{
+    const kind=operation?"operation":rivals?"rivals":"army";
+    if(!moduleLoads.has(kind))moduleLoads.set(kind,new Promise((resolve,reject)=>{
       const script=document.createElement("script");
-      script.src=operation?"/portal/assets/native-operation.js?v=2":rivals?"/portal/assets/native-rivals.js?v=1":"/portal/assets/native-army.js?v=1";
+      script.src=operation?"/portal/assets/native-operation.js?v=3":rivals?"/portal/assets/native-rivals.js?v=1":"/portal/assets/native-army.js?v=2";
       script.onload=()=>{const engine=operation?window.AhirNativeOperation:rivals?window.AhirNativeRivals:window.AhirNativeArmy;engine?resolve(engine):reject(Error("Modül yüklenemedi."));};
       script.onerror=()=>reject(Error("Modül yüklenemedi."));
       document.head.appendChild(script);
-    }).catch(err=>{armyLoad=null;throw err;});
-    return armyLoad;
+    }).catch(err=>{moduleLoads.delete(kind);throw err;}));
+    return moduleLoads.get(kind);
   }
   function renderArmyModule(){
     if(!armyModule)return;
     if(ready&&account&&world&&!busy){
-      const key=account.id+":"+world.id;
+      const key=page.id+":"+account.id+":"+world.id;
       if(armyScope===key)return;
       if(armyCleanup)armyCleanup();
       armyCleanup=null;armyScope=key;const revision=++armyRevision;
@@ -403,6 +406,59 @@
   $("portal-account-close").addEventListener("click",()=>{accountModal.hidden=true;});
   accountModal.addEventListener("click",e=>{if(e.target===accountModal)accountModal.hidden=true;});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")accountModal.hidden=true;});
+  // The shared shell stays mounted on these routes. Calculators and reference
+  // tables retain their document-based scripts until they have explicit lifecycle hooks.
+  const fastRoutes=new Set(["home","p-bireysel-ordular","p-bireysel-ordu-arsivi","p-bireysel-rakipler","p-bireysel-operasyon-kurgu","p-hesap-profilim","p-hesap-oyun-dunyalarim"]);
+  const routeFor=path=>byPath(path.endsWith("/")?path:path+"/");
+  function draftOpen(){
+    if(!armyModule)return false;
+    return !!armyModule.querySelector('[id^="modal-"]:not(.hidden),#sihirbaz-adim-2:not(.hidden),#sihirbaz-adim-3:not(.hidden)');
+  }
+  function switchPage(next){
+    if(next.id===page.id)return;
+    ++armyRevision;armyScope=null;
+    if(armyCleanup)armyCleanup();armyCleanup=null;
+    if(homeCleanup)homeCleanup();homeCleanup=null;
+    page=next;document.body.dataset.page=page.id;
+    document.title=page.kind==="home"?"AhirTools | Travian Araçları":page.title+" | AhirTools";
+    const description=document.querySelector('meta[name="description"]');
+    if(description)description.content=page.description||"Travian hesaplayıcıları, tabloları ve birlik yönetimi araçları.";
+    document.querySelector(".top-breadcrumbs").innerHTML=breadcrumbs();
+    const main=document.querySelector(".page-content");
+    main.innerHTML='<div class="page-heading"><div><div class="section-kicker">AHIRTOOLS PLATFORM</div>'+(page.id==="home"?"":'<h1 class="page-title">'+esc(page.title)+'</h1>')+'</div><span class="environment-tag">'+ico("shield-check")+' TEST / ÖNİZLEME</span></div>'+pageContent();
+    profileContent=$("portal-profile-content");legacyLink=$("legacy-module-link");armyModule=$("portal-army-module");
+    for(const link of sidebar.querySelectorAll(".home-nav,.nav-leaf")){
+      const active=link.getAttribute("href")===page.path;
+      link.classList.toggle("active",active);
+      if(active){link.setAttribute("aria-current","page");let parent=link.parentElement;while(parent&&parent!==sidebar){if(parent.tagName==="DETAILS")parent.open=true;parent=parent.parentElement;}}
+      else link.removeAttribute("aria-current");
+    }
+    closeMenu();modal.hidden=true;accountModal.hidden=true;
+    if(page.kind==="home")homeCleanup=initHomeSlides();
+    if(worldReady)renderWorlds();
+    renderAccount();
+    if(window.lucide)window.lucide.createIcons();
+    window.scrollTo(0,0);
+  }
+  document.addEventListener("click",event=>{
+    if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||busy)return;
+    const link=event.target instanceof Element?event.target.closest("a[href]"):null;
+    if(!link||link.hasAttribute("download")||(link.target&&link.target!=="_self"))return;
+    const url=new URL(link.href,location.href);
+    if(url.origin!==location.origin||url.search||url.hash||!fastRoutes.has(page.id))return;
+    const next=routeFor(url.pathname);
+    if(!next||!fastRoutes.has(next.id))return;
+    event.preventDefault();
+    if(next.id===page.id){closeMenu();return;}
+    if(draftOpen()&&!confirm("Kaydedilmemiş form veya operasyon kurgusu kapanacak. Sayfa değiştirilsin mi?"))return;
+    history.pushState({ahirPortal:true},"",next.path);
+    switchPage(next);
+  });
+  window.addEventListener("popstate",()=>{
+    const next=routeFor(location.pathname);
+    if(location.search||location.hash||!next||!fastRoutes.has(page.id)||!fastRoutes.has(next.id)){location.reload();return;}
+    switchPage(next);
+  });
   // Fetch module code alongside account and world checks rather than serially.
   if(armyModule)loadArmyEngine().catch(()=>{});
   loadWorlds();initAccount();

@@ -1446,9 +1446,11 @@ state.wizMod = 'hedef_odakli'; // 'hedef_odakli' veya 'ordu_odakli'
                     try {
                         const item = new ClipboardItem({ "image/png": blob });
                         await navigator.clipboard.write([item]);
+                        if(!alive)return;
                         if (btn) btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5"></i> Kopyalandı!`;
                         alert(`✅ ${oyuncuAdi} için görev brifing kartı görsel olarak panoya kopyalandı!\n\nŞimdi WhatsApp'a gidip ${oyuncuAdi}'ın sohbetine Ctrl + V (Yapıştır) yapıp Enter'a basabilirsiniz.`);
                     } catch (clipErr) {
+                        if(!alive)return;
                         console.warn("Panoya resim kopyalama kısıtlandı, alternatif indirme yapılıyor:", clipErr);
                         const link = document.createElement('a');
                         link.download = `${oyuncuAdi}_Operasyon_Gorevi.png`;
@@ -1456,9 +1458,10 @@ state.wizMod = 'hedef_odakli'; // 'hedef_odakli' veya 'ordu_odakli'
                         link.click();
                         alert(`✅ ${oyuncuAdi} için görev kartı resim olarak bilgisayarınıza indirildi. WhatsApp'tan gönderebilirsiniz.`);
                     }
-                    if (btn) setTimeout(() => { btn.innerHTML = eskiHtml; lucide.createIcons(); }, 3000);
+                    if (btn) setTimeout(() => { if(alive){btn.innerHTML = eskiHtml; lucide.createIcons();} }, 3000);
                 });
             } catch (err) {
+                if(!alive)return;
                 console.error("Görsel oluşturma hatası:", err);
                 alert("Görsel oluşturulurken bir hata oluştu: " + err.message);
                 if (btn) btn.innerHTML = eskiHtml;

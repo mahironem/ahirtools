@@ -252,6 +252,14 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - vercel.json git.deploymentEnabled.test=false: test dalı otomatik Git dağıtımları kapatılacak, main değiştirilmedi; cron 0 4 * * * korunur. Manuel Create Deployment (test SHA) ve otomatik tetiklemenin gerçekten durduğu sonraki Vercel kontrolünde doğrulanmalı. Canlı mevcut sürüm ve API'ler korunur. Kota sıfırlanmadan manuel dağıtım çalışmayabilir.
 - Sıradaki yerel kontrol: Fetch/Pull origin, portal ana sayfa, ortak oturum ve Europe 11, dört yönetim modülü, hesaplayıcı/Askerler tablosu. Sonra tam sayfa navigasyonunun hızlandırılması ve ikinci dünya. 5 Aralık 08:00 sonrası ilk otomatik cron kontrolü bekliyor; üyelik izolasyonu tamamlanmadı.
 
+## 2026-12-04 — Yerel portal geçişi doğrulandı; hızlı iç navigasyon
+
+- Kullanıcı GitHub Desktop yerel yeni sürümünde dört yönetim modülü ve hesaplayıcıların açıldığını doğruladı. Vercel ana giriş/otomatik dağıtım ayarı canlı doğrulaması bekliyor.
+- Bu tek atomik commit app.js içinde ana sayfa, Ordular, Ordu Arşivi, Rakipler, Operasyon Kurgu, Profilim ve Oyun Dünyalarım için History API tabanlı aynı-belge geçişi ekler. Ortak üst/sol menü, tema, doğrulanmış hesap/client ve aktif dünya korunur. Her modül ayrılırken cleanup, geç gelen yükleme sonuçları için revision, modül türüne göre Promise cache, yeni route bazlı scope ve geçmiş navigasyonu; ana sayfa slider timer/visibility listener cleanup. Açık form/2-3. sihirbaz adımında iç link geçişi için onay. Geri/ileri kaydedilmemiş taslakları sıfırlayabilir. Tam F5 oturum kontrolü sürer. Hesaplayıcı/tablolar ve diğer sayfalar bağımsız sayfa scriptleri nedeniyle şimdilik normal tam navigasyon kullanır. Sunucu değişimi de tam yenileme. Kayıtlar her modül açıldığında yeniden okunur, RLS/DB/API değişmedi.
+- native-army ve native-operation: ayrılmış modüllerin geç tamamlanan bildirimlerini/clipboard fallback işlemlerini engelleyen alive guard; 7 hızlı route HTML'inde app.js sürüm etiketi, modül script sürümleri güncellendi. JS syntax ve statik kontroller yapıldı; gerçek tarayıcı testi bekliyor. Her sayfaya geçişte taslaklar sıfırlanır; kaydetme bitmeden navigasyon önerilmez.
+- Sıradaki yerel test: Fetch/Pull origin, Ctrl+F5; ana sayfa -> dört yönetim modülü -> Profilim/Oyun Dünyalarım, menüler/başlık/adres/tema/oturum/sunucu korunumu, geri-ileri, hızlı ardışık tıklamalar, form açıkken onay, çıkışta kayıtlar gizli ve girişte tekrar yüklenir. Bir hesaplayıcıya geçip geri dönme smoke testi. Başarılı olunca ikinci Travian dünyası ve API/cron test planı. 5 Aralık 08:00 sonrası ilk cron kontrolü bekliyor.
+- Ücretsiz paketler, tek commit ve yerel test önceliği.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
