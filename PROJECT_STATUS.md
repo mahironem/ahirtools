@@ -89,6 +89,12 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sonraki kullanıcı işlemi: Sign In / Providers bölümünde açık kayıt ve anonim giriş kapalı, Email sağlayıcısı açık, Confirm email açık olacak şekilde kontrol et. SQL Editor'de identity/sequence, eski iş tablolarının kısıtları, mevcut profil ve sahiplik sayıları ile onaylı Auth kullanıcı sayısını salt okunur sorgula.
 - Ardından yalnız belirlenmiş test yöneticisine izin veren RLS politikaları ve gerçek giriş arayüzü kurulacak. Henüz tablo yetkileri veya uygulama kodu değiştirilmedi. İlk otomatik harita aktarımı kontrolü 5 Aralık 08:00 sonrası bekliyor.
 
+## 2026-12-04 — Auth sağlayıcı ayarları kontrol edildi
+
+- Kullanıcı ekran görüntülerinde açık üyelik, manuel hesap bağlama ve anonim giriş kapalı; Confirm email açık; Email sağlayıcısı ENABLED. Save changes sonrası ayarların yeniden açılarak kalıcı olduğu henüz bağımsız doğrulanmadı.
+- Sonraki adım: SQL Editor'de onaylı Auth kullanıcı sayısı, profil sayısı, ordular sahiplik sayıları, iş tablolarının id identity/sequence bilgisi ve mevcut kısıtları salt okunur kontrol et. Sonuçlara göre tek yöneticiye özel RLS ve gerekli tablo/sequence izinleri hazırlanacak.
+- Henüz uygulama kodu ve tablo izinleri değiştirilmedi. İlk otomatik harita aktarımı kontrolü 5 Aralık 08:00 sonrası bekliyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
