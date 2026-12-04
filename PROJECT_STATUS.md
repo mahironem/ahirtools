@@ -283,6 +283,12 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Not düzenleme mevcut formda, iptal, silme onayı, world_id/player_name/id kapsamlı sorgular ve tek satır sonucu doğrulaması; ilk tarih korunur, düzenleme tarihi gösterilir. Yeni sql/2026-12-04-oyuncu-notlari-duzenle.sql migration gerekli: sadece admin UPDATE(note_text), DELETE RLS, updated_at trigger. Mevcut notlar silinmez. Migration kullanıcı tarafından henüz çalıştırılmadı; not sorguları updated_at alanı gerektirdiği için önce SQL uygulanmalı. DB geçmişi korunur. JS syntax ve unit mapping testleri geçti; gerçek tarayıcı ve SQL yetkilendirme testleri bekliyor.
 - Sıradaki: SQL Editor yeni dosya, Fetch/Pull + Ctrl+F5; 100% zoom açık/koyu, 10 ikon/sayı, koordinat filtreleri, yeni deneme notu ekle/düzenle/iptal/sil, yenilemede tarih ve not doğru, farklı oyuncu notları karışmaz. Sonra ikinci Travian dünyası planına dön. İlk otomatik aktarım kontrolü 5 Aralık 08:00 sonrası bekliyor. Ücretsiz paket, tek atomik commit.
 
+## 2026-12-04 — Arşiv sütunları kompaktlaştırıldı
+
+- Kullanıcı oyuncu notları düzenleme migration SQL'inin Success. No rows returned sonucunu bildirdi; yeni arşiv görünümünü beğendi. Ekran görüntüsünde başlık/filtrelerin yan yana taşıp sütunları genişlettiği, yatay kaydırma gerektirdiği görüldü. Not düzenleme/silme testleri ayrıca doğrulanmış sayılmıyor.
+- Bu atomik commit: yalnız Ordu Arşivi kayıt tablosuna id ve 13 sütunlu yüzde bazlı colgroup, fixed layout, başlık altına dikey filtre, daha dar padding ve filtre, metin sütunlarında satır kırılması, sayısal alanlar kompakt, tarih/saat iki satır, işlem ikonları daraltıldı. 990px tablo minimum genişliği küçük ekranlarda okunabilirlik için yatay kaydırmayı korur. Güncel orduların 10 ikonlu tablosu, notlar ve diğer modüller değişmedi. app.js native-army v6, arşiv HTML cache versiyonu güncellendi. JS syntax, 13 sütun ve 6 filtre yapısı kontrol edildi; gerçek tarayıcı görünümü bekleniyor.
+- Sıradaki yerel kontrol: Fetch/Pull + Ctrl+F5, %100 zoomda 13 sütun, filtreler/sıralama, tarih ve işlem butonları; ardından ikinci dünya planı. Yeni SQL gerekmiyor. 5 Aralık 08:00 sonrası cron kontrolü bekliyor. Ücretsiz paket, tek commit.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
