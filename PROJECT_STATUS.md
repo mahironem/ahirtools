@@ -223,6 +223,13 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sıradaki kullanıcı testi: Vercel Ready, /portal/birlik/bireysel/rakipler/ Ctrl+F5; açık/koyu görünüm, mevcut hedefler, koordinat autofill, yeni deneme hedefi ekleme/düzenleme/tekil silme ve yalnız deneme kayıtları ile toplu silme; çıkışta kayıtlar gizli. Ardından Operasyon Kurgu native taşınacak (sihirbaz iki mod, zamanlama, toplu kayıt, WhatsApp çıktı dahil). Eski kök panel hâlâ korunuyor; tüm modüller doğrulanmadan yönlendirme yapılmaz. İkinci dünya eklenmedi.
 - İlk otomatik harita aktarımı 5 Aralık 08:00 sonrası bekliyor. Ücretsiz paketler.
 
+## 2026-12-04 — Vercel build-rate-limit engeli
+
+- Kullanıcının ekran görüntüsünde Rakipler sayfası eski placeholder'ı gösteriyor; canlı test yapılamadı. GitHub test dalında doğru sayfa id, app.js native-rivals yönlendirmesi ve nav.js available durumu doğrulandı.
+- GitHub combined status: ddb80dc, e1682fb, 7832874 ve aff2320 commitlerinin tamamında hem Vercel ahirtools-test hem ahirtools failure; target_url upgradeToPro=build-rate-limit. Sorun dağıtım kotası; bu commitler canlıya ulaşmadı. Saatlik mi günlük mü olduğu ve kesin sıfırlanma zamanı dashboard'dan doğrulanmalı.
+- Ücretli pakete geçilmeyecek. Kota açıldığında ahirtools-test Deployments > Create Deployment ile test dalının son commitini dağıt; eski Ready dağıtımı redeploy etme. Ready/Production ve Rakipler sayfası kontrolü sonrası önceki 9 canlı testi yap. Yeni kod değişikliği yok; bu kayıt dışında ek commit/dağıtım tetikleme.
+- Sonraki geliştirmelerde kod, nav, CSS ve PROJECT_STATUS.md değişikliklerini mümkünse tek atomik Git commitinde birleştir, her ara adım için ayrı dağıtım oluşturma. Diğer Vercel projesinin test dalından gereksiz preview dağıtımları alıp almadığını kullanıcıyla kontrol et; main ve üretim ayarlarını değiştirme. Operasyon Kurgu henüz taşınmadı. Cron kontrolü 5 Aralık 08:00 sonrası bekliyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
