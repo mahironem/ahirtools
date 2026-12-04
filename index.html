@@ -55,7 +55,21 @@
         }
         @keyframes oturum-don { to { transform: rotate(360deg); } }
         @media (prefers-reduced-motion: reduce) { #oturum-yukleniyor .oturum-spinner { animation: none; } }
+        html.portal-module #ana-panel > header,
+        html.portal-module #ana-panel > .portal-legacy-mobile-nav,
+        html.portal-module #auth-ekrani { display: none !important; }
+        html.portal-module #ana-panel > main { max-width: none; padding: 16px; }
+        html.portal-module #ana-panel { min-height: 100vh; }
+        html.portal-module #portal-module-status { display: flex; }
+        #portal-module-status { display: none; }
+        #portal-module-error[hidden] { display: none !important; }
     </style>
+    <script>
+        // Presentation mode only; every module still validates Auth and uses RLS.
+        if (window.self !== window.top && new URLSearchParams(location.search).get('embed') === 'ordular') {
+            document.documentElement.classList.add('portal-module');
+        }
+    </script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500 selection:text-black">
 
@@ -113,6 +127,11 @@
         <div class="oturum-spinner" aria-hidden="true"></div>
         <span>Oturum kontrol ediliyor...</span>
         <noscript>AhirTools için JavaScript etkin olmalıdır.</noscript>
+    </div>
+
+    <div id="portal-module-error" hidden class="p-6 text-center text-slate-300 space-y-3" role="status">
+        <p id="portal-module-error-text">Oturum doğrulanamadı. Portal üzerinden giriş yap.</p>
+        <button type="button" onclick="location.reload()" class="px-4 py-2 rounded-lg bg-slate-800 text-emerald-400">Yeniden dene</button>
     </div>
 
     <!-- 1. GİRİŞ EKRANI -->
@@ -196,7 +215,7 @@
         </header>
 
         <!-- Mobil Menü Barı -->
-        <div class="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 z-40 flex justify-around p-2">
+        <div class="portal-legacy-mobile-nav md:hidden fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 z-40 flex justify-around p-2">
             <button onclick="tabDegistir('ordular')" id="mob-btn-ordular" class="flex flex-col items-center py-1 text-emerald-400 text-xs font-medium">
                 <i data-lucide="shield" class="w-5 h-5 mb-1"></i> Ordular
             </button>
@@ -211,6 +230,9 @@
             </button>
         </div>
 
+        <div id="portal-module-status" class="items-center gap-2 px-4 pt-3 text-xs text-slate-400" aria-live="polite">
+            <span id="portal-module-map-status">Harita yükleniyor...</span>
+        </div>
         <!-- Ana Gövde -->
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-8">
             
@@ -1033,6 +1055,7 @@
         lucide.createIcons();
 
         // 1. SUPABASE AUTH — yalnızca yetkili yönetici
+        const PORTAL_MODULE = document.documentElement.classList.contains('portal-module');
         let aktifAuthId = null;
         let girisIslemde = false;
         let oturumSurumu = 0;
@@ -1074,7 +1097,7 @@
             document.getElementById('auth-ekrani').classList.add('hidden');
             document.getElementById('ana-panel').classList.remove('hidden');
             document.getElementById('kullanici-etiket').textContent = profil.kullanici_adi || 'Yönetici';
-            const requestedTab = new URL(window.location.href).searchParams.get('tab');
+            const requestedTab = PORTAL_MODULE ? 'ordular' : new URL(window.location.href).searchParams.get('tab');
             tabDegistir(['ordular','arsiv','rakipler','operasyon'].includes(requestedTab) ? requestedTab : 'ordular');
             verileriYukle();
             haritayiIndirVeBellegeAl();
@@ -1162,11 +1185,15 @@
                 }
             } catch (err) {
                 oturumuKapat();
-                try { await db.auth.signOut({scope:'local'}); } catch (_) {}
+                // Embedded module must not invalidate the portal session on a transient error.
+                if (!PORTAL_MODULE) {
+                    try { await db.auth.signOut({scope:'local'}); } catch (_) {}
+                }
                 girisDurumu(err.message || 'Oturum doğrulanamadı.', true);
+                if (PORTAL_MODULE) document.getElementById('portal-module-error-text').textContent = err.message || 'Oturum doğrulanamadı.';
             } finally {
-                // Giriş ekranını yalnız doğrulanmış oturum yoksa göster.
-                document.getElementById('auth-ekrani').classList.toggle('hidden', !!aktifAuthId);
+                document.getElementById('auth-ekrani').classList.toggle('hidden', PORTAL_MODULE || !!aktifAuthId);
+                document.getElementById('portal-module-error').hidden = !PORTAL_MODULE || !!aktifAuthId;
                 document.getElementById('oturum-yukleniyor').hidden = true;
                 girisMesgul(false);
             }
@@ -1279,6 +1306,8 @@
         async function haritayiIndirVeBellegeAl() {
             const no = ++haritaYuklemeNo;
             const durumEl = document.getElementById('map-status-text');
+            const portalStatus = document.getElementById('portal-module-map-status');
+            function durumYaz(metin) { durumEl.textContent = metin; portalStatus.textContent = metin; }
             const dotEl = document.getElementById('map-status-dot');
             let cache = null;
             window.HARITA_BELLEGI = Object.create(null);
@@ -1288,11 +1317,11 @@
                 window.HARITA_BELLEGI = data.harita;
                 window.HARITA_KAYDI = {world: data.world, snapshot_id: data.snapshot_id, snapshot_date: data.snapshot_date, count: data.count, source: data.source};
                 const etiket = haritaKayitEtiketi(data, onbellek);
-                durumEl.textContent = etiket.text;
+                durumYaz(etiket.text);
                 dotEl.className = 'w-2 h-2 rounded-full ' + (onbellek || etiket.old ? 'bg-amber-400' : 'bg-emerald-400');
             }
 
-            durumEl.textContent = AKTIF_DUNYA.name + ' · Harita yükleniyor...';
+            durumYaz(AKTIF_DUNYA.name + ' · Harita yükleniyor...');
             dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
             try {
                 const raw = localStorage.getItem(HARITA_CACHE_KEY);
@@ -1316,7 +1345,7 @@
                 if (no !== haritaYuklemeNo) return;
                 console.error('Harita okuma hatası:', err);
                 if (!cache) {
-                    durumEl.textContent = AKTIF_DUNYA.name + ' · Harita alınamadı';
+                    durumYaz(AKTIF_DUNYA.name + ' · Harita alınamadı');
                     dotEl.className = 'w-2 h-2 rounded-full bg-rose-400';
                 }
             } finally { clearTimeout(timeout); }
