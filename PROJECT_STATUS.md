@@ -140,6 +140,13 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Ardından çoklu sunucu kayıt ayrımı için mevcut eski iş kayıtlarının Europe 11'e ait olup olmadığını doğrula ve dünya bazlı FK, indeks, istemci sorguları ve önbellek tasarımına geç. Bu aşamada uygulama kodu ve DB ayarları değiştirilmedi.
 - 5 Aralık 08:00 sonrası ilk otomatik aktarım kontrolü bekliyor.
 
+## 2026-12-04 — Temel yetkilendirme testleri tamamlandı
+
+- Kullanıcı, authenticated rolü ve profili olmayan UUID ile rakipler INSERT testinde "ENGELLENDI: new row violates row-level security policy for table rakipler" sonucunu aldı. RLS yazma engeli bu senaryoda doğrulandı. Test transaction ROLLBACK ile bitirildi.
+- Planlanan temel güvenlik ve canlı işlev testleri başarılı. Bu kapsamlı güvenlik denetimi değildir; mevcut tek yönetici modeli, ekip/üyelik ve dünya bazlı kullanıcı izolasyonu henüz geliştirilmedi.
+- Sonraki aşama: çoklu dünya desteği. Önce eski ordular/rakipler/operasyonlar kayıtlarının Europe 11'e ait olup olmadığını kullanıcıdan teyit et. Sonra world_id FK ve indeksleri, mevcut kayıtların korunması, istemci sorgu ve yazmalarının dünya kapsamı, harita API/önbellek ve seçim arayüzünü birlikte tasarla. Geçiş sırasında mevcut tek dünya çalışır kalmalı; birden fazla dünya eklenmeden önce izolasyon testleri yapılmalı.
+- Bu aşamada uygulama kodu veya DB ayarları değiştirilmedi. İlk otomatik aktarım kontrolü 5 Aralık 08:00 sonrası hâlâ bekliyor. Ücretsiz paketlerle devam.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
