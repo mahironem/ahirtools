@@ -1028,6 +1028,9 @@
         }
 
         function cikisYap() {
+            haritaYuklemeNo++;
+            window.HARITA_BELLEGI = Object.create(null);
+            window.HARITA_KAYDI = null;
             localStorage.removeItem('ahirtools_user');
             document.getElementById('ana-panel').classList.add('hidden');
             document.getElementById('auth-ekrani').classList.remove('hidden');
@@ -1038,37 +1041,91 @@
             if (kayitli) oturumAc(kayitli);
         }
 
-        // 2. HARİTA VERİSİNİ SUNUCUDAN İNDİRİP BELLEĞE ALMA
+        // 2. EUROPE 11 — SUPABASE HAZIR HARİTA KAYDINI OKU
+        const HARITA_CACHE_KEY = 'ahir_harita_supabase_europe11_v1';
+        let haritaYuklemeNo = 0;
+
+        function haritaVerisiniDogrula(data) {
+    if (!data || data.success !== true || data.source !== 'supabase' ||
+        !data.world || data.world.hostname !== 'ts11.x1.europe.travian.com' ||
+        data.world.map_radius !== 200 ||
+        typeof data.snapshot_id !== 'string' || !data.snapshot_id ||
+        typeof data.snapshot_date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.snapshot_date) ||
+        !Number.isFinite(Date.parse(data.snapshot_date)) ||
+        !Number.isInteger(data.count) || data.count < 1 || data.count > 100000 ||
+        !data.harita || typeof data.harita !== 'object' || Array.isArray(data.harita)) {
+        throw new Error('Geçersiz harita kaydı');
+    }
+    const entries = Object.entries(data.harita);
+    if (entries.length !== data.count) throw new Error('Eksik harita kaydı');
+    const tribes = ['Roma','Cermen','Galya','Doğa','Natar','Mısır','Hun','Sparta','Viking'];
+    const map = Object.create(null);
+    for (const [key, row] of entries) {
+        const coord = /^(-?\d+)\|(-?\d+)$/.exec(key);
+        if (!coord || Math.abs(Number(coord[1])) > 200 || Math.abs(Number(coord[2])) > 200 ||
+            !Array.isArray(row) || row.length !== 5 ||
+            typeof row[0] !== 'string' || typeof row[1] !== 'string' ||
+            !tribes.includes(row[2]) || typeof row[3] !== 'string' ||
+            !Number.isInteger(row[4]) || row[4] < 0) {
+            throw new Error('Geçersiz köy kaydı');
+        }
+        map[key] = row;
+    }
+    return {...data,harita:map};
+}
+
+        function haritaKayitEtiketi(data, cache) {
+    const today = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    const date = ['year','month','day'].map(k=>today.find(p=>p.type===k).value).join('-');
+    const old = data.snapshot_date !== date;
+    const label = data.snapshot_date.split('-').reverse().join('.');
+    return {old, text: 'Europe 11 · '+label+' · '+data.count.toLocaleString('tr-TR')+' Köy'+(cache?' (Önbellek)':old?' (Eski kayıt)':'')};
+}
+
         async function haritayiIndirVeBellegeAl() {
+            const no = ++haritaYuklemeNo;
             const durumEl = document.getElementById('map-status-text');
             const dotEl = document.getElementById('map-status-dot');
+            let cache = null;
+            window.HARITA_BELLEGI = Object.create(null);
+            window.HARITA_KAYDI = null;
 
-            const onbellek = localStorage.getItem('ahir_harita_v5');
-            if (onbellek) {
-                try {
-                    window.HARITA_BELLEGI = JSON.parse(onbellek);
-                    const sayi = Object.keys(window.HARITA_BELLEGI).length;
-                    if (sayi > 0) {
-                        durumEl.innerText = `Harita: ${sayi.toLocaleString('tr-TR')} Köy Hazır`;
-                        dotEl.className = "w-2 h-2 rounded-full bg-emerald-400";
-                    }
-                } catch(e){}
+            function goster(data, onbellek) {
+                window.HARITA_BELLEGI = data.harita;
+                window.HARITA_KAYDI = {world: data.world, snapshot_id: data.snapshot_id, snapshot_date: data.snapshot_date, count: data.count, source: data.source};
+                const etiket = haritaKayitEtiketi(data, onbellek);
+                durumEl.textContent = etiket.text;
+                dotEl.className = 'w-2 h-2 rounded-full ' + (onbellek || etiket.old ? 'bg-amber-400' : 'bg-emerald-400');
             }
 
+            durumEl.textContent = 'Europe 11 · Harita yükleniyor...';
+            dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
             try {
-                const res = await fetch('/api/sync');
-                if (!res.ok) throw new Error("Sunucu yanıt vermedi: " + res.status);
-                const data = await res.json();
-
-                if (data && data.harita) {
-                    window.HARITA_BELLEGI = data.harita;
-                    localStorage.setItem('ahir_harita_v5', JSON.stringify(data.harita));
-                    durumEl.innerText = `Harita: ${data.count.toLocaleString('tr-TR')} Köy Güncel`;
-                    dotEl.className = "w-2 h-2 rounded-full bg-emerald-400";
+                const raw = localStorage.getItem(HARITA_CACHE_KEY);
+                if (raw) {
+                    cache = haritaVerisiniDogrula(JSON.parse(raw));
+                    goster(cache, true);
                 }
+            } catch (_) { cache = null; }
+
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 45000);
+            try {
+                const res = await fetch('/api/map-read', {cache: 'no-cache', signal: controller.signal});
+                if (!res.ok) throw new Error('Harita yanıtı: ' + res.status);
+                const data = haritaVerisiniDogrula(await res.json());
+                if (no !== haritaYuklemeNo) return;
+                if (cache && data.snapshot_date < cache.snapshot_date) throw new Error('Sunucu daha eski harita döndürdü');
+                goster(data, false);
+                try { localStorage.setItem(HARITA_CACHE_KEY, JSON.stringify(data)); } catch (_) {}
             } catch (err) {
-                console.error("Harita çekme hatası:", err);
-            }
+                if (no !== haritaYuklemeNo) return;
+                console.error('Harita okuma hatası:', err);
+                if (!cache) {
+                    durumEl.textContent = 'Europe 11 · Harita alınamadı';
+                    dotEl.className = 'w-2 h-2 rounded-full bg-rose-400';
+                }
+            } finally { clearTimeout(timeout); }
         }
 
         // 3. IRKLARA ÖZEL TAARRUZ KADROLARI
@@ -1675,10 +1732,10 @@
                     return `
                         <tr onclick="detaySatiriGoster(${o.id})" class="hover:bg-slate-800/60 cursor-pointer transition select-none">
                             <td class="p-3 font-mono font-bold text-emerald-400">(${o.x_koordinat}|${o.y_koordinat})</td>
-                            <td class="p-3 font-medium text-white">${o.kullanici_adi}</td>
-                            <td class="p-3 text-slate-300">${o.koy_adi}</td>
-                            <td class="p-3 text-slate-400">${birlik}</td>
-                            <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] bg-slate-800 border border-slate-700">${o.irk}</span></td>
+                            <td class="p-3 font-medium text-white">${guvenliMetin(o.kullanici_adi)}</td>
+                            <td class="p-3 text-slate-300">${guvenliMetin(o.koy_adi)}</td>
+                            <td class="p-3 text-slate-400">${guvenliMetin(birlik)}</td>
+                            <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] bg-slate-800 border border-slate-700">${guvenliMetin(o.irk)}</span></td>
                             <td class="p-3 font-bold text-amber-400">TY ${o.turnuva_yeri}</td>
                             <td class="p-3 font-mono font-bold text-slate-100">${(o.guc_puani || 0).toLocaleString('tr-TR')}</td>
                             <td class="p-3 text-center font-mono">${koc.toLocaleString('tr-TR')}</td>
@@ -1844,10 +1901,10 @@
                     return `
                         <tr onclick="arsivDetayGoster(${o.id})" class="hover:bg-slate-800/60 cursor-pointer transition select-none">
                             <td class="p-2.5 font-mono font-bold text-emerald-400">(${o.x_koordinat}|${o.y_koordinat})</td>
-                            <td class="p-2.5 font-medium text-white">${o.kullanici_adi}</td>
-                            <td class="p-2.5 text-slate-300">${o.koy_adi}</td>
-                            <td class="p-2.5 text-slate-400">${birlik}</td>
-                            <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] bg-slate-800 border border-slate-700">${o.irk}</span></td>
+                            <td class="p-2.5 font-medium text-white">${guvenliMetin(o.kullanici_adi)}</td>
+                            <td class="p-2.5 text-slate-300">${guvenliMetin(o.koy_adi)}</td>
+                            <td class="p-2.5 text-slate-400">${guvenliMetin(birlik)}</td>
+                            <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] bg-slate-800 border border-slate-700">${guvenliMetin(o.irk)}</span></td>
                             <td class="p-2.5 font-bold text-amber-400">TY ${o.turnuva_yeri}</td>
                             <td class="p-2.5 font-mono font-bold text-slate-100">${(o.guc_puani || 0).toLocaleString('tr-TR')}</td>
                             <td class="p-2.5 text-center font-mono">${koc.toLocaleString('tr-TR')}</td>
@@ -1901,7 +1958,7 @@
                 const x = r.x_koordinat !== undefined ? r.x_koordinat : 0;
                 const y = r.y_koordinat !== undefined ? r.y_koordinat : 0;
                 const tur = r.koy_turu ? ` [${r.koy_turu}]` : '';
-                html += `<option value="${r.id}">${nick} - ${koy} (${x}|${y})${tur}</option>`;
+                html += `<option value="${r.id}">${guvenliMetin(nick)} - ${guvenliMetin(koy)} (${x}|${y})${guvenliMetin(tur)}</option>`;
             });
 
             selectEl.innerHTML = html;
@@ -1918,7 +1975,7 @@
                 if (arsivOyuncuSelect) {
                     const uniqueOyuncular = Array.from(new Set(window.tumArsivKayitlari.map(o => o.kullanici_adi))).filter(Boolean);
                     arsivOyuncuSelect.innerHTML = `<option value="Tümü">Tümü</option>` + uniqueOyuncular.map(u => `
-                        <option value="${u}" ${window.arsivFilterOyuncu === u ? 'selected' : ''}>${u}</option>
+                        <option value="${guvenliMetin(u)}" ${window.arsivFilterOyuncu === u ? 'selected' : ''}>${guvenliMetin(u)}</option>
                     `).join('');
                 }
 
@@ -1926,7 +1983,7 @@
                 if (arsivBirlikSelect) {
                     const uniqueBirlikler = Array.from(new Set(window.tumArsivKayitlari.map(o => (o.asker_verileri && o.asker_verileri._birlik) || '-'))).filter(Boolean);
                     arsivBirlikSelect.innerHTML = `<option value="Tümü">Tümü</option>` + uniqueBirlikler.map(b => `
-                        <option value="${b}" ${window.arsivFilterBirlik === b ? 'selected' : ''}>${b}</option>
+                        <option value="${guvenliMetin(b)}" ${window.arsivFilterBirlik === b ? 'selected' : ''}>${guvenliMetin(b)}</option>
                     `).join('');
                 }
 
@@ -1945,12 +2002,12 @@
                                     <input type="checkbox" value="${r.id}" onchange="seciliRakipSayisiniGuncelle()" class="rakip-cb rounded bg-slate-950 border-slate-800 cursor-pointer">
                                 </td>
                                 <td class="p-3 sm:p-4 font-mono font-bold text-rose-400">(${r.x_koordinat}|${r.y_koordinat})</td>
-                                <td class="p-3 sm:p-4 font-medium text-white">${r.oyuncu_adi}</td>
-                                <td class="p-3 sm:p-4 text-slate-300">${r.koy_adi}</td>
-                                <td class="p-3 sm:p-4">${r.birlik || '-'}</td>
-                                <td class="p-3 sm:p-4"><span class="px-2 py-0.5 rounded text-[11px] bg-slate-800 border border-slate-700">${r.irk || '-'}</span></td>
-                                <td class="p-3 sm:p-4">${r.koy_turu || '-'}</td>
-                                <td class="p-3 sm:p-4 text-slate-400 text-xs">${r.notlar || '-'}</td>
+                                <td class="p-3 sm:p-4 font-medium text-white">${guvenliMetin(r.oyuncu_adi)}</td>
+                                <td class="p-3 sm:p-4 text-slate-300">${guvenliMetin(r.koy_adi)}</td>
+                                <td class="p-3 sm:p-4">${guvenliMetin(r.birlik || '-')}</td>
+                                <td class="p-3 sm:p-4"><span class="px-2 py-0.5 rounded text-[11px] bg-slate-800 border border-slate-700">${guvenliMetin(r.irk || '-')}</span></td>
+                                <td class="p-3 sm:p-4">${guvenliMetin(r.koy_turu || '-')}</td>
+                                <td class="p-3 sm:p-4 text-slate-400 text-xs">${guvenliMetin(r.notlar || '-')}</td>
                                 <td class="p-3 sm:p-4 text-center">
                                     <div class="flex items-center justify-center gap-1.5">
                                         <button onclick="rakipDuzenleModalAc(${r.id})" title="Düzenle" class="p-1.5 text-blue-400 hover:bg-blue-500/10 rounded-lg border border-slate-700 transition">
@@ -2143,15 +2200,15 @@
                 kartAlani.innerHTML = `
                     <div class="flex justify-between items-center border-b border-slate-800 pb-3">
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
-                            <i data-lucide="user" class="w-4 h-4 text-emerald-400"></i> ${r.oyuncu_adi}
+                            <i data-lucide="user" class="w-4 h-4 text-emerald-400"></i> ${guvenliMetin(r.oyuncu_adi)}
                         </h3>
-                        <span class="text-xs font-bold text-blue-400 bg-blue-500/10 px-2.5 py-1 rounded-lg border border-blue-500/20">Birlik: ${r.birlik || 'Yok'}</span>
+                        <span class="text-xs font-bold text-blue-400 bg-blue-500/10 px-2.5 py-1 rounded-lg border border-blue-500/20">Birlik: ${guvenliMetin(r.birlik || 'Yok')}</span>
                     </div>
 
                     <div class="grid grid-cols-3 gap-3 text-xs">
                         <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800">
                             <span class="text-slate-400 block text-[10px]">Halk / Irk</span>
-                            <span class="font-bold text-slate-200">${r.irk || 'Bilinmiyor'}</span>
+                            <span class="font-bold text-slate-200">${guvenliMetin(r.irk || 'Bilinmiyor')}</span>
                         </div>
                         <div class="bg-slate-900 p-2.5 rounded-xl border border-slate-800">
                             <span class="text-slate-400 block text-[10px]">Köy Sayısı</span>
@@ -2177,13 +2234,13 @@
                                 <tbody class="divide-y divide-slate-800/60 font-mono text-[11px]">
                                     ${oyuncuKoyleri.length > 0 ? oyuncuKoyleri.map(k => `
                                         <tr class="hover:bg-slate-950 transition">
-                                            <td class="p-2.5 font-sans text-white">${k.koy}</td>
+                                            <td class="p-2.5 font-sans text-white">${guvenliMetin(k.koy)}</td>
                                             <td class="p-2.5 text-center text-slate-300">${k.nufus}</td>
                                             <td class="p-2.5 text-right font-bold text-emerald-400">(${k.koord.replace('|', '|')})</td>
                                         </tr>
                                     `).join('') : `
                                         <tr>
-                                            <td class="p-2.5 font-sans text-white">${r.koy_adi}</td>
+                                            <td class="p-2.5 font-sans text-white">${guvenliMetin(r.koy_adi)}</td>
                                             <td class="p-2.5 text-center text-slate-300">-</td>
                                             <td class="p-2.5 text-right font-bold text-emerald-400">(${r.x_koordinat}\vert{}${r.y_koordinat})</td>
                                         </tr>
@@ -2207,7 +2264,7 @@
                 kartAlani.innerHTML = `
                     <div class="flex justify-between items-center border-b border-slate-800 pb-3">
                         <h3 class="text-base font-bold text-white flex items-center gap-2">
-                            <i data-lucide="shield" class="w-4 h-4 text-emerald-400"></i> ${o.kullanici_adi} - ${o.koy_adi}
+                            <i data-lucide="shield" class="w-4 h-4 text-emerald-400"></i> ${guvenliMetin(o.kullanici_adi)} - ${guvenliMetin(o.koy_adi)}
                         </h3>
                         <span class="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">(${o.x_koordinat}|${o.y_koordinat})</span>
                     </div>
@@ -2472,8 +2529,8 @@
                         <td class="p-3 text-center">
                             <input type="checkbox" value="${o.id}" onchange="wizStep2SecimDegisti(${o.id}, this.checked)" ${window.wizSeciliOrduIdleri.has(o.id) ? 'checked' : ''} class="rounded bg-slate-950 border-slate-800 cursor-pointer">
                         </td>
-                        <td class="p-3 font-medium text-white">${o.kullanici_adi}</td>
-                        <td class="p-3 text-slate-300">${o.koy_adi} <span class="text-xs text-slate-500 font-mono">(${o.x_koordinat}|${o.y_koordinat})</span></td>
+                        <td class="p-3 font-medium text-white">${guvenliMetin(o.kullanici_adi)}</td>
+                        <td class="p-3 text-slate-300">${guvenliMetin(o.koy_adi)} <span class="text-xs text-slate-500 font-mono">(${o.x_koordinat}|${o.y_koordinat})</span></td>
                         <td class="p-3 font-mono font-bold text-slate-100">${(o.guc_puani || 0).toLocaleString('tr-TR')}</td>
                         <td class="p-3 text-center font-mono">${o._kocVal.toLocaleString('tr-TR')}</td>
                         <td class="p-3 text-center font-mono">${o._mancoVal.toLocaleString('tr-TR')}</td>
@@ -2507,11 +2564,11 @@
                         <td class="p-3 text-center">
                             <input type="checkbox" value="${r.id}" onchange="wizStep2SecimDegisti(${r.id}, this.checked)" ${window.wizSeciliRakipIdleri.has(r.id) ? 'checked' : ''} class="rounded bg-slate-950 border-slate-800 cursor-pointer">
                         </td>
-                        <td class="p-3 font-medium text-white">${r.oyuncu_adi}</td>
-                        <td class="p-3 text-slate-300">${r.koy_adi} <span class="text-xs text-rose-400 font-mono">(${r.x_koordinat}|${r.y_koordinat})</span></td>
-                        <td class="p-3 text-slate-400">${r.birlik || '-'}</td>
-                        <td class="p-3"><span class="px-2 py-0.5 rounded text-[11px] bg-slate-800 border border-slate-700">${r.irk || '-'}</span></td>
-                        <td class="p-3"><span class="px-2 py-0.5 rounded text-[11px] font-bold text-amber-400 bg-amber-500/10">${r.koy_turu || 'Standart'}</span></td>
+                        <td class="p-3 font-medium text-white">${guvenliMetin(r.oyuncu_adi)}</td>
+                        <td class="p-3 text-slate-300">${guvenliMetin(r.koy_adi)} <span class="text-xs text-rose-400 font-mono">(${r.x_koordinat}|${r.y_koordinat})</span></td>
+                        <td class="p-3 text-slate-400">${guvenliMetin(r.birlik || '-')}</td>
+                        <td class="p-3"><span class="px-2 py-0.5 rounded text-[11px] bg-slate-800 border border-slate-700">${guvenliMetin(r.irk || '-')}</span></td>
+                        <td class="p-3"><span class="px-2 py-0.5 rounded text-[11px] font-bold text-amber-400 bg-amber-500/10">${guvenliMetin(r.koy_turu || 'Standart')}</span></td>
                         <td class="p-3 text-xs text-slate-300 max-w-[280px] whitespace-pre-wrap break-words" title="${guvenliMetin(r.notlar || 'İstihbarat notu yok')}">${r.notlar ? guvenliMetin(r.notlar) : '<span class="text-slate-500">—</span>'}</td>
                         <td class="p-3 font-mono text-amber-400">${r._mesafe.toFixed(2)} Kr</td>
                         <td class="p-3 font-mono text-emerald-400 font-bold">${r._sureMetni}</td>
@@ -2712,17 +2769,17 @@
                     <tr class="hover:bg-slate-900 transition">
                         <td class="p-2.5 align-middle">
                             <div class="flex flex-col gap-0.5 leading-tight">
-                                <span class="font-bold text-white text-xs">${item.saldiranNick}</span>
+                                <span class="font-bold text-white text-xs">${guvenliMetin(item.saldiranNick)}</span>
                                 <span class="text-[10px] text-amber-400 font-mono font-semibold">(TY: ${item.turnuvaYeri})</span>
-                                <span class="text-[11px] text-sky-300">🏠 ${item.saldiranKoy}</span>
+                                <span class="text-[11px] text-sky-300">🏠 ${guvenliMetin(item.saldiranKoy)}</span>
                                 <span class="text-[10px] text-emerald-400 font-mono">(${item.saldiranX}|${item.saldiranY})</span>
                                 <span class="text-[10px] text-emerald-400 font-bold">${item.gucPuani.toLocaleString('tr-TR')} Güç</span>
                             </div>
                         </td>
                         <td class="p-2.5 align-middle">
                             <div class="flex flex-col gap-0.5 leading-tight">
-                                <span class="font-bold text-white text-xs">${item.hedefOyuncu}</span>
-                                <span class="text-[11px] text-sky-300">🏠 ${item.hedefKoy}</span>
+                                <span class="font-bold text-white text-xs">${guvenliMetin(item.hedefOyuncu)}</span>
+                                <span class="text-[11px] text-sky-300">🏠 ${guvenliMetin(item.hedefKoy)}</span>
                                 <span class="text-[10px] text-rose-400 font-mono">(${item.hedefX}|${item.hedefY})</span>
                             </div>
                         </td>
@@ -2938,13 +2995,13 @@
                         <tr class="hover:bg-slate-800/40 transition">
                             <td class="p-3 font-medium text-white">
                                 <div class="flex items-center gap-1.5">
-                                    <button onclick="oyuncuGorevResmiKopyala('${op.saldiran_oyuncu}')" title="${op.saldiran_oyuncu} Görev Kartını Kopyala" class="p-1 shrink-0 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 rounded-md border border-emerald-500/30 transition">
+                                    <button onclick="oyuncuGorevResmiKopyala(${guvenliMetin(JSON.stringify(String(op.saldiran_oyuncu || '')))})" title="${guvenliMetin(op.saldiran_oyuncu)} Görev Kartını Kopyala" class="p-1 shrink-0 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 rounded-md border border-emerald-500/30 transition">
                                         <i data-lucide="camera" class="w-3.5 h-3.5"></i>
                                     </button>
-                                    <span class="font-bold text-white whitespace-nowrap">${op.saldiran_oyuncu} <span class="text-[10px] font-bold font-mono text-amber-400">(TY: ${tySeviye})</span></span>
+                                    <span class="font-bold text-white whitespace-nowrap">${guvenliMetin(op.saldiran_oyuncu)} <span class="text-[10px] font-bold font-mono text-amber-400">(TY: ${tySeviye})</span></span>
                                 </div>
                                 <div class="flex items-center gap-1.5 flex-wrap mt-1 text-[11px]">
-                                    <span class="text-emerald-400 font-mono">${op.saldiran_koordinat}</span>
+                                    <span class="text-emerald-400 font-mono">${guvenliMetin(op.saldiran_koordinat)}</span>
                                     ${guvenliKoyAdi ? `<span class="text-sky-300">🏠 ${guvenliKoyAdi}</span>` : ''}
                                 </div>
                             </td>
@@ -2975,7 +3032,7 @@
                             </td>
                             <td class="p-3 font-mono font-bold text-emerald-400 text-xs whitespace-nowrap">${varis}</td>
                             <td class="p-3 font-mono font-bold text-center text-slate-200">${op.saldiri_sayisi || 1}</td>
-                            <td class="p-3 text-slate-400 text-xs">${op.oyuncu_notu || '-'}</td>
+                            <td class="p-3 text-slate-400 text-xs">${guvenliMetin(op.oyuncu_notu || '-')}</td>
                             <td class="p-3 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
                                     <button onclick="operasyonDuzenleModalAc(${op.id})" title="Görevi Düzenle" class="p-1.5 text-amber-400 hover:bg-amber-500/10 rounded-lg border border-slate-700 transition">
@@ -3005,14 +3062,14 @@
             if (saldiranSelect) {
                 const uniqueSaldiranlar = Array.from(new Set(window.tumOperasyonlar.map(o => o.saldiran_oyuncu))).filter(Boolean);
                 saldiranSelect.innerHTML = `<option value="Tümü">Tümü (Saldıran)</option>` + uniqueSaldiranlar.map(s => `
-                    <option value="${s}" ${window.opFilterSaldiran === s ? 'selected' : ''}>${s}</option>
+                    <option value="${guvenliMetin(s)}" ${window.opFilterSaldiran === s ? 'selected' : ''}>${guvenliMetin(s)}</option>
                 `).join('');
             }
 
             if (hedefSelect) {
                 const uniqueHedefler = Array.from(new Set(window.tumOperasyonlar.map(o => o.hedef_oyuncu))).filter(Boolean);
                 hedefSelect.innerHTML = `<option value="Tümü">Tümü (Hedef)</option>` + uniqueHedefler.map(h => `
-                    <option value="${h}" ${window.opFilterHedef === h ? 'selected' : ''}>${h}</option>
+                    <option value="${guvenliMetin(h)}" ${window.opFilterHedef === h ? 'selected' : ''}>${guvenliMetin(h)}</option>
                 `).join('');
             }
 
@@ -3159,19 +3216,19 @@
                 <div class="flex items-center justify-between p-3.5 bg-slate-950 border border-slate-800 rounded-xl hover:border-slate-700 transition">
                     <div class="flex items-center gap-3">
                         <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs">
-                            ${nick.charAt(0).toUpperCase()}
+                            ${guvenliMetin(nick.charAt(0).toUpperCase())}
                         </div>
                         <div>
-                            <span class="font-bold text-white text-sm block">${nick}</span>
+                            <span class="font-bold text-white text-sm block">${guvenliMetin(nick)}</span>
                             <span class="text-[11px] text-slate-400">${oyuncuGorevSayilari[nick]} Adet Saldırı Görevi</span>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button onclick="oyuncuGorevMetniKopyala('${nick}')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg border border-slate-700 transition flex items-center gap-1.5" title="WhatsApp Metni Kopyala">
+                        <button onclick="oyuncuGorevMetniKopyala(${guvenliMetin(JSON.stringify(nick))})" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-lg border border-slate-700 transition flex items-center gap-1.5" title="WhatsApp Metni Kopyala">
                             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                             <span>Metin</span>
                         </button>
-                        <button onclick="oyuncuGorevResmiKopyala('${nick}')" id="btn-img-copy-${nick.replace(/[^a-zA-Z0-9]/g, '')}" class="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold rounded-lg transition flex items-center gap-1.5 shadow-md shadow-emerald-950" title="Resim Olarak Kopyala">
+                        <button onclick="oyuncuGorevResmiKopyala(${guvenliMetin(JSON.stringify(nick))})" id="btn-img-copy-${nick.replace(/[^a-zA-Z0-9]/g, '')}" class="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold rounded-lg transition flex items-center gap-1.5 shadow-md shadow-emerald-950" title="Resim Olarak Kopyala">
                             <i data-lucide="camera" class="w-3.5 h-3.5"></i>
                             <span>Resmi Kopyala</span>
                         </button>
@@ -3202,7 +3259,7 @@
                             <p style="font-size: 12px; color: #94a3b8; margin: 4px 0 0 0;">Bu kart sadece komuta kademesi tarafından size özel oluşturulmuştur.</p>
                         </div>
                         <div style="text-align: right;">
-                            <span style="font-size: 15px; font-weight: bold; color: #ffffff; display: block;">Komutan: ${oyuncuAdi}</span>
+                            <span style="font-size: 15px; font-weight: bold; color: #ffffff; display: block;">Komutan: ${guvenliMetin(oyuncuAdi)}</span>
                             <span style="font-size: 11px; color: #f59e0b; font-family: monospace;">Toplam: ${gorevler.length} Görev</span>
                         </div>
                     </div>
@@ -3230,12 +3287,12 @@
                                 return `
                                     <tr style="border-bottom: 1px solid #1e293b; background-color: #090d16;">
                                         <td style="padding: 10px; font-weight: bold; color: #f8fafc;">
-                                            ${g.saldiran_koordinat}
+                                            ${guvenliMetin(g.saldiran_koordinat)}
                                             <span style="font-size: 10px; color: #fbbf24; display: block; font-family: monospace;">TY Seviye: ${ty}</span>
                                         </td>
                                         <td style="padding: 10px; color: #e2e8f0;">
-                                            ${g.hedef_oyuncu}
-                                            <span style="font-size: 10px; color: #f43f5e; display: block; font-family: monospace;">${g.hedef_koordinat}</span>
+                                            ${guvenliMetin(g.hedef_oyuncu)}
+                                            <span style="font-size: 10px; color: #f43f5e; display: block; font-family: monospace;">${guvenliMetin(g.hedef_koordinat)}</span>
                                         </td>
                                         <td style="padding: 10px; text-align: center;">
                                             ${getSaldiriTuruRozet(g.saldiri_turu)}
@@ -3249,7 +3306,7 @@
                                         <td style="padding: 10px; font-family: monospace; font-weight: 900; color: #fbbf24; font-size: 12px; white-space: nowrap;">${cikis}</td>
                                         <td style="padding: 10px; font-family: monospace; font-weight: 900; color: #34d399; font-size: 12px; white-space: nowrap;">${varis}</td>
                                         <td style="padding: 10px; text-align: center; font-weight: bold; font-family: monospace; color: #ffffff;">${g.saldiri_sayisi || 1}</td>
-                                        <td style="padding: 10px; color: #94a3b8; font-size: 10px;">${g.oyuncu_notu || '-'}</td>
+                                        <td style="padding: 10px; color: #94a3b8; font-size: 10px;">${guvenliMetin(g.oyuncu_notu || '-')}</td>
                                     </tr>
                                 `;
                             }).join('')}
