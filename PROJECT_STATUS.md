@@ -1,6 +1,6 @@
 # AhirTools — Geliştirme günlüğü ve devir notu
 
-Son güncelleme: 2026-12-04 (Türkiye saati)
+Son güncelleme: 2026-12-05 (Türkiye saati)
 
 Bu dosya sohbetler arasında teknik süreklilik için tutulur. Yeni sohbette önce bu dosyayı, ardından ilgili kod ve veritabanı durumunu kontrol et. Buradaki durum kayıtları canlı kontrollerin yerine geçmez. Gizli anahtar, parola, kullanıcı verisi veya ham harita dosyası ekleme.
 
@@ -468,6 +468,14 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Kullanıcı 26.2 kayıt kapsamı migration'ını başarıyla uyguladı (Success. No rows returned). 26.3 testini henüz çalıştırmadı; ara verdi, ardından Codex'e geçmek istedi. İlk iş sql/tests/026_3_kayit_sahipligi.sql (önceki sohbet sorgusunun eşdeğeri, iki negatif test ID için çakışma kontrolü genişletildi). 8/8 henüz doğrulanmadı.
 - Kullanıcı rutin SQL çalıştırma, test sonucu aktarma ve kod düzenlemelerinden çıkmak; yalnız karar, riskli işlem ve izin gerektiğinde müdahil olmak istiyor. AGENTS.md çalışma kuralları, CODEX_HANDOFF.md son durum/öncelikler; bu dosyalar eski tarihsel talimatlara göre öncelikli. Güvenli yerel terminal/DB bağlantısı ve yedekleme bir defa yapılandırılmalı; henüz yapılmadı. main veya canlı dağıtım değiştirilmedi.
 - Devir dosyaları erişilebilir proje bağlamı ve repo günlüğünden hazırlandı; tam ham sohbet arşivi ve tüm eski ekler aktarılmadı. Canlı DB/site son durumları bu tur bağımsız doğrulanmadı.
+
+## 2026-12-05 — Yerel ortam doğrulandı, 26.3 bağlantı hazırlığı
+
+- Çalışma başlangıcında yerel `test`, `origin/test` ve GitHub'ın `test` ucu `333d952` ile eşleşiyordu. Çalışma ağacı temizdi. Depodaki üç devir belgesi ve 26.3 SQL'i, ek kopyalarla satır sonları ve sondaki boşluklar dışında eşleşti.
+- GitHub Desktop ile gelen Git 2.56.1, Python 3.11.8 ve Node.js 26.13.1 çalışıyor. `node --test` iki mevcut test dosyasında başarılı. Yerel Python sunucusu loopback üzerinde kök yönlendirmesi, portal, JavaScript dosyası ve izin dışı yol için sırasıyla 302, 200, 200 ve 404 döndürdü. Yerel Auth veya harita API'si bu kontrolde sınanmadı. Docker istemcisi mevcut, motor çalışmıyor.
+- Doğrudan Supabase PostgreSQL adresinin AAAA kaydı var. IPv6 üzerinden 5432 bağlantısı ağ rotası bulunamadığı için kurulamadı. EDB arşivi SHA-256 ile doğrulandı ve PostgreSQL 18.7 istemci araçları (`psql`, `pg_dump`, `pg_dumpall`, `pg_restore`) kullanıcı profiline kuruldu. Dört aracın sürüm çıktısı doğrulandı.
+- `database/AhirTools-Test-Baglanti.ps1` Windows'ta bir defalık kurulum için hazırlandı. Session pooler (5432) ve yalnız `uugkawqalmdjovzgyrkn` proje kullanıcısıyla, panelden alınan sertifikayı kullanarak `sslmode=verify-full` altında salt okunur bağlantı denetler. Başarılı olduğunda parola Windows DPAPI ile kullanıcı profiline kaydedilir. Betik sözdizimi doğrulandı ve kurulum penceresi açıldı. Pooler erişimi ve kimlik doğrulaması henüz tamamlanmadı.
+- 26.2'nin uygulanması önceki kullanıcı bildirimine dayanıyor. Bağlantı sonrasında salt okunur şema/RLS/grant ve fixture kontrolü, repo dışında roller/şema/veri yedeği ve ardından `sql/tests/026_3_kayit_sahipligi.sql` ile `ON_ERROR_STOP` ve `ROLLBACK` altında sekiz kontrol bekliyor. 26.3 çalıştırılmadı. Veritabanında değişiklik veya dağıtım yapılmadı.
 
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
