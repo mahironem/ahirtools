@@ -337,6 +337,12 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sıradaki: Europe 8'de gerçek harita koordinatıyla deneme ordusu ve rakip oluştur, oyuncu notu ve mümkünse deneme operasyonu ekle. Europe 11'e geçerek bunların görünmediğini ve eski kayıtların korunduğunu doğrula. Europe 8'e dön, kayıtları düzenle, yenile ve sadece deneme kayıtlarını sil. Koordinat autofill ve dünya bazlı kayıt sayıları SQL ile kontrol edilecek. Toplu silme yok. 5 Aralık 08:00 Türkiye saati sonrası iki dünya cron kontrolü bekliyor. Üyelik yetkilendirmesi sonraki aşama.
 - Bu adımda yalnız proje durumu güncellendi; uygulama kodu değişmedi, yeni deploy gerekmiyor.
 
+## 2026-12-04 — Çoklu sunucu kayıt testi 9/9 başarılı
+
+- Kullanıcı 9 kontrolün tamamını doğruladı: Europe 8 ordu, rakip, oyuncu notu ve operasyon oluşturma; koordinat otomatik doldurma; Europe 8 kayıtlarının Europe 11'de görünmemesi; Europe 11 eski kayıtlarının korunması; Europe 8'e dönüşte yeni kayıtların görünmesi; yenilemede seçili dünyanın korunması.
+- İki gerçek dünyada okuma, ekleme ve seçim kapsamı doğrulandı. Sıradaki son CRUD testi: yalnız Europe 8 deneme kayıtlarını düzenle, yenile ve doğrula; Europe 11'e geçerek önceki kayıtların etkilenmediğini kontrol et; Europe 8'e dön ve yalnız deneme operasyonu, rakip, oyuncu notu ve ordu kayıtlarını sil. Ordu geçmişi tasarım gereği kalır. Europe 11 kayıtlarının korunduğunu tekrar doğrula. Toplu silme kullanılmasın.
+- Üyelik/RLS izolasyonu henüz yapılmadı; yönetici iki dünyayı yönetebiliyor. 5 Aralık 08:00 Türkiye saati sonrası otomatik harita aktarımı kontrolü bekliyor. Bu adımda yalnız proje durumu güncellendi; uygulama kodu değişmedi.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
