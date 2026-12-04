@@ -18,7 +18,7 @@ window.AHIR_PORTAL = {
               "path": "/portal/birlik/bireysel/ordular/",
               "title": "Ordular",
               "icon": "shield",
-              "status": "existing"
+              "status": "available"
             },
             {
               "id": "p-bireysel-ordu-arsivi",
@@ -567,7 +567,7 @@ window.AHIR_PORTAL = {
       "description": "Saldırı ordularını ve çıkış köylerini yönet.",
       "icon": "shield",
       "kind": "page",
-      "status": "existing",
+      "status": "available",
       "section": "Birlik Yönetimi",
       "subsection": "Bireysel Yönetim"
     },
