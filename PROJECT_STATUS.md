@@ -268,6 +268,14 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Yerel testte aynı oyuncunun çoklu orduları, aynı değerle/artan mancınıkla iki güncelleme, not ekleme ve yenileme, farklı oyuncuda not karışmaması, giriş modalının kapanması kontrol edilecek. JS syntax kontrolü geçti; DB migration ve gerçek tarayıcı testleri bekliyor.
 - Sonrasında kaldığımız ana sıraya dön: ikinci Travian dünyası, dünya ayrımı, üyelik yetkilendirmesi, gelişim analizleri. 5 Aralık 08:00 sonrası ilk cron kontrolü bekliyor. Tek atomik commit, ücretsiz paket, yerel test önceliği.
 
+## 2026-12-04 — Oyuncu takip SQL tamamlandı; kullanıcı geri bildirimleriyle arşiv düzeni
+
+- Kullanıcı oyuncu takibi SQL transaction Success. No rows returned sonucunu ve çalışan ekran görüntülerini bildirdi. Aynı koordinattaki iki geçmiş satırın iki ordu sayılması hatası tespit edildi.
+- Bu atomik commit: native-army.js oyuncu özeti world kapsamındaki her koordinat için son_guncelleme en yeni, eşitlikte id en büyük satırı seçer; sonra seçilen oyuncuyu filtreler. Aktif ordu sayısı yalnız güncel Aktif satırlar; toplam güç/koçbaşı/mancınık güncel tekil koordinatlardan (aktif ve pasif dahil). Kayıtlı ordu sayısı kaldırıldı. Güncel ordular ayrı kart, gerçek mevcut tribe-unit WebP ikonları ve kayıt motorundaki asker türlerinin ayrı sayıları. Cermen 0/2/5, Galya 1/3/5, Roma 0/2/4/5, Hun 4/3, Mısır 2/5, kuşatma 6/7 ve reis 8. Bilinmeyen ırk için ikon üretilmez. Geçmiş satırlar silinmedi.
+- Oyuncu açılır menüsü + yazılı arama; eşleşen adlar filtrelenir, seçim doğrudan açar, tam/tek eşleşme Enter ile; başka adla not araması mümkün. Arşiv oyuncuya otomatik kapsamlanır; koordinat/köy açılır seçenekleri gerçek kayıtlarla dolar. İsteğe bağlı aynı koordinatlardaki farklı kullanıcı adlarının geçmiş kayıtları; kimlik birleştirilmez. Oyuncu notları tarih sırasıyla, 50'şer daha eski sayfa. Geçmiş karşılaştırma paneli ve ordu_gecmisi okuma kaldırıldı; DB geçmiş trigger ve kayıtlar korunur. Notlar hâlâ tam oyuncu adı + world_id ile bağlı. Yeni SQL gerekmez.
+- Arşiv 16px metin, 14px başlık, 21px asker sayıları, büyük ikon ve yüksek kontrast; açık/koyu tema. Ortak portal menüsü ve muted renkler iyileştirildi, hesaplayıcı iç tasarımına özel müdahale yok. app.js script v4 ve kaydedilmemiş not geçiş uyarısı. Yerel test bekliyor. Tek commit.
+- Sıradaki: TARANTULA aynı (76|21) iki eski kayıttan bir güncel ordu ve doğru toplam; farklı koordinatlı oyuncu; Cermen ikonları ve diğer ırklar, otomatik arşiv filtresi/eski ad seçeneği, not ekleme/yenileme/eski notlar, iki tema ve okunabilirlik. Başarılı sonra ikinci dünya planına dön. 5 Aralık 08:00 sonrası cron kontrolü bekliyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.

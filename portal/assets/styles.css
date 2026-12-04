@@ -168,3 +168,13 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .nav-leaf .status-dot{flex:0 0 6px;width:6px;height:6px;border-radius:50%;margin-left:auto}
 .army-loading{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:16px;min-height:245px}
 .army-loading span{height:14px;width:100%;background:var(--panel2);border-radius:5px}.army-loading span:first-child{width:40%;height:20px}.army-loading span:nth-child(2){width:85%}.army-loading span:nth-child(3){width:70%}
+
+/* Shared navigation readability: larger labels, stronger contrast without altering calculator internals. */
+:root{--muted:#b2c1d4;--muted2:#a2b2c8}
+html[data-theme=light]{--muted:#4e6077;--muted2:#536780;--accent:#087d65}
+body{font-size:16px}
+.home-nav,.nav-section summary{font-size:16px}
+.nav-leaf,.nav-subgroup summary,.nav-section-content .section-overview,.footer-link,.preview-mark{font-size:14px;line-height:1.4}
+.nav-leaf{min-height:38px}
+.nav-section-heading{font-size:12px}
+.top-breadcrumbs{font-size:14px}
