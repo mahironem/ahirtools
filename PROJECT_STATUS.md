@@ -155,6 +155,13 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Kullanıcıya transaction migration ve sonrasında kayıt sayısı/doğru dünya eşlemesi sorgusu verildi. SQL henüz kullanıcı tarafından çalıştırılmadı; uygulama kodu değişmedi. İkinci dünya eklenmeden önce mevcut dünyada CRUD ve izolasyon testleri yapılacak.
 - İlk otomatik harita aktarımı kontrolü 5 Aralık 08:00 sonrası bekliyor. Ücretsiz paketler.
 
+## 2026-12-04 — Dünya bağlantıları doğrulandı, istemci sorguları kapsamlandı
+
+- Kullanıcı migration SQL'inin başarılı olduğunu ve dünya bağlantı sayımlarını bildirdi: Europe 11, 5 ordular, 2 rakipler, 1 operasyonlar; toplam 8 kayıt.
+- test dalı commit ceb8a78: index.html AKTIF_DUNYA sabit Europe 11 UUID 6e00bf4f-3c9a-47da-bda8-dd17646a942f; üç INSERT akışında açık world_id; üç SELECT ve dokuz UPDATE/DELETE akışında world_id filtresi. Toplu operasyon silme onayı dünya adını gösterir; toplu silme kapsamı dünya ile sınırlıdır. Harita cache anahtarı UUID bazlı; harita yanıtında dünya UUID ve hostname doğrulanır. Harita API halen Europe 11'e sabit. 15 iş tablosu sorgusu statik kontrol edildi; 3 inline JS bloğu derlendi. Yeni canlı test henüz yapılmadı.
+- Geçici DEFAULT Europe 11 DB'de hâlâ mevcut. Vercel Ready ve Ctrl+F5 sonrasında mevcut 5/2/1 kayıtlarının, harita etiketinin, her üç tablo CRUD'unun ve yeni kayıt world_id bilgisinin doğrulanması gerekiyor. Yalnız deneme kayıtları üzerinde düzenleme/silme yap. Toplu silme gerçek kayıtlar üzerinde test edilmemeli. Ardından geçici default kaldırılacak, dünya listesi ve seçim arayüzü/API/istek izolasyonu geliştirilecek. İkinci sunucu henüz eklenmedi. Uygulama sorgu kapsamı DB üyelik izolasyonu değildir.
+- İlk otomatik aktarım kontrolü 5 Aralık 08:00 sonrası bekliyor. Ücretsiz paketler.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
