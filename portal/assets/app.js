@@ -127,7 +127,7 @@
     if(page.id === "p-hesaplayicilar-savunma-ordusu") return '<div id="defense-calculator"></div>';
     if(page.id === "p-hesaplayicilar-kaynak-uretimi") return '<div id="crop-planner"></div>';
     if(page.id === "p-tablolar-kahraman-esyalari") return '<div id="hero-items-reference"></div>';
-    if(["p-bireysel-ordular","p-bireysel-ordu-arsivi"].includes(page.id)) return '<div id="portal-army-module" role="region" aria-label="'+esc(page.title)+'"><div class="army-loading" aria-busy="true"><span></span><span></span><span></span><span></span></div></div>';
+    if(["p-bireysel-ordular","p-bireysel-ordu-arsivi","p-bireysel-rakipler"].includes(page.id)) return '<div id="portal-army-module" role="region" aria-label="'+esc(page.title)+'"><div class="army-loading" aria-busy="true"><span></span><span></span><span></span><span></span></div></div>';
     if(page.id === "p-hesap-profilim") return '<section class="feature-panel"><h2>Hesap bilgileri</h2><div id="portal-profile-content">Oturum kontrol ediliyor...</div></section>';
     if(page.id === "p-hesap-oyun-dunyalarim") return '<section class="feature-panel"><h2>Aktif oyun dünyası</h2><p>Seçimin portal sayfalarında korunur.</p><div id="portal-world-content">Sunucular yükleniyor...</div></section>';
     if(page.kind === "home") return homeContent();
@@ -234,12 +234,14 @@
   let armyScope=null,armyCleanup=null,armyLoad=null,armyRevision=0;
   const skeleton='<div class="army-loading" aria-busy="true"><span></span><span></span><span></span><span></span></div>';
   function loadArmyEngine(){
-    if(window.AhirNativeArmy)return Promise.resolve(window.AhirNativeArmy);
+    const rivals=page.id==="p-bireysel-rakipler";
+    const existing=rivals?window.AhirNativeRivals:window.AhirNativeArmy;
+    if(existing)return Promise.resolve(existing);
     if(!armyLoad)armyLoad=new Promise((resolve,reject)=>{
       const script=document.createElement("script");
-      script.src="/portal/assets/native-army.js?v=1";
-      script.onload=()=>window.AhirNativeArmy?resolve(window.AhirNativeArmy):reject(Error("Ordu modülü yüklenemedi."));
-      script.onerror=()=>reject(Error("Ordu modülü yüklenemedi."));
+      script.src=rivals?"/portal/assets/native-rivals.js?v=1":"/portal/assets/native-army.js?v=1";
+      script.onload=()=>{const engine=rivals?window.AhirNativeRivals:window.AhirNativeArmy;engine?resolve(engine):reject(Error("Modül yüklenemedi."));};
+      script.onerror=()=>reject(Error("Modül yüklenemedi."));
       document.head.appendChild(script);
     }).catch(err=>{armyLoad=null;throw err;});
     return armyLoad;
@@ -257,14 +259,14 @@
         armyCleanup=engine.mount(armyModule,client,world,page.id==="p-bireysel-ordu-arsivi"?"arsiv":"ordular");
       }).catch(()=>{
         if(revision!==armyRevision)return;
-        armyScope=null;armyModule.textContent="Ordu modülü yüklenemedi. Sayfayı yenile.";
+        armyScope=null;armyModule.textContent="Modül yüklenemedi. Sayfayı yenile.";
       });
       return;
     }
     ++armyRevision;armyScope=null;if(armyCleanup)armyCleanup();armyCleanup=null;
     if(!ready||busy){armyModule.innerHTML=skeleton;return;}
     if(!account){
-      armyModule.innerHTML='<section class="feature-panel"><h2>'+esc(page.title)+'</h2><p>Ordu kayıtlarını görüntülemek ve düzenlemek için giriş yap.</p><button type="button" class="button primary">Giriş yap</button></section>';
+      armyModule.innerHTML='<section class="feature-panel"><h2>'+esc(page.title)+'</h2><p>Kayıtları görüntülemek ve düzenlemek için giriş yap.</p><button type="button" class="button primary">Giriş yap</button></section>';
       armyModule.querySelector("button").addEventListener("click",openAccount);return;
     }
     if(worldReady)armyModule.textContent="Sunucu bilgisi alınamadı. Sayfayı yenile.";
