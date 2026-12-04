@@ -106,14 +106,15 @@
 
             <form onsubmit="ozelGirisYap(event)" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-400 mb-1">Kullanıcı Adı</label>
-                    <input type="text" id="giris-nick" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:border-emerald-500 outline-none text-white" placeholder="mahir">
+                    <label for="giris-nick" class="block text-xs font-semibold text-slate-400 mb-1">E-posta Adresi</label>
+                    <input type="email" id="giris-nick" autocomplete="username" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:border-emerald-500 outline-none text-white" placeholder="ornek@eposta.com">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-400 mb-1">Şifre</label>
-                    <input type="password" id="giris-pass" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:border-emerald-500 outline-none text-white" placeholder="••••••••">
+                    <input type="password" id="giris-pass" autocomplete="current-password" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm focus:border-emerald-500 outline-none text-white" placeholder="••••••••">
                 </div>
-                <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold py-3.5 rounded-xl transition shadow-lg shadow-emerald-500/20">
+                <p id="giris-durum" role="status" aria-live="polite" class="hidden text-xs text-rose-400 break-words"></p>
+                <button id="giris-btn" type="submit" disabled class="w-full bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-slate-950 font-bold py-3.5 rounded-xl transition shadow-lg shadow-emerald-500/20">
                     Sisteme Giriş Yap
                 </button>
             </form>
@@ -1001,44 +1002,137 @@
     <script>
         lucide.createIcons();
 
-        // 1. GİRİŞ
-        const OZEL_HESAPLAR = { "mahir": "ahirbenem" };
+        // 1. SUPABASE AUTH — yalnızca yetkili yönetici
+        let aktifAuthId = null;
+        let girisIslemde = false;
+        let oturumSurumu = 0;
 
-        function ozelGirisYap(e) {
-            e.preventDefault();
-            const nick = document.getElementById('giris-nick').value.trim();
-            const pass = document.getElementById('giris-pass').value.trim();
-
-            if (OZEL_HESAPLAR[nick] && OZEL_HESAPLAR[nick] === pass) {
-                localStorage.setItem('ahirtools_user', nick);
-                oturumAc(nick);
-            } else {
-                alert("Hatalı kullanıcı adı veya şifre!");
-            }
+        function girisDurumu(metin = '', hata = false) {
+            const el = document.getElementById('giris-durum');
+            el.textContent = metin;
+            el.classList.toggle('hidden', !metin);
+            el.classList.toggle('text-rose-400', hata);
+            el.classList.toggle('text-slate-400', !hata);
         }
 
-        function oturumAc(nick) {
+        function girisMesgul(deger) {
+            girisIslemde = deger;
+            const btn = document.getElementById('giris-btn');
+            btn.disabled = deger;
+            btn.textContent = deger ? 'Doğrulanıyor...' : 'Sisteme Giriş Yap';
+        }
+
+        async function yoneticiProfiliniDogrula() {
+            const {data: authData, error: authError} = await db.auth.getUser();
+            if (authError || !authData?.user) throw Error('Oturum doğrulanamadı.');
+            const user = authData.user;
+            const {data: profil, error: profilError} = await db.from('profiller')
+                .select('id,kullanici_adi,rol').eq('id', user.id).maybeSingle();
+            if (profilError) throw Error('Kullanıcı profili okunamadı.');
+            if (!profil || profil.id !== user.id || profil.rol !== 'admin') {
+                throw Error('Bu hesabın AhirTools yönetici erişimi yok.');
+            }
+            return profil;
+        }
+
+        function oturumAc(profil) {
+            aktifAuthId = profil.id;
+            oturumSurumu++;
             document.getElementById('auth-ekrani').classList.add('hidden');
             document.getElementById('ana-panel').classList.remove('hidden');
-            document.getElementById('kullanici-etiket').innerText = nick;
+            document.getElementById('kullanici-etiket').textContent = profil.kullanici_adi || 'Yönetici';
             tabDegistir('ordular');
             verileriYukle();
             haritayiIndirVeBellegeAl();
             lucide.createIcons();
         }
 
-        function cikisYap() {
+        function oturumuKapat() {
+            aktifAuthId = null;
+            oturumSurumu++;
             haritaYuklemeNo++;
             window.HARITA_BELLEGI = Object.create(null);
             window.HARITA_KAYDI = null;
-            localStorage.removeItem('ahirtools_user');
+            window.tumArsivKayitlari = [];
+            window.tumRakipler = [];
+            window.tumOperasyonlar = [];
+            window.sihirbazEslesmeler = [];
+            document.querySelectorAll('[id^="modal-"]').forEach(el => el.classList.add('hidden'));
+            ['ordu-tablo-govde','arsiv-tablo-govde','rakip-tablo-govde','op-tablo-govde'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.replaceChildren();
+            });
             document.getElementById('ana-panel').classList.add('hidden');
             document.getElementById('auth-ekrani').classList.remove('hidden');
+            document.getElementById('giris-pass').value = '';
         }
 
-        function oturumKontrol() {
-            const kayitli = localStorage.getItem('ahirtools_user');
-            if (kayitli) oturumAc(kayitli);
+        async function ozelGirisYap(e) {
+            e.preventDefault();
+            if (girisIslemde) return;
+            const email = document.getElementById('giris-nick').value.trim();
+            const input = document.getElementById('giris-pass');
+            const password = input.value;
+            girisMesgul(true);
+            girisDurumu('Giriş doğrulanıyor...');
+            try {
+                const {error} = await db.auth.signInWithPassword({email, password});
+                input.value = '';
+                if (error) throw Error('Giriş yapılamadı. E-posta ve şifreni kontrol et.');
+                const profil = await yoneticiProfiliniDogrula();
+                oturumAc(profil);
+                girisDurumu();
+            } catch (err) {
+                oturumuKapat();
+                try { await db.auth.signOut({scope:'local'}); } catch (_) {}
+                girisDurumu(err.message || 'Giriş yapılamadı.', true);
+            } finally {
+                input.value = '';
+                girisMesgul(false);
+            }
+        }
+
+        async function cikisYap() {
+            oturumuKapat();
+            girisMesgul(true);
+            try {
+                const {error} = await db.auth.signOut({scope:'local'});
+                if (error) throw error;
+                window.location.reload();
+            } catch (_) {
+                girisDurumu('Çıkış tamamlanamadı. Yeniden giriş yapmadan önce bağlantını kontrol et.', true);
+                girisMesgul(false);
+            }
+        }
+
+        async function oturumKontrol() {
+            // Eski yerel giriş işaretine asla güvenme.
+            try { localStorage.removeItem('ahirtools_user'); } catch (_) {}
+            girisMesgul(true);
+            db.auth.onAuthStateChange((event, session) => {
+                // Auth callback içinde başka Supabase çağrısı yapma.
+                if (event === 'SIGNED_OUT' && aktifAuthId) {
+                    oturumuKapat();
+                    window.location.reload();
+                } else if (session?.user?.id && aktifAuthId && session.user.id !== aktifAuthId) {
+                    oturumuKapat();
+                    window.location.reload();
+                }
+            });
+            try {
+                const {data, error} = await db.auth.getSession();
+                if (error) throw Error('Oturum okunamadı. Lütfen tekrar giriş yap.');
+                if (data?.session) {
+                    const profil = await yoneticiProfiliniDogrula();
+                    oturumAc(profil);
+                }
+            } catch (err) {
+                oturumuKapat();
+                try { await db.auth.signOut({scope:'local'}); } catch (_) {}
+                girisDurumu(err.message || 'Oturum doğrulanamadı.', true);
+            } finally {
+                girisMesgul(false);
+            }
         }
 
         // 2. EUROPE 11 — SUPABASE HAZIR HARİTA KAYDINI OKU
@@ -1337,8 +1431,8 @@
                 alert("Kayıt Hatası: " + error.message);
             } else {
                 modalKapat('modal-ordu');
-                verileriYukle();
-                alert("Ordu başarıyla kaydedildi!");
+                const ok = await verileriYukle();
+                alert(ok ? "Ordu başarıyla kaydedildi!" : "Ordu kaydedildi, ancak listeler yenilenemedi. Sayfayı yenileyip kontrol et; tekrar kaydetme.");
             }
         }
 
@@ -1965,9 +2059,12 @@
         }
 
         async function verileriYukle() {
+            if (!aktifAuthId) return false;
+            const surum = oturumSurumu;
             try {
                 const { data: ordular, error: ordularErr } = await db.from('ordular').select('*').order('id', { ascending: false });
-                if (ordularErr) console.error("Ordular yüklenirken hata:", ordularErr);
+                if (surum !== oturumSurumu) return false;
+                if (ordularErr) throw Error("Ordular okunamadı: " + ordularErr.message);
                 window.tumArsivKayitlari = ordular || [];
                 orduTablosunuCiz();
 
@@ -1990,7 +2087,8 @@
                 arsivTablosunuCiz();
 
                 const { data: rakipler, error: rakiplerErr } = await db.from('rakipler').select('*').order('id', { ascending: false });
-                if (rakiplerErr) console.error("Rakipler yüklenirken hata:", rakiplerErr);
+                if (surum !== oturumSurumu) return false;
+                if (rakiplerErr) throw Error("Rakipler okunamadı: " + rakiplerErr.message);
                 window.tumRakipler = rakipler || [];
                 
                 const rakipGovde = document.getElementById('rakip-tablo-govde');
@@ -2026,10 +2124,14 @@
                 }
 
                 wizHedefListesiniDoldur();
-                operasyonlariListele();
+                const operasyonlarOk = await operasyonlariListele();
+                if (surum !== oturumSurumu) return false;
                 lucide.createIcons();
+                return operasyonlarOk;
             } catch (err) {
                 console.error("Veri yükleme hatası:", err);
+                if (surum === oturumSurumu) alert("Veri yükleme hatası: " + err.message);
+                return false;
             }
         }
 
@@ -3053,7 +3155,11 @@
         }
 
         async function operasyonlariListele() {
-            const { data: operasyonlar } = await db.from('operasyonlar').select('*').order('cikis_saati', { ascending: true });
+            if (!aktifAuthId) return false;
+            const surum = oturumSurumu;
+            const { data: operasyonlar, error } = await db.from('operasyonlar').select('*').order('cikis_saati', { ascending: true });
+            if (surum !== oturumSurumu) return false;
+            if (error) { alert('Operasyonlar okunamadı: ' + error.message); return false; }
             window.tumOperasyonlar = operasyonlar || [];
 
             const saldiranSelect = document.getElementById('op-filter-saldiran');
@@ -3074,6 +3180,7 @@
             }
 
             operasyonTablosunuCiz();
+            return true;
         }
 
         function operasyonDuzenleModalAc(id) {
