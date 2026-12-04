@@ -307,6 +307,11 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sadece Ordular açılır kartına özel CSS: 900px → 540px, 30px ikon → 18px, 520px minimum iç tablo, daha kompakt padding ve yazı boyutları (başlık 12px, asker ismi 10px, sayı 12px). 10 birim tek satır ve eşit sütunlar; dar ekranda kart içi kaydırma. Ordu Arşivi Güncel Ordular kartı 900px olarak aynen korunur. Ortak renderer, kayıtlar, hesaplar ve diğer bölümler değişmedi. JS syntax ve yalnız CSS değiştiği kontrol edildi; canlı görünüm bekliyor.
 - app.js native-army v9 ve Ordular HTML cache etiketi güncellendi. Fetch/Pull + Ctrl+F5 ile kontrol. Sonrasında ikinci Travian dünyası ve dünya ayrımı aşamasına dön. İlk otomatik harita aktarımı kontrolü bekliyor. Ücretsiz paket, tek commit, yeni SQL yok.
 
+## 2026-12-04 — Ordular detay kartı son boyut ayarı
+
+- Kullanıcı 540px detay kartını mevcut boyutuna göre %20 büyütmek istedi. Yalnız Ordular açılır detay kartı 648px, minimum iç tablo 624px; ikon 21.6px, asker isimleri 12px ve sayıları 14.4px. Boşluklar orantılı artırıldı. 10 birim tek sıra, arşiv 900px ve diğer modüller değişmedi. JS syntax ve sadece CSS değişikliği kontrol edildi. Tarayıcı görünümü bekliyor; yeni SQL yok.
+- app.js native-army v10 ve Ordular HTML cache etiketi güncellendi. Tek atomik commit. Fetch/Pull + Ctrl+F5 sonrası ikinci dünya ve çoklu sunucu testleri planına dön. İlk otomatik harita aktarımı kontrolü bekliyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
