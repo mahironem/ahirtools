@@ -66,6 +66,14 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sıradaki işlem: SQL Editor'den salt okunur ordular kayıt sayısı/son kayıtlar, RLS/politikalar ve anon tablo yetkilerini kontrol et. Kullanıcıdan kayıt sırasında başarı/hata bildirimi olup olmadığını öğren. Sonuca göre düzeltme ve yeniden test. Bu hata çözülmeden çoklu sunucu entegrasyonuna geçme.
 - Yarınki ilk otomatik aktarım kontrolü aynen bekliyor. Bu incelemede uygulama kodu veya veritabanı değiştirilmedi.
 
+## 2026-12-04 — Ordu kayıt hatası doğrulandı
+
+- Kullanıcı SQL sorgusunda ordular tablosunda 4 eski kayıt (ID 1–4) bulunduğunu doğruladı. Yeni kayıt oluşmamış. ordular için pg_policies sonucu boş.
+- Tarayıcıda kayıt sırasında "permission denied for table ordular" hatası doğrulandı. Harita okuma sistemi çalışıyor; sorun eski kullanıcı tablolarının erişim katmanında. Mevcut istemci girişinin Supabase Auth oturumu oluşturmaması önemli bir eksiklik.
+- Öncelik değişikliği: gerçek kullanıcı kimlik doğrulaması ve kullanıcı tablolarının yetkilendirme tasarımı, çoklu sunucu seçiminden önce ele alınacak. Anonim kullanıcılara erişim açma veya RLS kapatma yok.
+- Sıradaki adım: public ordular/rakipler/operasyonlar/profiller/harita için RLS, anon ve authenticated tablo yetkileri, mevcut politikalar, auth.users sayısı ve sütun şeması kontrolü; sonra mevcut verileri koruyan güvenli giriş ve erişim planı. Kullanıcıya sorgu verildi; sonuçlar bekleniyor. Uygulama kodu veya veritabanı bu aşamada değiştirilmedi.
+- 5 Aralık 08:00 sonrası ilk otomatik aktarım kontrolü bekliyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
