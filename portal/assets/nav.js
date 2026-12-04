@@ -32,7 +32,7 @@ window.AHIR_PORTAL = {
               "path": "/portal/birlik/bireysel/rakipler/",
               "title": "Rakipler",
               "icon": "crosshair",
-              "status": "existing"
+              "status": "available"
             },
             {
               "id": "p-bireysel-operasyon-kurgu",
@@ -589,7 +589,7 @@ window.AHIR_PORTAL = {
       "description": "Hedef köyleri ve istihbarat kayıtlarını takip et.",
       "icon": "crosshair",
       "kind": "page",
-      "status": "existing",
+      "status": "available",
       "section": "Birlik Yönetimi",
       "subsection": "Bireysel Yönetim"
     },
