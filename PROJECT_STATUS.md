@@ -260,6 +260,14 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sıradaki yerel test: Fetch/Pull origin, Ctrl+F5; ana sayfa -> dört yönetim modülü -> Profilim/Oyun Dünyalarım, menüler/başlık/adres/tema/oturum/sunucu korunumu, geri-ileri, hızlı ardışık tıklamalar, form açıkken onay, çıkışta kayıtlar gizli ve girişte tekrar yüklenir. Bir hesaplayıcıya geçip geri dönme smoke testi. Başarılı olunca ikinci Travian dünyası ve API/cron test planı. 5 Aralık 08:00 sonrası ilk cron kontrolü bekliyor.
 - Ücretsiz paketler, tek commit ve yerel test önceliği.
 
+## 2026-12-04 — Hızlı navigasyon doğrulandı; oyuncu takibi ve not/geçmiş altyapısı
+
+- Kullanıcı hızlı navigasyon 9/9 testlerinin başarılı olduğunu bildirdi. Başarılı giriş sonrası hesap modalı açık kalıyordu; app.js artık doğrulama tamamlanınca kapatıyor (hata durumunda açık kalır).
+- Kullanıcı Ordu Arşivi'ni yalnız ordu listesi değil, birlik oyuncularının çoklu ordu takibi, asker güncelleme karşılaştırmaları ve yönetim notları için kullanmak istiyor. Mevcut arşiv tablosu korunarak oyuncu takip bölümü eklendi: oyuncu tam adı, aynı dünyadaki güncel ordular ve toplamlar, her ordunun son üç kayıt görünümü, mancınık/güç farkı, tarihli kalıcı not ekleme. Notlar ilk sürümde eklemeli; düzenleme/silme yok. Son 200 geçmiş/50 not sorgusu; oyuncu kimliği şimdilik tam kayıtlı ad + world_id, ad değişiminde otomatik birleştirme yok. Geçmişteki silinen ordular adla aranabilir. Asker artmaması neden veya kayıp kanıtı değildir.
+- sql/2026-12-04-oyuncu-takibi.sql: oyuncu_notlari ve ordu_gecmisi, admin RLS/grant, notlarda auth.uid yazar, geçmiş salt okunur; SECURITY DEFINER trigger insert, asker_verileri içeren update (aynı değer de olabilir), delete olaylarında snapshot alır. Durum değişimi tek başına geçmiş oluşturmaz. Geçmiş ordu silinince korunur. İlk snapshot mevcut kayıtları baz alır; eski üzerine yazılmış veriler geri getirilemez. SQL henüz çalıştırılmadı. Kullanıcı SQL Editor'da transaction dosyasını bir kez çalıştırmalı; sonra Fetch/Pull ve yerel test. Mevcut ordular tablosu kayıtları değiştirilmez. DB admin modeli bütün dünyaları yönetir; ekip üyeliği ayrıca.
+- Yerel testte aynı oyuncunun çoklu orduları, aynı değerle/artan mancınıkla iki güncelleme, not ekleme ve yenileme, farklı oyuncuda not karışmaması, giriş modalının kapanması kontrol edilecek. JS syntax kontrolü geçti; DB migration ve gerçek tarayıcı testleri bekliyor.
+- Sonrasında kaldığımız ana sıraya dön: ikinci Travian dünyası, dünya ayrımı, üyelik yetkilendirmesi, gelişim analizleri. 5 Aralık 08:00 sonrası ilk cron kontrolü bekliyor. Tek atomik commit, ücretsiz paket, yerel test önceliği.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.

@@ -243,7 +243,7 @@
     const kind=operation?"operation":rivals?"rivals":"army";
     if(!moduleLoads.has(kind))moduleLoads.set(kind,new Promise((resolve,reject)=>{
       const script=document.createElement("script");
-      script.src=operation?"/portal/assets/native-operation.js?v=3":rivals?"/portal/assets/native-rivals.js?v=1":"/portal/assets/native-army.js?v=2";
+      script.src=operation?"/portal/assets/native-operation.js?v=3":rivals?"/portal/assets/native-rivals.js?v=1":"/portal/assets/native-army.js?v=3";
       script.onload=()=>{const engine=operation?window.AhirNativeOperation:rivals?window.AhirNativeRivals:window.AhirNativeArmy;engine?resolve(engine):reject(Error("Modül yüklenemedi."));};
       script.onerror=()=>reject(Error("Modül yüklenemedi."));
       document.head.appendChild(script);
@@ -369,7 +369,7 @@
       if(error)throw Error("Giriş yapılamadı. E-posta ve şifreni kontrol et.");
       const version=epoch,verified=await verifyAccount();
       if(version!==epoch)throw Error("Oturum değişti. Tekrar giriş yap.");
-      account=verified;message.textContent="Giriş başarılı.";
+      account=verified;message.textContent="";accountModal.hidden=true;
     }catch(err){account=null;try{await client.auth.signOut({scope:"local"});}catch(_){}message.textContent=err.message||"Giriş yapılamadı.";}
     finally{form.elements.password.value="";busy=false;renderAccount();}
   }
