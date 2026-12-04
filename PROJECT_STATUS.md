@@ -110,6 +110,13 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sıradaki kullanıcı adımı: Vercel test dağıtımı Ready olduktan sonra test sitesinde Ctrl+F5, yeni e-posta/parolayla giriş. Üstte Yönetici ve Europe 11 harita etiketi, Ordular/Arşivde önceki kayıtlar kontrol edilecek. Ardından bir deneme ordusu kaydet, iki listede görünüyor mu kontrol et; hata mesajı varsa gönder. E-posta/parola paylaşma. Başarıdan sonra rakip/operasyon CRUD ve çıkış/yenileme, yetkisiz erişim testleri, filtre ve kimlik numarası sorunları varsa incele. Çoklu sunucuya geçmeden erişim testlerini tamamla.
 - 5 Aralık 08:00 sonrası ilk otomatik harita aktarımı kontrolü bekliyor.
 
+## 2026-12-04 — Gerçek giriş ve ordu kayıt sorunu çözüldü
+
+- Kullanıcı canlı testte yeni giriş ekranının geldiğini, e-posta/parola ile girişin başarılı olduğunu, eski ordu kayıtlarının göründüğünü ve yeni ordunun kaydedilip hem Ordular hem Ordu Arşivi sekmesinde göründüğünü doğruladı. Önceki permission denied for table ordular sorunu bu senaryoda giderildi.
+- Sıradaki canlı testler: rakip ekleme/düzenleme/silme ve operasyon oluşturma/düzenleme/silme (yalnız yeni deneme kayıtları üzerinde); sayfa yenilemede oturumun korunması ve çıkış sonrası tekrar giriş gerektirmesi. Ardından SQL ile anon erişimin kapalı olduğunu ve admin olmayan authenticated rolünün RLS ile reddedildiğini doğrula (geri alınan test işlemleri). Mevcut kayıtları silme.
+- Çoklu sunucu kapsamı henüz yok. Kullanıcı ve sunucu bazlı veri izolasyonu, mevcut kayıtların hangi dünyaya ait olduğunun doğrulanması ve ekip yetki modeli sonraki tasarım aşamasıdır.
+- 5 Aralık 08:00 sonrası ilk otomatik harita aktarımı kontrolü bekliyor. Bu aşamada uygulama kodunda yeni değişiklik yapılmadı.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
