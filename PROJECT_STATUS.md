@@ -125,6 +125,14 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Ardından çoklu sunucu veri modeli ve mevcut kayıtların dünyaya atanması tasarlanacak; henüz kullanıcı/ekip izolasyonu tamamlanmış değil.
 - 5 Aralık 08:00 sonrası ilk otomatik harita aktarımı kontrolü bekliyor.
 
+## 2026-12-04 — Anonim erişim ve RLS politikaları doğrulandı
+
+- Kullanıcı SQL sonuçları: ordular, rakipler, operasyonlar ve profiller için RLS true; anon SELECT/INSERT/UPDATE/DELETE yetkilerinin tümü false.
+- pg_policies: üç iş tablosunda authenticated FOR ALL, USING ve WITH CHECK koşulları kendi admin profiline sahip olmayı gerektiriyor. profiller SELECT politikası auth.uid() = id ile sınırlı. Önceki migration ve canlı admin CRUD testleriyle uyumlu.
+- Sıradaki kontrol: transaction içinde authenticated rolü ve profili bulunmayan geçici UUID ile JWT claim simülasyonu; dört tabloda görünür satır sayısının sıfır olması ve geçerli bir rakip INSERT girişiminin RLS (SQLSTATE 42501) nedeniyle reddedilmesi. ROLLBACK; gerçek kullanıcı veya kalıcı kayıt oluşturulmaz. Sonuç henüz alınmadı.
+- Sonrasında çoklu sunucu veri modeli: eski iş kayıtlarının Europe 11'e ait olup olmadığını kullanıcıyla doğrula; world_id FK ve indeksler, güvenli sunucu seçimi, sorgular ve önbellek ayrımı. Yönetici erişimi ile ekip/üyelik izolasyonunu birbirine karıştırma.
+- 5 Aralık 08:00 sonrası ilk otomatik aktarım kontrolü bekliyor. Bu aşamada uygulama kodu veya veritabanı değiştirilmedi.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
