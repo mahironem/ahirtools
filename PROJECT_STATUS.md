@@ -74,6 +74,15 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sıradaki adım: public ordular/rakipler/operasyonlar/profiller/harita için RLS, anon ve authenticated tablo yetkileri, mevcut politikalar, auth.users sayısı ve sütun şeması kontrolü; sonra mevcut verileri koruyan güvenli giriş ve erişim planı. Kullanıcıya sorgu verildi; sonuçlar bekleniyor. Uygulama kodu veya veritabanı bu aşamada değiştirilmedi.
 - 5 Aralık 08:00 sonrası ilk otomatik aktarım kontrolü bekliyor.
 
+## 2026-12-04 — Güvenlik incelemesi tamamlandı, Auth hesabı bekleniyor
+
+- Kullanıcı SQL sonuçları: harita, operasyonlar, ordular, profiller ve rakipler tablolarında RLS aktif; anon ve authenticated SELECT/INSERT yetkileri yok; pg_policies boş. auth.users sayısı 0. Bu durum ordu kayıt hatasını açıklıyor.
+- Mevcut kolonlar: ordular.kullanici_id nullable uuid; profiller.id uuid ve rol text; rakipler/operasyonlar henüz sahiplik kolonu içermiyor. Üç iş tablosunda bigint id için column_default null; identity bilgisi, sequence yetkileri, yabancı anahtar ve mevcut sahiplikler kontrol edilmeli. Oyun oyuncu adı ile uygulama hesabı birbirinden ayrılmalı.
+- Seçilen geçici test modeli: tek yönetici hesabı, e-posta/parola ile gerçek Supabase Auth, yalnız açıkça yetkilendirilen kullanıcıya erişim. Genel authenticated CRUD veya anonim erişim açılmayacak. Kalıcı ekip/üyelik ve sunucu izolasyonu ayrıca tasarlanacak. Mevcut kayıtlar korunacak; sahiplik ataması yapılmadan önce doğrulanacak.
+- Sıradaki kullanıcı adımı: ahirtools-test > Authentication > Users > Add user > Create new user (kendi e-posta adresi, yeni benzersiz parola, kendi hesabı için varsa Auto Confirm User). Parola/e-posta burada paylaşılmamalı. Sign In / Providers genel ayarlarında herkese açık signup ve anonymous sign-ins kapatılmalı; e-posta sağlayıcısı etkin kalmalı. Hesap oluşturulunca yalnız başarı durumunu bildir.
+- Sonra identity/sequence ve FK/rol/var olan profil bilgileri kontrol edilerek en az yetkili RLS ve gerçek Auth arayüzü hazırlanacak. Eski istemci tarafı parola kaldırılacak; eski parola başka yerde kullanılmışsa değiştirilmeli. Bu aşamada uygulama kodu ve DB yetkileri değiştirilmedi.
+- İlk otomatik aktarım kontrolü 5 Aralık 08:00 sonrası hâlâ bekliyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
