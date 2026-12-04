@@ -41,6 +41,20 @@
             background-color: #1e293b !important;
             color: #34d399 !important;
         }
+        #auth-ekrani.hidden, #ana-panel.hidden, #oturum-yukleniyor[hidden] { display: none !important; }
+        #oturum-yukleniyor {
+            position: fixed; inset: 0; z-index: 100; display: grid; place-content: center;
+            justify-items: center; gap: 12px; background: #020617; color: #cbd5e1;
+            font: 14px system-ui, sans-serif; text-align: center;
+        }
+        #oturum-yukleniyor .oturum-marka { color: #fff; font-size: 24px; font-weight: 800; letter-spacing: .08em; }
+        #oturum-yukleniyor .oturum-marka span { color: #34d399; }
+        #oturum-yukleniyor .oturum-spinner {
+            width: 25px; height: 25px; border: 2px solid #334155;
+            border-top-color: #34d399; border-radius: 50%; animation: oturum-don .8s linear infinite;
+        }
+        @keyframes oturum-don { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { #oturum-yukleniyor .oturum-spinner { animation: none; } }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500 selection:text-black">
@@ -93,8 +107,16 @@
         window.wizAktifOrdularListesi = [];
     </script>
 
+    <!-- Oturum kontrolü tamamlanana kadar giriş ve panel gizli. -->
+    <div id="oturum-yukleniyor" role="status" aria-live="polite">
+        <div class="oturum-marka">AHIR<span>TOOLS</span></div>
+        <div class="oturum-spinner" aria-hidden="true"></div>
+        <span>Oturum kontrol ediliyor...</span>
+        <noscript>AhirTools için JavaScript etkin olmalıdır.</noscript>
+    </div>
+
     <!-- 1. GİRİŞ EKRANI -->
-    <div id="auth-ekrani" class="min-h-screen flex items-center justify-center p-4">
+    <div id="auth-ekrani" class="hidden min-h-screen flex items-center justify-center p-4">
         <div class="w-full max-w-sm bg-slate-900 border border-slate-800 p-6 sm:p-8 rounded-2xl shadow-2xl space-y-6">
             <div class="text-center space-y-2">
                 <div class="inline-flex p-3 bg-emerald-500/10 text-emerald-400 rounded-2xl border border-emerald-500/20 mb-1">
@@ -1141,6 +1163,9 @@
                 try { await db.auth.signOut({scope:'local'}); } catch (_) {}
                 girisDurumu(err.message || 'Oturum doğrulanamadı.', true);
             } finally {
+                // Giriş ekranını yalnız doğrulanmış oturum yoksa göster.
+                document.getElementById('auth-ekrani').classList.toggle('hidden', !!aktifAuthId);
+                document.getElementById('oturum-yukleniyor').hidden = true;
                 girisMesgul(false);
             }
         }
