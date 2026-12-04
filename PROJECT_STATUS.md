@@ -289,6 +289,12 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Bu atomik commit: yalnız Ordu Arşivi kayıt tablosuna id ve 13 sütunlu yüzde bazlı colgroup, fixed layout, başlık altına dikey filtre, daha dar padding ve filtre, metin sütunlarında satır kırılması, sayısal alanlar kompakt, tarih/saat iki satır, işlem ikonları daraltıldı. 990px tablo minimum genişliği küçük ekranlarda okunabilirlik için yatay kaydırmayı korur. Güncel orduların 10 ikonlu tablosu, notlar ve diğer modüller değişmedi. app.js native-army v6, arşiv HTML cache versiyonu güncellendi. JS syntax, 13 sütun ve 6 filtre yapısı kontrol edildi; gerçek tarayıcı görünümü bekleniyor.
 - Sıradaki yerel kontrol: Fetch/Pull + Ctrl+F5, %100 zoomda 13 sütun, filtreler/sıralama, tarih ve işlem butonları; ardından ikinci dünya planı. Yeni SQL gerekmiyor. 5 Aralık 08:00 sonrası cron kontrolü bekliyor. Ücretsiz paket, tek commit.
 
+## 2026-12-04 — Güncel ordu kartları ortak genişlikte
+
+- Kullanıcı önceki arşiv düzeninden sonra Güncel ordular kartlarının gereksiz geniş olduğunu belirtti; sabit ve maksimum genişliği onayladı, 2×5 dizilimini kesin olarak reddetti. Standart 10 asker türü tek sırada kalmalı.
+- Bu atomik commit yalnız güncel ordu kartlarının CSS'ini değiştirir: tüm kartlar 900px hedef genişlik, max-width:100%, border-box; sola hizalı, aynı boyut, 10 eşit sütun, 820px minimum asker tablosu genişliği. Dar ekranda kart içi yatay kaydırma korunur, asker sayısı genişliği değiştirmez. Hücre boşluğu ve başlık boşluğu biraz azaltıldı; asker sayıları 16px. İkonlar, asker sıralaması, veri/hesap mantığı, notlar ve arşiv kayıtları tablosu değişmedi. JS syntax ve CSS/tek sıra markup kontrolleri başarılı; tarayıcı görünümü henüz doğrulanmadı. Yeni SQL gerekmez.
+- Sıradaki: Fetch/Pull + Ctrl+F5, birden çok ordu kartının eşit genişliği ve 10 birim tek sıra; ardından ikinci dünya planına dön. Ücretsiz paket, tek commit, yerel test. Otomatik harita kontrolü bekliyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
