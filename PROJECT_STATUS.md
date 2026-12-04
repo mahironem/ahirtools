@@ -230,6 +230,13 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Ücretli pakete geçilmeyecek. Kota açıldığında ahirtools-test Deployments > Create Deployment ile test dalının son commitini dağıt; eski Ready dağıtımı redeploy etme. Ready/Production ve Rakipler sayfası kontrolü sonrası önceki 9 canlı testi yap. Yeni kod değişikliği yok; bu kayıt dışında ek commit/dağıtım tetikleme.
 - Sonraki geliştirmelerde kod, nav, CSS ve PROJECT_STATUS.md değişikliklerini mümkünse tek atomik Git commitinde birleştir, her ara adım için ayrı dağıtım oluşturma. Diğer Vercel projesinin test dalından gereksiz preview dağıtımları alıp almadığını kullanıcıyla kontrol et; main ve üretim ayarlarını değiştirme. Operasyon Kurgu henüz taşınmadı. Cron kontrolü 5 Aralık 08:00 sonrası bekliyor.
 
+## 2026-12-04 — Rakipler canlı testleri tamamlandı; native Operasyon Kurgu
+
+- Kullanıcı 3f9c7d2 dağıtımının Ready/Production olduğunu ve Rakipler sayfasının üç mevcut kayıtla açıldığını gösterdi; 9/9 canlı testin başarılı olduğunu bildirdi. Önceki rate-limit engeli bu dağıtımda aşılmıştır; kesin kota türü bilinmiyor.
+- Bu tek atomik commit: portal/assets/native-operation.js, app.js, nav.js, Operasyon Kurgu index.html ve PROJECT_STATUS.md birlikte. Native DOM, ortak portal Auth/client/world, iki sihirbaz modu, mevcut zamanlama formülleri, planlanan görevler, filtre/sıralama, düzenleme/tekil ve dünya kapsamlı toplu silme, WhatsApp metin/görsel çıktı (html2canvas gerektiğinde yüklenir). Ordu/rakip SELECT ve operasyon SELECT/INSERT/UPDATE/DELETE dünya kapsamlı. İframe yok. JS sözdizimi kontrolü geçti; gerçek tarayıcı ve işlem testleri henüz yapılmadı. Eski motorun zaman dilimi ve mesafe hesabı aynen korundu; kapsamlı oyun formülü doğrulaması yapılmadı.
+- Sıradaki: Ready/Production dağıtım sonrası portal Operasyon Kurgu açık/koyu tema, eski görevler, iki sihirbaz modu, süre/çıkış/varış, bonuslar, yeni deneme kayıtları, filtre/sıralama, düzenleme/tekil silme, WhatsApp metin ve görsel kopyalama. Mevcut kayıtlar varken tümünü silme testi yapılmasın. Sonra kök paneli portal ana sayfasına yönlendirme ve geçiş performansı. İkinci dünya/üyelik izolasyonu daha sonra.
+- Ücretsiz paketler; tek atomik commit çalışma prensibi uygulanmıştır. 5 Aralık 08:00 sonrası cron kontrolü bekliyor.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.

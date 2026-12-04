@@ -127,7 +127,7 @@
     if(page.id === "p-hesaplayicilar-savunma-ordusu") return '<div id="defense-calculator"></div>';
     if(page.id === "p-hesaplayicilar-kaynak-uretimi") return '<div id="crop-planner"></div>';
     if(page.id === "p-tablolar-kahraman-esyalari") return '<div id="hero-items-reference"></div>';
-    if(["p-bireysel-ordular","p-bireysel-ordu-arsivi","p-bireysel-rakipler"].includes(page.id)) return '<div id="portal-army-module" role="region" aria-label="'+esc(page.title)+'"><div class="army-loading" aria-busy="true"><span></span><span></span><span></span><span></span></div></div>';
+    if(["p-bireysel-ordular","p-bireysel-ordu-arsivi","p-bireysel-rakipler","p-bireysel-operasyon-kurgu"].includes(page.id)) return '<div id="portal-army-module" role="region" aria-label="'+esc(page.title)+'"><div class="army-loading" aria-busy="true"><span></span><span></span><span></span><span></span></div></div>';
     if(page.id === "p-hesap-profilim") return '<section class="feature-panel"><h2>Hesap bilgileri</h2><div id="portal-profile-content">Oturum kontrol ediliyor...</div></section>';
     if(page.id === "p-hesap-oyun-dunyalarim") return '<section class="feature-panel"><h2>Aktif oyun dünyası</h2><p>Seçimin portal sayfalarında korunur.</p><div id="portal-world-content">Sunucular yükleniyor...</div></section>';
     if(page.kind === "home") return homeContent();
@@ -235,12 +235,13 @@
   const skeleton='<div class="army-loading" aria-busy="true"><span></span><span></span><span></span><span></span></div>';
   function loadArmyEngine(){
     const rivals=page.id==="p-bireysel-rakipler";
-    const existing=rivals?window.AhirNativeRivals:window.AhirNativeArmy;
+    const operation=page.id==="p-bireysel-operasyon-kurgu";
+    const existing=operation?window.AhirNativeOperation:rivals?window.AhirNativeRivals:window.AhirNativeArmy;
     if(existing)return Promise.resolve(existing);
     if(!armyLoad)armyLoad=new Promise((resolve,reject)=>{
       const script=document.createElement("script");
-      script.src=rivals?"/portal/assets/native-rivals.js?v=1":"/portal/assets/native-army.js?v=1";
-      script.onload=()=>{const engine=rivals?window.AhirNativeRivals:window.AhirNativeArmy;engine?resolve(engine):reject(Error("Modül yüklenemedi."));};
+      script.src=operation?"/portal/assets/native-operation.js?v=1":rivals?"/portal/assets/native-rivals.js?v=1":"/portal/assets/native-army.js?v=1";
+      script.onload=()=>{const engine=operation?window.AhirNativeOperation:rivals?window.AhirNativeRivals:window.AhirNativeArmy;engine?resolve(engine):reject(Error("Modül yüklenemedi."));};
       script.onerror=()=>reject(Error("Modül yüklenemedi."));
       document.head.appendChild(script);
     }).catch(err=>{armyLoad=null;throw err;});

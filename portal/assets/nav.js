@@ -39,7 +39,7 @@ window.AHIR_PORTAL = {
               "path": "/portal/birlik/bireysel/operasyon-kurgu/",
               "title": "Operasyon Kurgu",
               "icon": "flame",
-              "status": "existing"
+              "status": "available"
             },
             {
               "id": "p-bireysel-savunma-ordulari",
@@ -600,7 +600,7 @@ window.AHIR_PORTAL = {
       "description": "Saldırı planla, varış ve çıkış saatlerini hesapla.",
       "icon": "flame",
       "kind": "page",
-      "status": "existing",
+      "status": "available",
       "section": "Birlik Yönetimi",
       "subsection": "Bireysel Yönetim"
     },
