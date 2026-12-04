@@ -343,6 +343,12 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - İki gerçek dünyada okuma, ekleme ve seçim kapsamı doğrulandı. Sıradaki son CRUD testi: yalnız Europe 8 deneme kayıtlarını düzenle, yenile ve doğrula; Europe 11'e geçerek önceki kayıtların etkilenmediğini kontrol et; Europe 8'e dön ve yalnız deneme operasyonu, rakip, oyuncu notu ve ordu kayıtlarını sil. Ordu geçmişi tasarım gereği kalır. Europe 11 kayıtlarının korunduğunu tekrar doğrula. Toplu silme kullanılmasın.
 - Üyelik/RLS izolasyonu henüz yapılmadı; yönetici iki dünyayı yönetebiliyor. 5 Aralık 08:00 Türkiye saati sonrası otomatik harita aktarımı kontrolü bekliyor. Bu adımda yalnız proje durumu güncellendi; uygulama kodu değişmedi.
 
+## 2026-12-04 — Çoklu sunucu düzenleme/silme testi başarılı
+
+- Kullanıcı 10 maddelik düzenleme/silme testinin tamamını başarılı bildirdi; Europe 8 deneme ordu/rakip/oyuncu notu/operasyon düzenleme ve silme, yenileme, Europe 11 kayıtlarının korunması. İki gerçek dünya ile toplam 26 kullanıcı testi başarılı (7 geçiş + 9 ekleme + 10 düzenleme/silme).
+- Sıradaki aşama: kullanıcı/birlik üyelik ve erişim modeli. Mevcut portal app.js yalnız profiller.rol=admin kabul ediyor; mevcut RLS admin tüm dünyaları yönetir. Dünya filtresi bir erişim yetkisi değildir. Önce canlı şema/politika/grant salt okunur incelemesi ve kullanıcı/birlik yetki modeli kararı; ardından RLS ve portal uyumlu aşamalı geçiş. Mevcut admin erişimi ve veriler korunmalı; normal kullanıcıya admin yetkisi verilmemeli. Anon erişim kapalı kalmalı.
+- 5 Aralık 08:00 Türkiye saati sonrası iki dünya otomatik harita aktarımı kontrolü bekliyor. Bu turda yalnız proje durumu kaydedildi; uygulama kodu ve DB değiştirilmedi.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
