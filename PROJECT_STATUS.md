@@ -48,6 +48,15 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 - Sıradaki kullanıcı adımı: Vercel test dağıtımı Ready olduktan sonra https://ahirtools-test.vercel.app/api/map-read?summary=1 adresini açıp sonucu gönder. Beklenti: success=true, source=supabase, snapshot_date=2026-12-04, count=11077 ve verified_coordinates=11077 (daha yeni otomatik kayıt oluşmuşsa tarih/sayı değişebilir). Gizli anahtar gerekmez.
 - Arayüz entegrasyonundan önce dış kaynaklı köy/oyuncu/birlik metinlerinin HTML'e güvenli yazılması, eski önbellek ayrımı ve tarih gösterimi kontrol edilmeli. Gerçek kullanıcı kimlik doğrulaması ve tüm kullanıcı tablolarının sunucu izolasyonu daha sonraki ayrı işlerdir.
 
+## 2026-12-04 — Canlı okuma doğrulandı, arayüz bağlantısı eklendi
+
+- Kullanıcının Vercel ekranı: `bb5dab0` ve `33124db` dağıtımları Ready, test Production.
+- Kullanıcı canlı `/api/map-read?summary=1` sonucu: success=true, source=supabase, Europe 11, snapshot_date=2026-12-04, count=11077, verified_coordinates=11077. Supabase canlı okuma doğrulandı.
+- Commit `7feb0e0`: `index.html` artık Europe 11 için `/api/map-read` kullanır. Eski `/api/sync` dosyası değişmedi; arayüz eski kaynağa sessizce dönmez. Ayrı sunucu/kaynak önbelleği, tarih ve köy sayısı etiketi, eski kayıt/önbellek uyarısı, hata göstergesi, veri bütünlüğü doğrulaması eklendi. Harita metinlerinin kullanıldığı önemli HTML alanlarında kaçış işlemleri uygulandı; kapsamlı güvenlik denetimi değildir. Mevcut giriş yalnız istemci tarafında, güvenli kimlik doğrulama ve kullanıcı tablosu izolasyonu ayrı bekleyen görevlerdir.
+- Testler: yeni harita doğrulama fonksiyonu örnek geçerli/geçersiz verilerle geçti; tüm HTML içi JS blokları sözdizimi kontrolünden geçti. Gerçek tarayıcı ve ekran davranışları henüz doğrulanmadı.
+- Sıradaki kullanıcı adımı: son test dağıtımı Ready ise https://ahirtools-test.vercel.app/ adresini aç, giriş yap ve Ctrl+F5 ile yenile; üstte Europe 11 · 04.12.2026 · 11.077 Köy etiketini kontrol et ve ekran görüntüsü gönder. Ardından Ordu Ekle/Rakip Ekle penceresinde bilinen köy koordinatı ile alanların otomatik dolmasını kayıt yapmadan dene. Mevcut ordu, rakip ve operasyon sayfalarının normal açıldığını kontrol et. Hatalıysa ekran ve varsa konsol hata mesajını iste.
+- 5 Aralık 08:00 sonrası otomatik aktarım kontrolü hâlâ bekliyor. Çoklu sunucu seçimi henüz yok; kullanıcı/ordu/operasyon kayıtları sunucu bazında izole edilmeden seçim özelliği eklenmemeli.
+
 ## Sıradaki geliştirme — arayüz entegrasyonu
 
 1. Önce `index.html` içindeki mevcut harita yükleme akışını, `HARITA_BELLEGI`, yerel önbellek ve tüm tüketicilerini incele. Mevcut `/api/sync` tek sunucuya bağlı ve eski harita sözlüğü döndürüyor.
