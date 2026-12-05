@@ -489,3 +489,27 @@ Beklenti: 4 ve 5 Aralık için ayrı `ready` kayıtları. 5 Aralık yoksa Vercel
 
 "AhirTools projesine kaldığımız yerden devam edelim. GitHub mahironem/ahirtools test dalındaki PROJECT_STATUS.md dosyasını oku; tamamlanan işleri tekrarlamadan sıradaki adımı ve bekleyen kontrolleri ele al."
 
+
+## 2026-12-05 — Vercel anahtar güncellemesi sonrası harita okuması
+
+Kullanıcı ahirtools-test Production yeniden dağıtımının Ready olduğunu bildirdi. İki ayrı dünya kimliğiyle yapılan map-read özet istekleri HTTP 200, Vercel cache MISS ve kaynak supabase döndürdü. 5 Aralık kayıtlarında Europe 11 için 11.028, Europe 8 için 7.522 köyün koordinat sayısı kayıt sayısıyla eşleşti. Cron kimlik doğrulaması ve aktarımın zamanlayıcı tarafından tetiklendiği bu okumayla doğrulanmadı. Eski gizli anahtarların iptali ve 26.3 veritabanı testi bekliyor.
+
+Kullanıcı eski ahirtools_vercel_test anahtarını kaldırdığını bildirdi. İptal sonrası iki yeni istekte HTTP 200, cache MISS ve kaynak supabase doğrulandı. Europe 11 için 11.028, Europe 8 için 7.522 köy ve aynı sayıda doğrulanmış koordinat döndü. default anahtarının kullanım durumu henüz belirlenmedi.
+
+Kullanıcı ifşa olan default gizli anahtarını da sildiğini bildirdi. Ardından iki bağımsız harita özet isteği HTTP 200 ve cache MISS ile Supabase kaynaklı sonuç verdi. Europe 11 için 11.028 ve Europe 8 için 7.522 koordinat doğrulandı. PostgreSQL bağlantısında önceki deneme parola doğrulamasında reddedildi. 26.3 henüz çalışmadı.
+
+## 2026-12-05 — 26.3 test veritabanında 8/8 başarılı
+
+Session pooler bağlantısı TLS verify-full ile doğrulandı. İki dünya, tek admin, oyuncu profilli Test Üye ve beş tabloda RLS önkoşulları sağlandı. Kullanıcı profilindeki AhirTools/backups altında roller (parolalar hariç, 5.956 bayt) ve şema/veri arşivi (1.425.591 bayt) alındı. Arşiv listesinde public.ordular ve auth.users verileri doğrulandı. Geri yükleme provası bekliyor.
+
+26.3 SQL testi ON_ERROR_STOP ile çalıştırıldı. Eski kayıt sahipliği, yönetici erişimi, varsayılan sahiplik, başkası adına kayıt engeli, sahiplik ve dünya değişimi engelleri, yetkisiz okuma engeli ve ordu geçmişi başarılı. ROLLBACK sonrası iki test kimliğine ait ordu ve geçmiş satırı kalmadığı ayrı sorguyla doğrulandı. SQL rol/JWT simülasyonu kullanıldı. Sıradaki adım 26.4 kişisel erişim matrisi.
+
+## 26.4 — Kişisel erişim matrisi için ön inceleme
+
+Test DB üzerinde salt okunur kontrolde beş tabloda restrictive kişisel kapsam ve permissive admin politikaları görüldü. Yönetici için tarih aralığı geçerli bir paket ataması var. Operasyonlarda owner_id kayıt sahibini tutuyor; görevin atandığı Auth hesabı için ayrı sütun yok. Saldıran oyuncunun metin adı yetkilendirmede kullanılamaz. Free ve Pro için kişisel modül haklarının ayrıntısı ürün kararı bekliyor. Öneri: Free kendi ordu kayıtlarında CRUD; Pro ve Ekip Ruhu Pro ayrıca kişisel geçmişi okur ve kendi rakip, not ve operasyonlarını yönetir. Atanan görevi görme ayrı bir hesap-görev bağı gerektirir. Önerilen matris henüz uygulanmadı.
+
+## 26.4 — Kişisel erişim matrisi uygulandı
+
+Kullanıcı matrisi onayladı. sql/026_4_kisisel_erisim.sql doğrulanmış test DB üzerinde uygulandı. Kişisel ordular profilli hesaplara açık; rakip, operasyon, oyuncu notu ve salt okunur geçmiş geçerli personal_pro hakkı gerektiriyor. Eski admin politikaları kaldırıldı; restrictive sahip/dünya kapsamı ve değişmezlik tetikleyicileri korundu. Grup kapsamı kişisel politikalardan geçmez. Portal girişi değiştirilmedi.
+
+sql/tests/026_4_kisisel_erisim.sql iki hesabı geçici olarak team_pro/pro ve ardından üyeyi süresi dolmuş Pro (Free erişimi) olarak sınadı. İki yönde okuma, güncelleme, silme izolasyonu; kişisel CRUD, geçmiş okuma, Free sınırları, eski kullanici_id ve not author_id korumaları doğrulandı. İlk denemede not tablosunun identity alanı test verisini reddetti; transaction iptal oldu. Test fixture düzeltildi, politikalar ancak test başarılı olduktan sonra commit edildi. Ayrı oturumdaki genişletilmiş SQL rol/JWT testi ROLLBACK ile geçti. Test ordusu/geçmişi kalmadığı doğrulandı. Önceki 26.3 özgün admin-only dönemi testidir; bugünkü regresyon dosyası 26.4'tür. Sırada grup erişimi ve görevlerin Auth hesabına atanması var. Gerçek tarayıcı ve paralel istek testi yapılmadı.
