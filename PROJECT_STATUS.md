@@ -517,3 +517,15 @@ sql/tests/026_4_kisisel_erisim.sql iki hesabı geçici olarak team_pro/pro ve ar
 ## Grup erişimine hazırlık — kişisel ekranların sorgu kapsamı
 
 Kişisel ordu, not, rakip ve operasyon ekranlarında dünya filtresi kullanan 17 okuma/güncelleme/silme sorgusuna group_id IS NULL eklendi. Kişisel ekrandaki toplu operasyon silme de bu kapsamda. Üç JS dosyası node --check ile doğrulandı; iki mevcut harita testi geçti. Tarayıcı ve gerçek grup verisi testi henüz yapılmadı. Portalın kaynak sorguları seçilen dünyayı tek başına filtreliyordu. İleride sunucu grup erişimi açıldığında eski yayımlı istemcileri de korumak için grup işlemleri ayrı yetki denetimli RPC üzerinden tasarlanmalı. Mevcut doğrudan tablo politikaları kişisel kapsamla sınırlı. Operasyon satırının saldıran oyuncu metni hesap ataması için kullanılamaz. Arşivlenmiş grup ve süresi bitmiş paket için okuma matrisi ürün onayı bekliyor.
+
+## Ürün kararı — bireysel operasyon ve Ekip Ruhu operasyonu
+
+Bireysel Yönetim'de Pro kullanıcı dost oyuncuların koordinat ve asker sayılarını kendisi toplar, kendi özel alanına girer, planı hazırlar ve görevleri veya WhatsApp görsellerini kendisi dağıtır. Kişisel kaydın owner_id alanı bu işi yapan uygulama hesabıdır. Ordunun oyun içinde başka bir oyuncuya ait olması, o oyuncuya kayıt erişimi veya panel görevi vermez.
+
+Ekip Ruhu'nda Ekip Ruhu Pro sahibi kurucu grup oluşturup üyeleri davet eder. Üye kendi grup ordusunu girer; kurucu bu grubun üyelerince girilen ordularla plan yapar ve görevleri ilgili üye hesaplarına atar. Üye kendi panelinde yalnız kendisine atanan görevleri okur. Ek grup planlama yetkisi olmayan Pro üye ile ücretsiz üyenin grup görünümü aynıdır. Bireysel Pro üyelik grup planlama yetkisi sağlamaz. Bireysel kayıtlar ile grup kayıtları otomatik paylaşılmaz. Abonelik bitişi ve kapalı grup arşivinin okuma kuralları bu açıklamayla karara bağlanmadı.
+
+## 27.1 — Aktif grupta görev oluşturma ve kişisel görev listesi
+
+Test DB üzerinde sql/027_1_grup_gorevleri.sql uygulandı. Mevcut kişisel operasyonların ataması boş kalır. Grup ve yaratıcı kimliği sunucudan gelir, atanan hesap aynı grubun üyesi olmalıdır. Görev oluşturma mevcut grup_planlama_hakki denetimini kullanır. Üyenin liste RPC’si yalnız kendi hesabına atanmış aktif grup görevlerini döndürür. Üyelik sona erdiğinde işlem geçmişini korumak için görev satırı kalır ve atama boşalır; yeniden katılım eski görevi açmaz. Kapalı/aboneliği bitmiş gruplar için ayrı arşiv okuma kararı bekliyor.
+
+Gerçek test DB üzerinde SQL rol/JWT simülasyonu: aynı oyun adıyla farklı hesaplara atama, Free ve planlama izinsiz Pro hesabının yalnız kendi görevini okuması ve yazma reddi, grup dışı hedef reddi, anon RPC izinleri, kişisel sorguda grup operasyonlarının gizlenmesi ve üyeliğe yeniden katılım testi geçti. Test verileri geri alındı. Commit sonrası ayrı DB oturumlarında 26.4 ve 27.1 regresyonları geçti. Grup ordu girişi, planlayıcının ordu listesi ve portal arayüzü sonraki işlerdir.
