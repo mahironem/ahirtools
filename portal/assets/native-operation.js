@@ -1136,7 +1136,7 @@ state.wizMod = 'hedef_odakli'; // 'hedef_odakli' veya 'ordu_odakli'
         async function operasyonlariListele() {
             if (!alive) return false;
             const surum = ++opReadSeq;
-            const { data: operasyonlar, error } = await db.from('operasyonlar').select('*').eq('world_id', AKTIF_DUNYA.id).order('cikis_saati', { ascending: true });
+            const { data: operasyonlar, error } = await db.from('operasyonlar').select('*').eq('world_id', AKTIF_DUNYA.id).is('group_id', null).order('cikis_saati', { ascending: true });
             if (!alive || surum !== opReadSeq) return false;
             if (error) { alert('Operasyonlar okunamadı: ' + error.message); return false; }
             state.tumOperasyonlar = (operasyonlar || []).filter(o=>Number.isSafeInteger(o.id));
@@ -1253,7 +1253,7 @@ state.wizMod = 'hedef_odakli'; // 'hedef_odakli' veya 'ordu_odakli'
                 varis_saati: varisDate.toISOString(),
                 saldiri_sayisi: adet,
                 oyuncu_notu: not
-            }).eq('world_id', AKTIF_DUNYA.id).eq('id', id);
+            }).eq('world_id', AKTIF_DUNYA.id).is('group_id', null).eq('id', id);
             if(!alive)return;
 
             if (error) {
@@ -1267,7 +1267,7 @@ state.wizMod = 'hedef_odakli'; // 'hedef_odakli' veya 'ordu_odakli'
 
         async function operasyonSil(id) {
             if (!confirm("Bu operasyon görevini silmek istediğinize emin misiniz?")) return;
-            const { error } = await db.from('operasyonlar').delete().eq('world_id', AKTIF_DUNYA.id).eq('id', id);
+            const { error } = await db.from('operasyonlar').delete().eq('world_id', AKTIF_DUNYA.id).is('group_id', null).eq('id', id);
             if(!alive)return;
             if (error) alert("Silinemedi: " + error.message);
             else operasyonlariListele();
@@ -1275,7 +1275,7 @@ state.wizMod = 'hedef_odakli'; // 'hedef_odakli' veya 'ordu_odakli'
 
         async function tumOperasyonlariTemizle() {
             if (!confirm(AKTIF_DUNYA.name + " sunucusundaki TÜM operasyon görevlerini silmek istediğinize emin misiniz?")) return;
-            const { error } = await db.from('operasyonlar').delete().eq('world_id', AKTIF_DUNYA.id).neq('id', 0);
+            const { error } = await db.from('operasyonlar').delete().eq('world_id', AKTIF_DUNYA.id).is('group_id', null).neq('id', 0);
             if(!alive)return;
             if (error) alert("Temizlenemedi: " + error.message);
             else operasyonlariListele();
@@ -1503,7 +1503,7 @@ state.wizMod = 'hedef_odakli'; // 'hedef_odakli' veya 'ordu_odakli'
         }
 
 
-async function initialLoad(){try{const [armies,rivals]=await Promise.all([db.from('ordular').select('*').eq('world_id',AKTIF_DUNYA.id).order('id',{ascending:false}),db.from('rakipler').select('*').eq('world_id',AKTIF_DUNYA.id).order('id',{ascending:false})]);if(!alive)return;if(armies.error||rivals.error)throw Error('Ordu veya rakip kayıtları okunamadı.');state.tumArsivKayitlari=(armies.data||[]).filter(o=>Number.isSafeInteger(o.id));state.tumRakipler=(rivals.data||[]).filter(o=>Number.isSafeInteger(o.id));wizBaslat();await operasyonlariListele();}catch(err){if(alive){document.getElementById('operasyon-tablo-govde').innerHTML='<tr><td colspan="9" class="p-6 text-center">Kayıtlar alınamadı. Sayfayı yenile.</td></tr>';console.error(err.message);}}}
+async function initialLoad(){try{const [armies,rivals]=await Promise.all([db.from('ordular').select('*').eq('world_id',AKTIF_DUNYA.id).is('group_id', null).order('id',{ascending:false}),db.from('rakipler').select('*').eq('world_id',AKTIF_DUNYA.id).is('group_id', null).order('id',{ascending:false})]);if(!alive)return;if(armies.error||rivals.error)throw Error('Ordu veya rakip kayıtları okunamadı.');state.tumArsivKayitlari=(armies.data||[]).filter(o=>Number.isSafeInteger(o.id));state.tumRakipler=(rivals.data||[]).filter(o=>Number.isSafeInteger(o.id));wizBaslat();await operasyonlariListele();}catch(err){if(alive){document.getElementById('operasyon-tablo-govde').innerHTML='<tr><td colspan="9" class="p-6 text-center">Kayıtlar alınamadı. Sayfayı yenile.</td></tr>';console.error(err.message);}}}
 const handlers={wizModDegistir,wizAdim1SecimDegisti,wizAdimGec,wizGlobalVarisGuncelle,wizOperasyonlariKaydet,whatsappDagitimModalAc,tumOperasyonlariTemizle,opFiltrele,opKolonSirala,modalKapat,operasyonGuncelle,wizStep2TumunuSec,wizAdim2KolonSirala,wizStep2SecimDegisti,wizEslesmeGuncelle,oyuncuGorevResmiKopyala,operasyonDuzenleModalAc,operasyonSil,oyuncuGorevMetniKopyala};for(const [name,fn] of Object.entries(handlers))window[name]=(...args)=>{if(alive)return fn(...args);};
 lucide.createIcons();initialLoad();haritayiIndirVeBellegeAl();
 return ()=>{alive=false;opReadSeq++;haritaYuklemeNo++;state.tumArsivKayitlari=[];state.tumRakipler=[];state.tumOperasyonlar=[];state.sihirbazEslesmeler=[];state.HARITA_BELLEGI=Object.create(null);for(const name of Object.keys(handlers))delete window[name];root.replaceChildren();};

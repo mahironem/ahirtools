@@ -16,7 +16,7 @@ function modalRakipAc(){modalAc('modal-rakip');}
 function koordSorgula(){const x=document.getElementById('m-rakip-x').value.trim(),y=document.getElementById('m-rakip-y').value.trim();if(!x||!y)return;const k=state.HARITA_BELLEGI[Number(x)+'|'+Number(y)];if(!k)return;for(const [id,v] of [['koy',k[0]],['nick',k[1]],['birlik',k[3]],['irk',k[2]]]){const el=document.getElementById('m-rakip-'+id);if(el.tagName!=='SELECT'||Array.from(el.options).some(o=>o.value===v))el.value=v||'';}}
 async function rakipSil(id) {
             if (!confirm("Bu hedefi silmek istediğinize emin misiniz?")) return;
-            const { error } = await db.from('rakipler').delete().eq('world_id', AKTIF_DUNYA.id).eq('id', id);
+            const { error } = await db.from('rakipler').delete().eq('world_id', AKTIF_DUNYA.id).is('group_id', null).eq('id', id);
             if(!alive)return;
             if (error) alert("Silinemedi: " + error.message);
             else verileriYukle();
@@ -61,7 +61,7 @@ async function rakipSil(id) {
                 irk: irk,
                 koy_turu: tur,
                 notlar: not
-            }).eq('world_id', AKTIF_DUNYA.id).eq('id', id);
+            }).eq('world_id', AKTIF_DUNYA.id).is('group_id', null).eq('id', id);
             if(!alive)return;
 
             if (error) {
@@ -97,7 +97,7 @@ async function rakipSil(id) {
 
             if (!confirm(`Seçilen ${secilenler.length} hedefi silmek istediğinize emin misiniz?`)) return;
 
-            const { error } = await db.from('rakipler').delete().eq('world_id', AKTIF_DUNYA.id).in('id', secilenler);
+            const { error } = await db.from('rakipler').delete().eq('world_id', AKTIF_DUNYA.id).is('group_id', null).in('id', secilenler);
             if(!alive)return;
             if (error) alert("Toplu silme hatası: " + error.message);
             else verileriYukle();
@@ -232,7 +232,7 @@ function guvenliMetin(metin) {
 
  
 
-async function verileriYukle(){if(!alive)return false;const seq=++readSeq;try{const {data,error}=await db.from('rakipler').select('*').eq('world_id',AKTIF_DUNYA.id).order('id',{ascending:false});if(!alive||seq!==readSeq)return false;if(error)throw Error(error.message);state.rows=(data||[]).filter(r=>Number.isSafeInteger(r.id));const rakipGovde = document.getElementById('rakip-tablo-govde');
+async function verileriYukle(){if(!alive)return false;const seq=++readSeq;try{const {data,error}=await db.from('rakipler').select('*').eq('world_id',AKTIF_DUNYA.id).is('group_id', null).order('id',{ascending:false});if(!alive||seq!==readSeq)return false;if(error)throw Error(error.message);state.rows=(data||[]).filter(r=>Number.isSafeInteger(r.id));const rakipGovde = document.getElementById('rakip-tablo-govde');
                 if (rakipGovde) {
                     if (state.rows.length > 0) {
                         rakipGovde.innerHTML = state.rows.map(r => `

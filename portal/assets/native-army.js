@@ -255,7 +255,7 @@ window.AhirNativeArmy={mount(root,db,AKTIF_DUNYA,tab){
         // 9. DURUM DEĞİŞTİR
         async function durumDegistir(id, yeniDurum, event) {
             if (event) event.stopPropagation();
-            const { error } = await db.from('ordular').update({ durum: yeniDurum }).eq('world_id', AKTIF_DUNYA.id).eq('id', id);
+            const { error } = await db.from('ordular').update({ durum: yeniDurum }).eq('world_id', AKTIF_DUNYA.id).is('group_id', null).eq('id', id);
             if (!alive) return;
             if (error) {
                 alert("Durum güncellenemedi: " + error.message);
@@ -269,7 +269,7 @@ window.AhirNativeArmy={mount(root,db,AKTIF_DUNYA,tab){
             if (event) event.stopPropagation();
             if (!confirm("Bu ordu kaydını kalıcı olarak silmek istediğinize emin misiniz?")) return;
 
-            const { error } = await db.from('ordular').delete().eq('world_id', AKTIF_DUNYA.id).eq('id', id);
+            const { error } = await db.from('ordular').delete().eq('world_id', AKTIF_DUNYA.id).is('group_id', null).eq('id', id);
             if (!alive) return;
             if (error) {
                 alert("Silinemedi: " + error.message);
@@ -365,7 +365,7 @@ window.AhirNativeArmy={mount(root,db,AKTIF_DUNYA,tab){
                 guc_puani: toplamGuc,
                 asker_verileri: payloadData,
                 son_guncelleme: new Date().toISOString()
-            }).eq('world_id', AKTIF_DUNYA.id).eq('id', id);
+            }).eq('world_id', AKTIF_DUNYA.id).is('group_id', null).eq('id', id);
 
             if (!alive) return;
             if (error) {
@@ -838,7 +838,7 @@ function guvenliMetin(metin) {
    noteLoading=true;if(!append){notesCursor=null;visibleNotes.clear();pt('pt-notes').textContent='Notlar yükleniyor...';}
    pt('pt-older-notes').hidden=true;pt('pt-note-form').querySelector('button').disabled=true;
    try{
-     let query=db.from('oyuncu_notlari').select('id,note_text,created_at,updated_at').eq('world_id',AKTIF_DUNYA.id).eq('player_name',player).order('id',{ascending:false}).limit(51);
+     let query=db.from('oyuncu_notlari').select('id,note_text,created_at,updated_at').eq('world_id',AKTIF_DUNYA.id).is('group_id', null).eq('player_name',player).order('id',{ascending:false}).limit(51);
      if(append)query=query.lt('id',notesCursor);
      const {data,error}=await query;
      if(!alive||rev!==trackingRevision)return;
@@ -866,7 +866,7 @@ function guvenliMetin(metin) {
    if(!alive||noteBusy||noteLoading||!trackedPlayer||!visibleNotes.has(id)||!confirm('Bu oyuncu notu kalıcı olarak silinsin mi?'))return;
    const player=trackedPlayer;noteBusy=true;pt('pt-note-save').disabled=true;
    try{
-     const {data,error}=await db.from('oyuncu_notlari').delete().eq('world_id',AKTIF_DUNYA.id).eq('player_name',player).eq('id',id).select('id');
+     const {data,error}=await db.from('oyuncu_notlari').delete().eq('world_id',AKTIF_DUNYA.id).is('group_id', null).eq('player_name',player).eq('id',id).select('id');
      if(!alive)return;if(error)throw Error(error.message);if(data?.length!==1)throw Error('Not silinemedi veya artık mevcut değil.');
      if(editingNote===id)resetNoteEditor();pt('pt-message').textContent='Not silindi.';noteBusy=false;await loadPlayerTracking();
    }catch(err){if(alive){pt('pt-message').textContent='Not silinemedi. '+err.message;pt('pt-note-save').disabled=false;}}
@@ -903,7 +903,7 @@ function guvenliMetin(metin) {
      noteBusy=true;const button=pt('pt-note-form').querySelector('button');button.disabled=true;
      try{
        const id=editingNote;
-       const result=id===null?await db.from('oyuncu_notlari').insert({world_id:AKTIF_DUNYA.id,player_name:player,note_text:note}):await db.from('oyuncu_notlari').update({note_text:note}).eq('world_id',AKTIF_DUNYA.id).eq('player_name',player).eq('id',id).select('id');
+       const result=id===null?await db.from('oyuncu_notlari').insert({world_id:AKTIF_DUNYA.id,player_name:player,note_text:note}):await db.from('oyuncu_notlari').update({note_text:note}).eq('world_id',AKTIF_DUNYA.id).is('group_id', null).eq('player_name',player).eq('id',id).select('id');
        if(!alive)return;if(result.error)throw Error(result.error.message);if(id!==null&&result.data?.length!==1)throw Error('Not güncellenemedi veya artık mevcut değil.');
        resetNoteEditor();pt('pt-message').textContent=id===null?'Not kaydedildi.':'Not güncellendi.';noteBusy=false;await loadPlayerTracking();
      }
@@ -916,7 +916,7 @@ async function verileriYukle(){
  if(!alive)return false;
  const seq=++readSeq;
  try{
-  const {data,error}=await db.from('ordular').select('*').eq('world_id',AKTIF_DUNYA.id).order('id',{ascending:false});
+  const {data,error}=await db.from('ordular').select('*').eq('world_id',AKTIF_DUNYA.id).is('group_id', null).order('id',{ascending:false});
   if(!alive||seq!==readSeq)return false;
   if(error)throw Error(error.message);
   state.tumArsivKayitlari=(data||[]).filter(o=>Number.isSafeInteger(o.id)).map(o=>({...o, durum:o.durum==='Pasif'?'Pasif':'Aktif',asker_verileri:o.asker_verileri&&typeof o.asker_verileri==='object'?o.asker_verileri:{}}));
