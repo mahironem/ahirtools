@@ -129,6 +129,7 @@
     if(page.id === "p-hesaplayicilar-kaynak-uretimi") return '<div id="crop-planner"></div>';
     if(page.id === "p-tablolar-kahraman-esyalari") return '<div id="hero-items-reference"></div>';
     if(["p-bireysel-ordular","p-bireysel-ordu-arsivi","p-bireysel-rakipler","p-bireysel-operasyon-kurgu"].includes(page.id)) return '<div id="portal-army-module" role="region" aria-label="'+esc(page.title)+'"><div class="army-loading" aria-busy="true"><span></span><span></span><span></span><span></span></div></div>';
+    if(["p-ekip-ruhu-panelim","p-ekip-ruhu-ordu-ekle","p-ekip-ruhu-ordularim","p-ekip-ruhu-gorevlerim","p-ekip-ruhu-ordular","p-ekip-ruhu-operasyon-kurgu"].includes(page.id)) return '<div id="portal-team-module"></div>';
     if(page.id === "p-hesap-profilim") return '<section class="feature-panel"><h2>Hesap bilgileri</h2><div id="portal-profile-content">Oturum kontrol ediliyor...</div></section>';
     if(page.id === "p-hesap-oyun-dunyalarim") return '<section class="feature-panel"><h2>Aktif oyun dünyası</h2><p>Seçimin portal sayfalarında korunur.</p><div id="portal-world-content">Sunucular yükleniyor...</div></section>';
     if(page.kind === "home") return homeContent();
@@ -232,7 +233,7 @@
   document.head.appendChild(style);
 
   // Native portal module: one verified account/client and selected world.
-  let armyScope=null,armyCleanup=null,armyRevision=0;
+  let armyScope=null,armyCleanup=null,armyRevision=0,teamCleanup=null,teamRevision=0;
   const moduleLoads=new Map();
   const skeleton='<div class="army-loading" aria-busy="true"><span></span><span></span><span></span><span></span></div>';
   function loadArmyEngine(){
@@ -276,8 +277,20 @@
     if(worldReady)armyModule.textContent="Sunucu bilgisi alınamadı. Sayfayı yenile.";
     else armyModule.innerHTML=skeleton;
   }
+  async function renderTeamModule(){
+    const target=$("portal-team-module");if(!target)return;
+    const revision=++teamRevision;
+    if(teamCleanup){teamCleanup();teamCleanup=null;}
+    if(!ready||!account||!world){target.textContent=!ready?"Oturum kontrol ediliyor.":"Giriş yapıp etkin dünyayı seç.";return;}
+    try{
+      if(!window.AHIR_TROOPS)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/troops-data.js";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
+      if(!window.AhirNativeTeam)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/native-team.js?v=2";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
+      if(revision===teamRevision&&target.isConnected&&account&&world)teamCleanup=window.AhirNativeTeam.mount(target,client,world,page.id,account);
+    }catch(_){target.textContent="Ekip ekranı yüklenemedi. Sayfayı yenile.";}
+  }
   function renderWorlds(error){
     worldReady=true;
+    renderTeamModule();
     $("portal-world-label").textContent=world?world.name:"Sunucu alınamadı";
     $("server-picker").title=world?world.name:"Oyun dünyası seç";
     for(const el of [$("portal-world-options"),$("portal-world-content")]){
@@ -331,12 +344,13 @@
   function openAccount(){accountModal.hidden=false;message.textContent="";renderAccount();}
   function renderAccount(){
     renderArmyModule();
+    renderTeamModule();
     accountButton.disabled=!ready||busy;
     accountButton.querySelector("span").textContent=!ready?"Hesap":account?account.name:"Giriş yap";
     accountButton.title=account?"Hesap: "+account.name:"Giriş yap";
     if(!ready){accountContent.textContent="Oturum kontrol ediliyor...";if(profileContent)profileContent.textContent="Oturum kontrol ediliyor...";return;}
     if(account){
-      const detail='<div class="portal-account-detail"><p><strong>'+esc(account.name)+'</strong></p><p>'+esc(account.email)+'</p><p>Yetki: Yönetici</p></div>';
+      const detail='<div class="portal-account-detail"><p><strong>'+esc(account.name)+'</strong></p><p>'+esc(account.email)+'</p><p>Yetki: '+(account.role==="admin"?"Yönetici":"Üye")+'</p></div>';
       accountContent.innerHTML=detail+'<div class="portal-account-actions"><a class="button subtle" href="/portal/hesap/profilim/">Profilim</a><button type="button" class="button primary">Çıkış yap</button></div>';
       accountContent.querySelector("button").disabled=busy;
       accountContent.querySelector("button").addEventListener("click",signOut);
@@ -357,8 +371,9 @@
     const user=data.user;
     const {data:profile,error:profileError}=await client.from("profiller").select("id,kullanici_adi,rol").eq("id",user.id).maybeSingle();
     if(profileError)throw Error("Profil okunamadı.");
-    if(!profile||profile.id!==user.id||profile.rol!=="admin")throw Error("Bu hesabın yönetim erişimi yok.");
-    return {id:user.id,email:user.email||"",name:profile.kullanici_adi||"Yönetici"};
+    const localTest=location.hostname==="127.0.0.1"||location.hostname==="localhost";
+    if(!profile||profile.id!==user.id||(profile.rol!=="admin"&&!(localTest&&profile.rol==="oyuncu")))throw Error("Bu hesabın yönetim erişimi yok.");
+    return {id:user.id,email:user.email||"",name:profile.kullanici_adi||"Üye",role:profile.rol};
   }
   async function signIn(e){
     e.preventDefault();if(busy||!client)return;

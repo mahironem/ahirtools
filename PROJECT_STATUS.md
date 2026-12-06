@@ -535,3 +535,18 @@ Gerçek test DB üzerinde SQL rol/JWT simülasyonu: aynı oyun adıyla farklı h
 Test DB üzerinde sql/027_2_grup_ordulari.sql uygulandı. Aktif grubun profilli üyesi kendi ordusunu ekleyebilir, okuyabilir ve düzenleyebilir. Dünya ve sahip sunucudan belirlenir. Geçerli grup planlama hakkı, aynı gruptaki mevcut üyelerin ordularını okumaya izin verir. Kişisel Pro tek başına erişimi genişletmez. Üyelik sona erdiğinde ilgili ordular aktif listeden çıkar; satırlar ve geçmiş korunur. Kapalı ve aboneliği sona ermiş gruplar aktif RPC kapsamı dışında, arşiv okuma kuralları daha sonra kararlaştırılacak. Silme ve portal arayüzü bu aşamada eklenmedi.
 
 Gerçek test DB üzerinde 27.2 rol/JWT kontrolleri geçti: ücretsiz yazma ve kendi listesini okuma, kişisel Pro izni sınırı, planlayıcı listesi, başka üyeye yazma reddi, kişisel kayıt ve diğer dünya/grup izolasyonu, istemci sahipliği reddi, kapsamlı geçmiş, üyelik bitişi, kapatma ve abonelik bitişi. 26.4 ve 27.1 regresyonları da geçti. SQL test verileri geri alındı.
+
+## Ekip Ruhu portalı — çalışma sürüyor
+
+027_3 ekip listeleme ve yetkili üye listeleme SQL dosyası ile native-team.js taslağı hazırlandı, test DB'ye uygulanmadı. Ekran entegrasyonu, ordu düzenleme, doğru kabile askerleri ve planlama formu eksik. İki hesaplı tarayıcı testi yapılmadı. Normal kullanıcı portal girişi güvenlik doğrulanana kadar kapalı tutuldu. Dosyalar yerel çalışma ağacında commit edilmeden duruyor.
+
+## Ekip Ruhu yerel portal bağlantısı — devam ediyor
+
+027_3 ekiplerim ve grup_planlama_uyeleri RPC'leri test veritabanına uygulandı. Yerel portalda üye oturumu, grup seçimi, ordu kayıt/düzenleme, üyenin görevleri ve yetkili görev atama taslağı bağlandı. JavaScript sözdizimi ve mevcut Node testleri başarılı. İki gerçek hesapla tarayıcı testi henüz yapılmadı; görev planlama formu süre/hız ve zamanları elle alıyor. Bu aşama tamamlandı olarak değerlendirilmemeli. Ortak portalın üretim ortamında oyuncu girişi kapalı kalıyor.
+
+## 2026-12-06 — Ekip Ruhu ilk uçtan uca yerel tarayıcı testi
+
+- Europe 11 / Ekip Ruhu Deneme grubunda iki gerçek test hesabı kullanıldı. Test Üye kendi ordusunu (21|22, 80 Lejyoner) portalda oluşturdu, 95 Lejyoner olarak düzenledi. Yetkili bağlantısını açtığında yalnız kendi ordusunu gördü. Yönetici aynı grupta üyenin 95 Lejyonerlik ordusunu ve kendi 125 Lejyonerlik deneme ordusunu gördü.
+- Yönetici, üyenin ordusunu seçerek Test Üye hesabına 30|31 hedefli deneme görevi atadı. Yönetici Görevlerim ekranında bu görev görünmedi. Test Üye Görevlerim ekranında yalnız kendisine atanmış görev; saldıran/hedef koordinatları, saldırı türü, yerel çıkış/varış saati, hız, süre ve not ile görüntülendi. Üyenin Bireysel Yönetim orduları boştu; grup ordusu kişisel listeye geçmedi.
+- Görev ekranı UTC ham zaman yerine tarayıcının yerel tarih/saatini gösteriyor. `node --check` iki değişen JS dosyasında ve mevcut iki Node testi başarılı. Bunlar gerçek tarayıcı testidir; önceki SQL rol/JWT negatif testleri ayrı kayıtlarda duruyor. Test grubundaki iki ordu ve görev silinmedi; deneme verisi olarak kaldı.
+- İlk akış yerelde çalışıyor. Görev planlama formunda hız, süre ve saatler elle giriliyor; hesaplama/çakışma denetimi, abonelik bitişi ve kapalı grup arşiv kuralları sonraki işler. Normal oyuncu girişi yalnız yerel hostta etkin; Vercel dağıtımı yapılmadı. `test` dalındaki yerel değişikliklerin commit/push durumu ayrıca kaydedilecek.
