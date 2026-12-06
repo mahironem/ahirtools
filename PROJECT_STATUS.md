@@ -569,3 +569,8 @@ Gerçek test DB üzerinde 27.2 rol/JWT kontrolleri geçti: ücretsiz yazma ve ke
 - `027_5_yonetici_paneli.sql` test DB'ye uygulandı. `grup_yonetim_uyeleri` yalnız açık grubun kurucusuna üye adı, yönetici yetkisi ve aktif kişisel Pro durumunu döndürür; anon EXECUTE kapalı. Yetki verme/geri alma mevcut `grup_planlama_izni_ver` RPC'sini kullanır; kota ve aktif grup kontrolleri sunucudadır.
 - Yerel Birlik Üyeleri sayfası kurucuya üyeleri, ücretsiz yönetici hakkı sayısını ve “Yönetici yap / Yetkiyi kaldır” düğmelerini gösterir. Gerçek kurucu hesabında iki üye ve 0/3 sayaç tarayıcıda görüldü. Yetki düğmesine basılmadı; kalıcı yetki değişikliği yapılmadı. Yetkisiz hesabın panel görünümü ayrıca tarayıcıda sınanmadı; RPC kurucu koşuluyla boş döner.
 - Kod yalnız yerel `test` dalında. GitHub push/Vercel yayını yok. Davet ve grup oluşturma arayüzleri sonraki aşama.
+
+## 2026-12-06 — Grup oluşturma ve davet ekranı
+
+- Ekip Ruhu Panelim sayfasına mevcut grupları seçme, grup oluşturma ve davet koduyla katılma formları bağlandı. Kurucu için davet oluşturma, durum/kullanım/süre listesini görme ve daveti iptal etme kontrolleri eklendi. Tek seferlik davet kodu yalnız oluşturma cevabından ekranda gösterilir; depoya veya tarayıcı kalıcı belleğine yazılmaz. İlgili mevcut sunucu RPC'leri kullanılır, yeni DB migration gerekmedi.
+- Yönetici hesabında yerel tarayıcıda mevcut grubun seçimi, davet oluşturma formu ve boş davet listesi görüldü. Yeni grup, davet veya üyelik oluşturulmadı; yazma akışlarının tarayıcı doğrulaması bekliyor. Formların sözdizimi kontrolü yapıldı. Test dalında yerel çalışma, GitHub push/Vercel yayını yok.

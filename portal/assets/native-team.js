@@ -22,6 +22,29 @@
       try {
         groups=(await call('ekiplerim')).filter(g=>g.world_id===world.id);
         if(!active||current!==version)return;
+        if(page==='p-ekip-ruhu-panelim'){
+          if(!groups.some(g=>g.group_id===group))group=groups[0]?.group_id||null;
+          root.innerHTML='<section class="feature-panel portal-account-form"><h2>Gruplarım</h2>'+
+            (groups.length?'<label>Grup<select data-group>'+groups.map(g=>'<option value="'+esc(g.group_id)+'" '+(g.group_id===group?'selected':'')+'>'+esc(g.group_name)+'</option>').join('')+'</select></label>':'<p>Bu dünyada grubun yok.</p>')+
+            '<p data-message role="status"></p><div data-content></div>'+
+            '<form data-create><h2>Grup oluştur</h2><label>Grup adı<input name="name" required maxlength="80"></label><button class="button primary">Oluştur</button></form>'+
+            '<form data-join><h2>Gruba katıl</h2><label>Davet kodu<input name="token" required></label><button class="button primary">Katıl</button></form></section>';
+          const content=root.querySelector('[data-content]');
+          root.querySelector('[data-group]')?.addEventListener('change',e=>{group=e.target.value;draw();});
+          root.querySelector('[data-create]').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;f.querySelector('button').disabled=true;try{group=await call('grup_olustur',{p_world_id:world.id,p_name:f.elements.name.value});await draw();message('Grup oluşturuldu.');}catch(err){message('Grup oluşturulamadı: '+err.message);f.querySelector('button').disabled=false;}};
+          root.querySelector('[data-join]').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;f.querySelector('button').disabled=true;try{group=await call('gruba_katil',{p_token:f.elements.token.value.trim()});await draw();message('Gruba katıldın.');}catch(err){message('Katılım başarısız: '+err.message);f.querySelector('button').disabled=false;}};
+          if(group){
+            const founders=await call('grup_yonetim_uyeleri',{p_grup:group});if(!active||current!==version)return;
+            if(founders.length){
+              const invites=await call('grup_davetlerini_listele',{p_group_id:group});if(!active||current!==version)return;
+              content.innerHTML='<form data-invite><h2>Davet oluştur</h2><label>Kullanım sınırı<input name="uses" type="number" min="1" max="60" value="1" required></label><label>Geçerlilik (gün)<input name="days" type="number" min="1" max="30" value="7" required></label><button class="button primary">Davet oluştur</button></form><div data-token></div><h2>Davetler</h2>'+
+                (invites.length?invites.map(x=>'<article class="feature-panel">'+esc(x.status)+' · '+esc(x.used_count)+'/'+esc(x.max_uses)+' · '+localTime(x.expires_at)+(x.status==='active'?' <button type="button" class="button subtle" data-revoke="'+esc(x.id)+'">İptal et</button>':'')+'</article>').join(''):'<p>Henüz davet yok.</p>');
+              content.querySelector('[data-invite]').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;f.querySelector('button').disabled=true;try{const token=await call('grup_daveti_olustur',{p_group_id:group,p_max_uses:Number(f.elements.uses.value),p_days:Number(f.elements.days.value)});await draw();root.querySelector('[data-token]').textContent='Davet kodu (yalnız bir kez gösterilir): '+token;message('Davet oluşturuldu.');}catch(err){message('Davet oluşturulamadı: '+err.message);f.querySelector('button').disabled=false;}};
+              content.querySelectorAll('[data-revoke]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await call('grup_davetini_iptal_et',{p_group_id:group,p_invite_id:b.dataset.revoke});await draw();message('Davet iptal edildi.');}catch(err){message('Davet iptal edilemedi: '+err.message);b.disabled=false;}});
+            }
+          }
+          return;
+        }
         if(!groups.length){root.innerHTML='<section class="feature-panel">Bu dünyada aktif grubun yok.</section>';return;}
         if(!groups.some(g=>g.group_id===group))group=groups[0].group_id;
         const context=groups.find(g=>g.group_id===group);
