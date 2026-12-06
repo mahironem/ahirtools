@@ -576,3 +576,10 @@ Gerçek test DB üzerinde 27.2 rol/JWT kontrolleri geçti: ücretsiz yazma ve ke
 - Yönetici hesabında yerel tarayıcıda mevcut grubun seçimi, davet oluşturma formu ve boş davet listesi görüldü. Yeni grup, davet veya üyelik oluşturulmadı; yazma akışlarının tarayıcı doğrulaması bekliyor. Formların sözdizimi kontrolü yapıldı. Test dalında yerel çalışma, GitHub push/Vercel yayını yok.
 - Takip testi: kurucu panelinden test daveti oluşturuldu, listede göründü, iptal edildi ve durum `revoked` doğrulandı. İptal edilmiş kodla katılım denendi; portal “Davet bağlantısı iptal edilmiş” yanıtı verdi ve üyelik yaratılmadı. Geçici davet kodu artık geçersizdir.
 - Geçerli katılım: test2@ahirtools.com hesabına eksik `profiller` kaydı `oyuncu` rolüyle eklendi; parola veya ek yetki verilmedi. Kurucu tek kullanımlık davet oluşturdu. Test2 yerel portalda kodla katıldı ve “Gruba katıldın” gördü. Test DB salt okunur doğrulaması: Test2 `role=member`, `can_plan=false`, davet `used_count/max_uses=1/1`. Geçerli test daveti bir kullanımdan sonra tükendi; kişisel Pro veya yönetici yetkisi verilmedi.
+
+## 2026-12-06 — Test2 ordu girişi ve yetkili görev ataması (yerel tarayıcı)
+
+- `test2@ahirtools.com` üyesi yerel portalda `Ekip Ruhu Deneme` grubuna Test2 Grup Köyü (31|32), 125 Lejyoner kaydetti. “Ordularım” ekranında kayıt başarıyla göründü. “Görevlerim” ekranında henüz kendisine atanmış görev yoktu.
+- Kurucu/yetkili oturumunda yetkili grup orduları ekranı Test2, Test Üye ve kurucu ordularını birlikte gösterdi. Form Test2 ordusundan Test2 üyeyi otomatik seçti.
+- Yerel test için Test2’ye `Test Hedef` (40|41) hedefli, 7 asker hızında, 01:30 süreli ve 2026-12-07 12:00–13:30 yerel zamanlı görev atandı. Yetkili Operasyon Kurgu ekranında görev “Atanan: Test2” olarak göründü. Bu veriler test ortamında bırakıldı.
+- Son uçtan uca kontrol: Test2 oturumuna dönüp yalnız bu görevin kendi Görevlerim ekranında göründüğünü ve kişisel ordu ekranının grup kaydını göstermediğini doğrula. Yerel Vercel yayını/GitHub push yapılmadı.
