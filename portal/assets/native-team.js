@@ -9,6 +9,14 @@
     let active = true, group = null, edit = null, groups = [], rows = [], version = 0;
     const call = async (name, args) => { const r = await db.rpc(name,args); if (r.error) throw r.error; return r.data; };
     function message(text) { const p=root.querySelector('[data-message]'); if(p) p.textContent=text; }
+    function taskCard(x, assignee) {
+      return '<article class="feature-panel"><strong>'+esc(x.saldiran_oyuncu)+' → '+esc(x.hedef_oyuncu)+'</strong>'
+        +(assignee?'<p>Atanan: '+esc(assignee)+'</p>':'')
+        +'<p>'+esc(x.saldiran_koordinat)+' → '+esc(x.hedef_koordinat)+' · '+esc(x.saldiri_turu)+'</p>'
+        +'<p>Çıkış '+localTime(x.cikis_saati)+' · Varış '+localTime(x.varis_saati)+'</p>'
+        +'<p>Asker hızı: '+esc(x.asker_hizi)+' · Süre: '+esc(x.sure)+'</p>'
+        +(x.oyuncu_notu?'<p>'+esc(x.oyuncu_notu)+'</p>':'')+'</article>';
+    }
     async function draw() {
       const current=++version;
       try {
@@ -22,9 +30,12 @@
         const content=root.querySelector('[data-content]');
         if(page==='p-ekip-ruhu-gorevlerim'){
           const data=await call('grup_gorevlerim',{p_grup:group});if(!active||current!==version)return;
-          content.innerHTML='<h2>Görevlerim</h2>'+data.map(x=>'<article class="feature-panel"><strong>'+esc(x.saldiran_oyuncu)+' → '+esc(x.hedef_oyuncu)+'</strong><p>'+esc(x.saldiran_koordinat)+' → '+esc(x.hedef_koordinat)+' · '+esc(x.saldiri_turu)+'</p><p>Çıkış '+localTime(x.cikis_saati)+' · Varış '+localTime(x.varis_saati)+'</p><p>Asker hızı: '+esc(x.asker_hizi)+' · Süre: '+esc(x.sure)+'</p>'+(x.oyuncu_notu?'<p>'+esc(x.oyuncu_notu)+'</p>':'')+'</article>').join('');
+          content.innerHTML='<h2>Görevlerim</h2>'+data.map(x=>taskCard(x)).join('');
           if(!data.length) content.innerHTML+='<p>Atanmış görevin yok.</p>';
           return;
+        }
+        if(!context.can_plan && (page==='p-ekip-ruhu-ordular'||page==='p-ekip-ruhu-operasyon-kurgu')){
+          content.innerHTML='<p>Grup planlama yetkisi gerekli.</p>';return;
         }
         rows=await call('grup_ordulari',{p_grup:group});if(!active||current!==version)return;
         const own=rows.filter(r=>r.owner_id===account.id);
@@ -34,12 +45,17 @@
         if(page!=='p-ekip-ruhu-ordular' && page!=='p-ekip-ruhu-operasyon-kurgu')drawForm(content);
         if(context.can_plan && (page==='p-ekip-ruhu-ordular'||page==='p-ekip-ruhu-operasyon-kurgu')){
           const members=await call('grup_planlama_uyeleri',{p_grup:group});if(!active||current!==version)return;
+          if(page==='p-ekip-ruhu-operasyon-kurgu'){
+            const tasks=await call('grup_gorevleri_yetkili',{p_grup:group});if(!active||current!==version)return;
+            content.insertAdjacentHTML('beforeend','<section class="feature-panel"><h2>Tüm operasyonlar</h2>'+
+              (tasks.length?tasks.map(x=>taskCard(x,x.atanan_uye_id?(members.find(m=>m.user_id===x.atanan_uye_id)?.kullanici_adi||'Eski üye'):'Üyelik sona erdi')).join(''):'<p>Henüz operasyon yok.</p>')+'</section>');
+          }
           content.insertAdjacentHTML('beforeend','<form data-task class="portal-account-form feature-panel"><h2>Görev ata</h2><label>Ordu<select name="army" required>'+rows.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.kullanici_adi)+' · '+esc(r.koy_adi)+'</option>').join('')+'</select></label><label>Üye<select name="member" required>'+members.map(m=>'<option value="'+esc(m.user_id)+'">'+esc(m.kullanici_adi)+'</option>').join('')+'</select></label><label>Hedef<input name="target" required></label><label>Hedef koordinatı<input name="coords" required></label><label>Saldırı türü<input name="type" required></label><label>Asker hızı<input name="speed" required></label><label>Süre<input name="duration" required></label><label>Çıkış<input name="departure" type="datetime-local" required></label><label>Varış<input name="arrival" type="datetime-local" required></label><label>Not<input name="note"></label><button class="button primary">Görevi ata</button></form>');
           const form=content.querySelector('[data-task]');
           const selectOwner=()=>{const army=rows.find(r=>String(r.id)===form.elements.army.value);if(army)form.elements.member.value=army.owner_id;};
           form.elements.army.addEventListener('change',selectOwner);
           selectOwner();
-          form.onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;const army=rows.find(r=>String(r.id)===f.elements.army.value);if(!army)return;f.querySelector('button').disabled=true;try{await call('grup_gorevi_olustur',{p_grup:group,p_uye:f.elements.member.value,p_gorev:{saldiran_oyuncu:army.kullanici_adi,saldiran_koordinat:'('+army.x_koordinat+'|'+army.y_koordinat+')',hedef_oyuncu:f.elements.target.value,hedef_koordinat:f.elements.coords.value,saldiri_turu:f.elements.type.value,asker_hizi:f.elements.speed.value,sure:f.elements.duration.value,cikis_saati:new Date(f.elements.departure.value).toISOString(),varis_saati:new Date(f.elements.arrival.value).toISOString(),oyuncu_notu:f.elements.note.value}});message('Görev atandı.');}catch(err){message('Görev atanamadı: '+err.message);}finally{f.querySelector('button').disabled=false;}};
+          form.onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;const army=rows.find(r=>String(r.id)===f.elements.army.value);if(!army)return;f.querySelector('button').disabled=true;try{await call('grup_gorevi_olustur',{p_grup:group,p_uye:f.elements.member.value,p_gorev:{saldiran_oyuncu:army.kullanici_adi,saldiran_koordinat:'('+army.x_koordinat+'|'+army.y_koordinat+')',hedef_oyuncu:f.elements.target.value,hedef_koordinat:f.elements.coords.value,saldiri_turu:f.elements.type.value,asker_hizi:f.elements.speed.value,sure:f.elements.duration.value,cikis_saati:new Date(f.elements.departure.value).toISOString(),varis_saati:new Date(f.elements.arrival.value).toISOString(),oyuncu_notu:f.elements.note.value}});await draw();message('Görev atandı.');}catch(err){message('Görev atanamadı: '+err.message);}finally{if(f.isConnected)f.querySelector('button').disabled=false;}};
         }
       } catch(err){if(active)message('Bilgiler yüklenemedi: '+err.message);}
     }
