@@ -67,8 +67,8 @@ DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.grup_uyeleri
     WHERE group_id=current_setting('ahir.g')::uuid
-      AND user_id=current_setting('ahir.m')::uuid AND delegated_plan) THEN
-    RAISE EXCEPTION 'Pro üyelik yönetici kotasını serbest bıraktı';
+      AND user_id=current_setting('ahir.m')::uuid AND can_plan AND NOT delegated_plan) THEN
+    RAISE EXCEPTION 'Pro üyelik ücretsiz kota işaretini temizlemedi';
   END IF;
 END $$;
 SET LOCAL ROLE authenticated;
@@ -99,9 +99,29 @@ DECLARE a uuid:=current_setting('ahir.a')::uuid;
         g uuid:=current_setting('ahir.g')::uuid;
 BEGIN
   PERFORM set_config('request.jwt.claim.sub',a::text,true);
+  -- A Pro member may receive manager access even with no free seats.
+  PERFORM public.grup_planlama_izni_ver(g,m,true);
+  PERFORM set_config('request.jwt.claim.sub',m::text,true);
+  IF NOT public.grup_planlama_hakki(g) THEN
+    RAISE EXCEPTION 'Pro yönetici ücretsiz kotayı tüketmemeli';
+  END IF;
+END $$;
+RESET ROLE;
+UPDATE public.kullanici_paketleri SET plan_code='free'
+WHERE user_id=current_setting('ahir.m')::uuid;
+SET LOCAL ROLE authenticated;
+DO $$
+DECLARE a uuid:=current_setting('ahir.a')::uuid;
+        m uuid:=current_setting('ahir.m')::uuid;
+        g uuid:=current_setting('ahir.g')::uuid;
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub',a::text,true);
   BEGIN
     PERFORM public.grup_planlama_izni_ver(g,m,true);
-    RAISE EXCEPTION 'Dolu yönetici kotasında atama kabul edildi';
-  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+    RAISE EXCEPTION 'Sıfır ücretsiz kotada yetki kabul edildi';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+    WHEN raise_exception THEN
+      IF SQLERRM <> 'Ek planlama kontenjanı dolu.' THEN RAISE; END IF;
+  END;
 END $$;
 ROLLBACK;
