@@ -28,6 +28,20 @@
         root.innerHTML='<section class="feature-panel portal-account-form"><label>Grup<select data-group>'+groups.map(g=>'<option value="'+esc(g.group_id)+'" '+(g.group_id===group?'selected':'')+'>'+esc(g.group_name)+'</option>').join('')+'</select></label><p data-message role="status"></p><div data-content></div></section>';
         root.querySelector('[data-group]').onchange=e=>{group=e.target.value;edit=null;draw();};
         const content=root.querySelector('[data-content]');
+        if(page==='p-ekip-ruhu-birlik-uyeleri'){
+          const members=await call('grup_yonetim_uyeleri',{p_grup:group});if(!active||current!==version)return;
+          if(!members.length){content.innerHTML='<p>Yönetici yetkilerini yalnız grup kurucusu düzenleyebilir.</p>';return;}
+          const freeUsed=members.filter(m=>m.user_id!==account.id&&m.can_plan&&!m.personal_pro).length;
+          content.innerHTML='<h2>Birlik üyeleri</h2><p>Ücretsiz yönetici hakkı: '+freeUsed+'/3</p>'+members.map(m=>
+            '<article class="feature-panel"><strong>'+esc(m.kullanici_adi)+'</strong><p>'+(m.user_id===account.id?'Kurucu':m.can_plan?'Yönetici':'Üye')+' · '+(m.personal_pro?'Aktif Pro':'Ücretsiz')+'</p>'+
+            (m.user_id===account.id?'':'<button type="button" class="button subtle" data-manager="'+esc(m.user_id)+'" data-enabled="'+(m.can_plan?'1':'0')+'">'+(m.can_plan?'Yetkiyi kaldır':'Yönetici yap')+'</button>')+'</article>').join('');
+          content.querySelectorAll('[data-manager]').forEach(button=>button.onclick=async()=>{
+            button.disabled=true;
+            try{await call('grup_planlama_izni_ver',{p_group_id:group,p_user_id:button.dataset.manager,p_can_plan:button.dataset.enabled!=='1'});await draw();message('Yönetici yetkisi güncellendi.');}
+            catch(err){message('Yetki güncellenemedi: '+err.message);button.disabled=false;}
+          });
+          return;
+        }
         if(page==='p-ekip-ruhu-gorevlerim'){
           const data=await call('grup_gorevlerim',{p_grup:group});if(!active||current!==version)return;
           content.innerHTML='<h2>Görevlerim</h2>'+data.map(x=>taskCard(x)).join('');
