@@ -1029,3 +1029,10 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Önceki menü ayrıştırmasında `Ordu Ekle` sayfasının köy bazlı birlik tablosu ve toplu yapıştırma akışı yanlışlıkla sade forma indirgenmişti. Yerel köyleri gösteren özgün `villageOverview` ekranı geri yüklendi.
 - `Ordularım` artık kullanıcının kendi ordu listesini normal tablo görünümünde açıyor; `Ordu Ekle` kendi kayıt kapsamını koruyarak zengin köy giriş akışını açıyor.
 - Ekip Ruhu sayfalarında `app.js` ve dinamik `native-team.js` önbellek anahtarları yenilendi. `node --check` ve `git diff --check` başarılı; tarayıcı uçtan uca kontrolü yapılmadı.
+
+## 2026-12-12 — Davet kayıtlarının temizlenmesi hazırlandı
+
+- Davet paneli yalnızca kullanılabilir davetleri gösterecek şekilde düzenlendi. Kurucu bir daveti “Sil” ile kalıcı olarak kaldırabilir; işlem öncesi onay sorulur.
+- Yeni SQL migration'ı son kullanımdan sonra davet satırını aynı üyelik işlemi içinde siliyor. Süresi dolan, iptal edilmiş ve tükenmiş eski kayıtlar, kurucu davet panelini açtığında otomatik temizleniyor. Ham davet kodu veya hash'i arayüze döndürülmüyor.
+- `native-team.js` yükleme önbelleği `v=68` olarak yenilendi.
+- `node --check` (app.js, native-team.js), `node --test` (9/9) ve `git diff --check` başarılı. SQL migration yerelde gözden geçirildi; PostgreSQL/Supabase CLI ve doğrulanmış DB oturumu bu ortamda bulunmadığı için `ahirtools-test` veritabanına uygulanmadı. Mevcut kayıtların temizliği ve RPC davranışı DB üzerinde doğrulanmayı bekliyor; canlı deploy yapılmadı.
