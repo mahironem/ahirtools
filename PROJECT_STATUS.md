@@ -1023,3 +1023,9 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Menü verisi tüm portal sayfalarında önbellek kırıcıyla yenilendi; Ekip Ruhu giriş sayfaları ve `native-team.js` yükleme sürümü de güncellendi.
 - `sql/027_23_plan_ve_savunma_stogu.sql`, salt okunur ön kontrolde alan, işlev ve tetikleyicilerin bulunmadığı doğrulandıktan sonra yalnız `ahirtools-test` veritabanına uygulandı. İşlem transaction ile commit edildi. Salt okunur son kontrolde üç kolon, plan kaydetme RPC'si, savunma stok tetikleyicisi ve `authenticated` izni mevcut; `anon` izni yok.
 - `app.js`, `nav.js`, `native-team.js` için `node --check` ve değişikliklerde `git diff --check` başarılı. Test paketi ve tarayıcı görsel/ uçtan uca kontrolü çalıştırılmadı.
+
+## 2026-12-12 — Ordu Ekle ekranı geri yüklendi
+
+- Önceki menü ayrıştırmasında `Ordu Ekle` sayfasının köy bazlı birlik tablosu ve toplu yapıştırma akışı yanlışlıkla sade forma indirgenmişti. Yerel köyleri gösteren özgün `villageOverview` ekranı geri yüklendi.
+- `Ordularım` artık kullanıcının kendi ordu listesini normal tablo görünümünde açıyor; `Ordu Ekle` kendi kayıt kapsamını koruyarak zengin köy giriş akışını açıyor.
+- Ekip Ruhu sayfalarında `app.js` ve dinamik `native-team.js` önbellek anahtarları yenilendi. `node --check` ve `git diff --check` başarılı; tarayıcı uçtan uca kontrolü yapılmadı.

@@ -304,27 +304,25 @@
         if(!context.can_plan && ['p-ekip-ruhu-ordular','p-ekip-ruhu-rakipler','p-ekip-ruhu-operasyon-kurgu','p-ekip-ruhu-savunma-organize'].includes(page)){
           content.innerHTML='<p>Grup planlama yetkisi gerekli.</p>';return;
         }
-        if(page==='p-ekip-ruhu-ordu-ekle'){
-          drawForm(content);return;
-        }
         rows=await call('grup_ordulari',{p_grup:group});if(!active||current!==version)return;
-        const isVillageArmyEntry=page==='p-ekip-ruhu-ordularim';
+        const isOwnArmyPage=['p-ekip-ruhu-ordu-ekle','p-ekip-ruhu-ordularim'].includes(page);
+        const isVillageArmyEntry=page==='p-ekip-ruhu-ordu-ekle';
         if(page==='p-ekip-ruhu-savunma-organize'){
           const target=document.createElement('div');content.replaceChildren(target);
           if(!window.AhirNativeDefensePlan)await loadModule('/portal/assets/native-team-defense.js?v=18');if(!active||current!==version)return;
           operationCleanup=window.AhirNativeDefensePlan.mount(target,rows,{group,call,world});return;
         }
-        if(page==='p-ekip-ruhu-ordular'||isVillageArmyEntry||page==='p-ekip-ruhu-ordu-arsivi'||page==='p-ekip-ruhu-rakipler'||page==='p-ekip-ruhu-operasyon-kurgu'){
+        if(page==='p-ekip-ruhu-ordular'||isOwnArmyPage||page==='p-ekip-ruhu-ordu-arsivi'||page==='p-ekip-ruhu-rakipler'||page==='p-ekip-ruhu-operasyon-kurgu'){
           const target=document.createElement('div');content.replaceChildren(target);
           if(page==='p-ekip-ruhu-ordu-arsivi'){
             const history=await call('grup_ordu_gecmisi',{p_grup:group});if(!active||current!==version)return;
             if(!window.AhirNativeTeamArchive)await loadModule('/portal/assets/native-team-archive.js?v=7');if(!active||current!==version)return;
             window.AhirNativeTeamArchive.mount(target,history,rows,context.can_plan);return;
           }
-          const ownArmiesOnly=isVillageArmyEntry;
+          const ownArmiesOnly=isOwnArmyPage;
           const armyPurpose=page==='p-ekip-ruhu-operasyon-kurgu'?'attack':page==='p-ekip-ruhu-savunma-organize'?'defense':null;
           const groupDb=groupScopedDb(group,ownArmiesOnly,armyPurpose);
-          if(page==='p-ekip-ruhu-ordular'||isVillageArmyEntry){
+          if(page==='p-ekip-ruhu-ordular'||isOwnArmyPage){
             if(!window.AhirNativeArmy)await loadModule('/portal/assets/native-army.js?v=43');
             if(!active||current!==version)return;
             let teamVillages=[];
