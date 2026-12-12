@@ -84,17 +84,24 @@ window.AHIR_PORTAL = {
               "status": "planned"
             },
             {
-              "id": "p-ekip-ruhu-ordu-ekle",
-              "path": "/portal/birlik/ekip-ruhu/ordu-ekle/",
-              "title": "Ordu Ekle",
-              "icon": "circle-plus",
+              "id": "p-ekip-ruhu-birlik-uyeleri",
+              "path": "/portal/birlik/ekip-ruhu/birlik-uyeleri/",
+              "title": "Grup Üyeleri",
+              "icon": "users",
               "status": "planned"
             },
             {
               "id": "p-ekip-ruhu-ordularim",
               "path": "/portal/birlik/ekip-ruhu/ordularim/",
-              "title": "Ordularım",
+              "title": "Ordu Ekle",
               "icon": "swords",
+              "status": "planned"
+            },
+            {
+              "id": "p-ekip-ruhu-ordu-arsivi",
+              "path": "/portal/birlik/ekip-ruhu/ordu-arsivi/",
+              "title": "Ordu Arşivi",
+              "icon": "archive",
               "status": "planned"
             },
             {
@@ -105,24 +112,10 @@ window.AHIR_PORTAL = {
               "status": "planned"
             },
             {
-              "id": "p-ekip-ruhu-birlik-uyeleri",
-              "path": "/portal/birlik/ekip-ruhu/birlik-uyeleri/",
-              "title": "Birlik Üyeleri",
-              "icon": "users",
-              "status": "planned"
-            },
-            {
               "id": "p-ekip-ruhu-ordular",
               "path": "/portal/birlik/ekip-ruhu/ordular/",
               "title": "Ordular (Yetkili)",
               "icon": "shield-check",
-              "status": "planned"
-            },
-            {
-              "id": "p-ekip-ruhu-ordu-arsivi",
-              "path": "/portal/birlik/ekip-ruhu/ordu-arsivi/",
-              "title": "Ordu Arşivi (Yetkili)",
-              "icon": "archive",
               "status": "planned"
             },
             {
@@ -140,31 +133,10 @@ window.AHIR_PORTAL = {
               "status": "planned"
             },
             {
-              "id": "p-ekip-ruhu-savunma-ordulari",
-              "path": "/portal/birlik/ekip-ruhu/savunma-ordulari/",
-              "title": "Savunma Orduları (Yetkili)",
-              "icon": "shield-plus",
-              "status": "planned"
-            },
-            {
-              "id": "p-ekip-ruhu-savunma-ordu-arsivi",
-              "path": "/portal/birlik/ekip-ruhu/savunma-ordu-arsivi/",
-              "title": "Savunma Ordu Arşivi (Yetkili)",
-              "icon": "folders",
-              "status": "planned"
-            },
-            {
               "id": "p-ekip-ruhu-savunma-organize",
               "path": "/portal/birlik/ekip-ruhu/savunma-organize/",
               "title": "Savunma Organize (Yetkili)",
               "icon": "network",
-              "status": "planned"
-            },
-            {
-              "id": "p-ekip-ruhu-tilsim-yonetimi",
-              "path": "/portal/birlik/ekip-ruhu/tilsim-yonetimi/",
-              "title": "Tılsım Yönetimi (Yetkili)",
-              "icon": "gem",
               "status": "planned"
             }
           ]
@@ -683,8 +655,8 @@ window.AHIR_PORTAL = {
     {
       "id": "p-ekip-ruhu-ordularim",
       "path": "/portal/birlik/ekip-ruhu/ordularim/",
-      "title": "Ordularım",
-      "description": "Kişisel orduları ve güncelleme durumunu gör.",
+      "title": "Ordu Ekle",
+      "description": "Grup ordularını ekle ve kendi kayıtlarını düzenle.",
       "icon": "swords",
       "kind": "page",
       "status": "planned",
@@ -705,7 +677,7 @@ window.AHIR_PORTAL = {
     {
       "id": "p-ekip-ruhu-birlik-uyeleri",
       "path": "/portal/birlik/ekip-ruhu/birlik-uyeleri/",
-      "title": "Birlik Üyeleri",
+      "title": "Grup Üyeleri",
       "description": "Üye davetleri, kadro ve yetkiler.",
       "icon": "users",
       "kind": "page",
@@ -727,7 +699,7 @@ window.AHIR_PORTAL = {
     {
       "id": "p-ekip-ruhu-ordu-arsivi",
       "path": "/portal/birlik/ekip-ruhu/ordu-arsivi/",
-      "title": "Ordu Arşivi (Yetkili)",
+      "title": "Ordu Arşivi",
       "description": "Birlik ordu arşivinin özel görünümü.",
       "icon": "archive",
       "kind": "page",
@@ -752,28 +724,6 @@ window.AHIR_PORTAL = {
       "title": "Operasyon Kurgu (Yetkili)",
       "description": "Görevleri oyuncu panellerine dağıtan planlama.",
       "icon": "flame",
-      "kind": "page",
-      "status": "planned",
-      "section": "Birlik Yönetimi",
-      "subsection": "Ekip Ruhu"
-    },
-    {
-      "id": "p-ekip-ruhu-savunma-ordulari",
-      "path": "/portal/birlik/ekip-ruhu/savunma-ordulari/",
-      "title": "Savunma Orduları (Yetkili)",
-      "description": "Yetkiye göre erişilen savunma envanteri.",
-      "icon": "shield-plus",
-      "kind": "page",
-      "status": "planned",
-      "section": "Birlik Yönetimi",
-      "subsection": "Ekip Ruhu"
-    },
-    {
-      "id": "p-ekip-ruhu-savunma-ordu-arsivi",
-      "path": "/portal/birlik/ekip-ruhu/savunma-ordu-arsivi/",
-      "title": "Savunma Ordu Arşivi (Yetkili)",
-      "description": "Savunma geçmişi ve yetkili görünümü.",
-      "icon": "folders",
       "kind": "page",
       "status": "planned",
       "section": "Birlik Yönetimi",

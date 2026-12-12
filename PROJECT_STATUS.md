@@ -1,6 +1,25 @@
 # AhirTools — Geliştirme günlüğü ve devir notu
 
-Son güncelleme: 2026-12-05 (Türkiye saati)
+Son güncelleme: 2026-12-06 (Türkiye saati)
+
+## 2026-12-11 — Savunma Organize ordu tablosu
+
+- Ordu seçimi tablosundaki dünya hızı seçimi kaldırıldı; hesaplama kayıtlı sunucu hızını kullanmaya devam ediyor.
+- Mesafe sütununun başlığı tıklanabilir sıralama kontrolü oldu; tıklamalar yakından uzağa ve uzaktan yakına yönü değiştiriyor.
+- Ayrı Yaya Süre ve Atlı Süre sütunları kaldırıldı. Asker kartlarının altındaki türe özgü süreler, birliklerin yanında kalıyor.
+- Bu düzenleme yalnızca yerel kodda yapıldı; tarayıcı/DB entegrasyon testi ve deploy yapılmadı.
+
+## 2026-12-11 — Savunma birliklerini ayrı hedeflere dağıtma
+
+- Kullanıcının yaya ve atlı birlikleri ayrı hedeflere atama sırasında aldığı `Cannot read properties of null (reading 'trip')` hatası giderildi.
+- Kalan kullanılabilir birlik türü olmayan ordu satırları tahsis tablosundan çıkarılıyor; yolculuk sonucu boş olduğunda sıralama ve süre hücreleri hata vermek yerine güvenli boş değer gösteriyor.
+- Savunma modülü önbellek sürümü yükseltildi. JavaScript sözdizimi kontrolü yapıldı; oturum gerektiren gerçek atama akışı henüz tarayıcıda doğrulanmadı. Deploy yapılmadı.
+
+## 2026-12-11 — Savunma görevini kaydetme doğrulaması
+
+- Kullanıcının ekranındaki hata, veritabanında savunma görevi kaydının hâlâ saldırı ordusu koşuluyla doğrulandığını gösteriyor. Depoda bulunan `sql/027_22_savunma_gorevleri.sql` bu tetikleyiciyi `saldiri_turu='Savunma'` için savunma rolüyle doğrulayacak şekilde güncelliyor; ancak bu oturumda migration DB'ye uygulanamadı (psql/bağlantı profili yok).
+- Savunma görevlerinde üye ataması açıkça `owner_id` üzerinden yapılıyor; sahipsiz yönetici orduları `atanan_uye_id: null` kalıyor. Yetkili ordu listesi sahibi olmayan yönetici ordularını içeriyor, üye görev kutusuna atama yapılmıyor.
+- Arayüz JS cache sürümleri yükseltildi ve sözdizimi kontrol edildi. DB migration uygulanıp test edilmeden görevin kaydedildiği doğrulanmış sayılmıyor.
 
 Bu dosya sohbetler arasında teknik süreklilik için tutulur. Yeni sohbette önce bu dosyayı, ardından ilgili kod ve veritabanı durumunu kontrol et. Buradaki durum kayıtları canlı kontrollerin yerine geçmez. Gizli anahtar, parola, kullanıcı verisi veya ham harita dosyası ekleme.
 
@@ -585,3 +604,414 @@ Gerçek test DB üzerinde 27.2 rol/JWT kontrolleri geçti: ücretsiz yazma ve ke
 - Son uçtan uca kontrol: Test2 oturumuna dönüp yalnız bu görevin kendi Görevlerim ekranında göründüğünü ve kişisel ordu ekranının grup kaydını göstermediğini doğrula. Yerel Vercel yayını/GitHub push yapılmadı.
 - Son E2E kontrolü tamamlandı: Test2 hesabı Görevlerim ekranında yalnız kendisine atanan “Test Hedef” görevini gördü; Test Üye’nin farklı görevi görünmedi. Test2’nin Bireysel Yönetim > Ordular sayfası “Kayıtlı ordu bulunamadı” gösterdi; grup ordusu bireysel alana sızmadı. İlk Ekip Ruhu ordu → yetkili planlama/atama → üyeye özel görev zinciri yerel tarayıcıda tamamlandı.
 - Ek kontrol: Test2 kendi `Test2 Grup Köyü` kaydını “Düzenle” üzerinden 125'ten 126 Lejyonere güncelledi; ekran “Ordu kaydedildi” bildirimi ve yeni sayıyı gösterdi. Üye kendi grup ordusunu ekleyip düzenleyebiliyor.
+## 2026-12-06 — Ekip Ruhu planlayıcısı için mimari gereksinim
+
+- Kullanıcı, Ekip Ruhu operasyon planlayıcısının Bireysel Yönetim > Operasyon Kurgu ekranındaki kapsamlı arayüz ve akışın ikizi olmasını istedi: hedef/ordu odaklı iki mod, çoklu seçim, sıralama, ince ayar, zamanlama ve operasyon özeti.
+- İki planlayıcı aynı sunum/hesaplama davranışını paylaşmalı; kayıtlar, sorgu kapsamı ve yetkilendirme tamamen ayrı kalmalı. Ekip Ruhu üyelerinin grup orduları ve yetkili planlayıcılar kullanılmalı; grup görevleri yalnızca `grup_gorevi_olustur` RPC'siyle atanmalı. Bireysel tablolar/RPC'ler grup ekranında kullanılmamalı.
+- Yerel kodda bu gereksinimi karşılamayan daha basit bir grup görev formu ve seyahat önizlemesi üzerinde henüz commit edilmemiş deneme değişiklikleri var. Bu form nihai çözüm sayılmıyor; tam planlayıcıya geçiş öncesi yeniden düzenlenecek. DB'ye yeni yazma veya canlıya dağıtım yapılmadı.
+- Bireysel akış rakip/istihbarat kayıtlarını kullanıyor; Ekip Ruhu için aynı hedef seçimi akışının grup kapsamındaki veri kaynağı henüz belirlenip uygulanmadı. Tam ikiz planlayıcı tamamlandı olarak raporlanmamalı.
+- Takip geliştirmesi: üyenin kendi görevleri ve yetkilinin tüm grup görevleri, Operasyon Kurgu tablosuna benzer sütunlu/sağa kaydırılabilir tabloda gösterilecek şekilde `native-team.js` güncellendi. Okuma yine `grup_gorevlerim` / `grup_gorevleri_yetkili` RPC'lerinden; kişisel operasyon sorgusu eklenmedi. JS sözdizimi kontrolü geçti; veritabanına yazma yapılmadı.
+- Yerel tarayıcı yenilemesinden sonra oturum ve dünya düğmeleri yüklenmemiş göründüğünden tablo gerçek oturumla doğrulanamadı. Tam iki modlu planlayıcı ve Ekip Ruhu Ordular / Arşiv / Rakipler ekranlarının mevcut bireysel arayüzlerle eşleştirilmesi hâlâ sırada. Bu adımdaki kod yerel `test` checkout'unda; commit/push/deploy yok.
+- `node --check` portal modüllerinde ve `node --test` paketinde başarılı: 4/4 test geçti. Bunlar tarayıcı veya Supabase güvenlik testi yerine geçmez.
+
+## 2026-12-06 — Ekip Ruhu ekran ikizleri (yerel test dalı)
+
+- Ekip Ruhu Ordular, Ordularım/Ordu Ekle ve Ordu Arşivi sayfaları mevcut `native-army.js` tablo, sıralama, durum filtresi, asker detay kartı ve arşiv filtre/sayfalama yapısını kullanıyor. Grup arşivinde değişiklik snapshot tablosu da var. Üye yalnız kendi ordu satırlarını ve geçmişini görür; yetkili tüm üyeleri görür, sadece kendi ordusunu düzenleyip silebilir. Grup yazmaları `grup_ordusu_kaydet` / `grup_ordusu_sil` RPC'lerinden geçer; bireysel not takibi grup ekranında gizli.
+- Grup Rakipler mevcut `native-rivals.js`; Grup Operasyon Kurgu mevcut `native-operation.js` iki modlu sihirbaz, hesaplama, görev tablosu ve düzenleme akışını grup RPC adaptörleriyle kullanıyor. Bireysel veri yolu kullanılmıyor; grup ekranında toplu görev silme kapalı. `app.js`, `native-team.js` ve `nav.js` cache sürümleri yükseltildi.
+- `sql/027_6_ekip_hedefleri_ve_gorev_yonetimi.sql` TLS doğrulamalı `ahirtools-test` bağlantısıyla uygulandı. `sql/tests/027_6_ekip_hedefleri_ve_gorev_yonetimi.sql` ROLLBACK ile geçti: grup hedef/görev CRUD, üyenin sadece kendi ordu geçmişini görmesi, başka üyenin ordusunu silememesi, üyeye ait arşiv kaydı, anon erişiminin kapalılığı. Salt-okunur kontrolde anon EXECUTE kapalı, authenticated açık, deneme grubu sıfır.
+- Yerel tarayıcıda kurucu oturumuyla aynı native ordu tablosunda üç grup ordusu, yetkiliye özel ordu satırı işlemleri, grup hedef ekranı, iki modlu Operasyon Kurgu ve altı kayıtlı değişiklik snapshot'ı görüldü. UI üzerinden kalıcı ekleme/silme yapılmadı.
+- Son tarayıcı kontrolünde grup arşivi açıklaması yetkiye göre düzeltildi: kurucu için grup geçmişi, üye için kendi geçmişi. Ordu arşivi tablo ve satır sahipliği kontrolleri yerel oturumda doğrulandı.
+- Ekip Ruhu menüsünde yinelenen eski Ordu Ekle bağlantısı kaldırıldı; Ordularım sayfası tek Ordu Ekle menüsü olarak adlandırıldı. Görevlerim, kendi `grup_gorevlerim` RPC sınırını koruyarak planlanan operasyon tablosunun sütun düzeni, filtre ve sıralama sunumuna yaklaştırıldı; kullanıcı ekranında görev düzenleme/silme sunulmuyor.
+- Yerel tarayıcıda tek Ordu Ekle bağlantısı ve sayfa başlığı doğrulandı. Yönetici oturumunda Görevlerim tablosu 0/0 gösterdi; grupta başka üyeye atanmış görevler olmasına rağmen yönetici görev listesine sızmadı. Test üyesi oturumu bu turda yeniden denenmedi. JS ve paket testleri ayrıca çalıştırıldı.
+- Yerel kontroller: değişen JS dosyalarında `node --check`, `node --test` (4/4) ve `git diff --check` geçti. Kod ve `PROJECT_STATUS.md` yerel `test` dalında; commit, push veya Vercel yayını yok.
+
+## 2026-12-06 — Grup Travian hesabı ve köy eşleştirmesi
+
+- Kullanıcı kararı: grup başına tek oyun dünyası; son günlük harita görüntüsü (yaklaşık 24 saat geriden) yeterli, canlı tarama yok. Travian oyuncu adı AhirTools hesap adı değildir ve sahiplik kanıtı olarak sunulmaz. Aynı oyun oyuncusu farklı gruplarda seçilebilir; aynı grupta tek üyeye bağlanır. Yetkili planlayıcı hatalı bağı kaldırabilir. AhirTools kayıt/kullanıcı adı değişikliği bu işin kapsamında değil.
+- `sql/027_7_grup_harita_oyuncu_baglantisi.sql` `ahirtools-test` veritabanına uygulandı. En az 3 karakterli önekle en güncel hazır harita görüntüsünde oyuncu arama, üyenin bir grup oyuncusuna bağlanması, kendi köylerini görmesi, planlayıcının grup eşleşmelerini görüp kaldırması eklendi. Arama en fazla 20 sonuç döndürür; grup dışındaki bağlar birbirinden bağımsızdır.
+- DB tetikleyicileri grup ordusunun oyuncu adını, köy adını ve kabilesini; görevde saldıran oyuncu adını haritadan türetir. Yalnızca bağlanmış oyuncunun harita köyüne ordu kaydını kabul eder; görev atanan üyenin hesabı ve ordu koordinatı eşleşmelidir. Sahiplik kaldırılınca eski ordu ve görev satırları korunur; yeni ordu kaydı/ataması için tekrar eşleşme gerekir. Grup üyeliği silinince eski görevde atanan kullanıcı alanı NULL olabilir; bu tarihî kaydı korumak için küçük `sql/027_8_gorev_uyesi_cikisi.sql` düzeltmesi uygulandı.
+- `portal/assets/native-team.js` Panelim alanına oyuncu arama, eşleşme ve günlük harita köy listesini; grup yönetimi alanına eşleşme kaldırma akışını ekledi. Kullanıcıya harita güncelliği ve eşleşmenin doğrulanmış kimlik olmadığı açıklanıyor.
+- `sql/tests/027_7_grup_harita_oyuncu_baglantisi.sql` ve ilişkili `027.1/2/4/6` güvenlik/iş akışı testleri TLS doğrulamalı test veritabanında geçti; tüm test fixture'ları `ROLLBACK` ile geri aldı. Kontroller: üç harf eşiği, oyuncu/köy listesi, aynı grupta tek sahip, farklı grup kapsamı, sahte koordinat ve saldıran adı reddi/türetilmesi, görev ataması, yetkisiz eşleşme kaldırma, yetki/kişisel görev ayrımı ve eşleşme kaldırma sonrası ordu/görevin korunması.
+- Yerel panelim sayfasında oyuncu araması “Ali” öneki için sonuç, köy sayısı ve 2026-12-06 günlük harita tarihiyle doğrulandı. Kalıcı oyuncu eşleşmesi oluşturulmadı. `node --check` (native-team/native-army), `node --test` (4/4) ve son `git diff --check` doğrulanacak. Değişiklikler yalnız yerel `test` dalında; main, commit, push ve dağıtım değişmedi.
+
+## 2026-12-07 — Ekip Ruhu Ordu Ekle: köy listesi ve toplu asker aktarımı
+
+- Ordu Ekle sayfası, gruba bağlı Travian hesabının son günlük harita köylerini gösterir. Her köyde asker sayıları, TY ve tekil düzenleme/giriş düğmesi bulunur. Üyeler kendi grup ordularını yönetir; kişisel ordu tabloları kullanılmaz.
+- Toplu yapıştırma, Travian asker tablosundaki tüm kabile birimlerini, casusları, reis/göçmen ve kahramanı okur. Bidi karakterleri ve Türkçe sayı biçimini normalize eder; harita köy adıyla tekil eşleştirme yapar, belirsiz/tekrarlı eşleşmeleri atlar ve kayıttan önce önizleme ister. Mevcut TY korunur. Eksik asker sütunları 0 olur; grup ordu geçmişi RPC akışıyla korunur.
+- `sql/027_9_grup_ordulari_toplu_kaydet.sql` test veritabanına uygulanıp `027_7` güvenlik/regresyon testiyle ROLLBACK üzerinden doğrulandı; anon EXECUTE kapalı ve toplu işlem atomik. `tests/army-paste.test.js` ile yapıştırma ayrıştırması test edildi.
+- Tarayıcı kontrolünde menüdeki `/ordularim/` rotasının `p-ekip-ruhu-ordularim` kimliği nedeniyle yeni köy görünümünü başlatmadığı görüldü. `native-team.js` artık iki eski/yeni sayfa kimliğini de yeni Ordu Ekle akışına yönlendiriyor. Yeniden yüklenen yerel tarayıcıda doğru Ordu Ekle başlığı ve (grupta henüz Travian hesabı bağlı olmadığı için) Panelim’den eşleştirme isteyen boş durum görüldü; konsolda hata yok.
+- `node --check` ilgili JS dosyalarında geçti; `node --test` 8/8 geçti; `git diff --check` geçti. Kod `test` dalında; `main`, commit, push ve canlı yayın değişmedi. Kullanıcı kendi Travian eşleşmesini ve gerçek pano içeriğini yerel sayfada son kez deneyebilir; bu çalışmada hiçbir yeni eşleşme veya asker verisi kaydedilmedi.
+- Kullanıcı geri bildirimi sonrası toplu aktarım sadeleştirildi: yapıştırınca otomatik ayrıştırma ve harita eşleşmesi çalışır; kontrol başarılıysa tik ve tek `Kaydet` düğmesi görünür. Kaydetme sonrası köy tablosu yenilenir, kısa başarı metni gösterilir ve modal kendiliğinden kapanır. Önizlemeyi oluştur, ek tablo incelemesi ve kaydetme sonrası alert adımları kaldırıldı. Eşleşmeyen satırlar uyarı olarak listelenir; eşleşenler tek kaydetme ile yazılır.
+- Kullanıcının `22023: Geçersiz ordu bilgileri` hatasının kök nedeni bulundu: `grup_harita_koylerim` köy adını ve koordinatları döndürüyor, fakat `player_name` döndürmüyor. UI bu nedenle kaydetme payload'ında `kullanici_adi` alanını boş bırakıyordu; SQL'in doğru temel alan denetimi reddediyordu. Panelim'den dönen bağlı oyuncu adını köy kayıtlarına ekliyoruz; hem tekil asker girişi hem toplu aktarım artık bu alanı alır. Sahiplik/harita doğrulaması korunuyor, yeni DB migration gerekmiyor.
+- Aktarım penceresi ortalanmış, en fazla 560px genişlikte ve 160px metin kutuludur; arka plan tablo görünür kalır. Kaydetme hatasında Supabase mesajı, hata kodu, detay ve ipucu (varsa) kullanıcıya gösterilir. Bu oturumdaki tarayıcı yeniden yükleme sonrası oturumsuz olduğundan gerçek kaydetme denemesi tekrarlanamadı; payload eşleştirmesi için birim testi eklendi.
+
+## 2026-12-07 — Ekip Ruhu ordu paylaşımı ve planlama rolleri
+
+- Kullanıcı kararı: Üye Ordu Ekle ekranında bütün harita köylerini görür; her köyü yöneticilerle bir kez paylaşmayı seçer ve sonraki asker güncellemeleri bu tercihi korur. Yetkili görünümü yalnız paylaşılmış ve en az bir asker içeren köyleri alır. Paylaşılmayan ordu planlamaya giremez.
+- `sql/027_10_ordu_paylasimi_ve_roller.sql` hazırlandı. `grup_ordularim` üyenin, planlama yetkisi olsa da, tüm köylerini döndürür; `grup_ordulari` yetkili listesinde yalnız paylaşılan ve sıfır olmayan orduları döndürür. Ordu silme, paylaşım ve üye rol tercihleri sahip RPC'lerinden geçer; yönetici rol düzeltmesi ayrıca planlama yetkisine ve görünür orduya bağlıdır. Grup görev tetikleyicisi paylaşımsız, boş veya saldırı rolünde olmayan orduyla yeni görev atanmasını reddeder.
+- Saldırı puanı birim sayısı × temel saldırı puanı toplamıdır. Savunma puanı piyade ve süvari savunma toplamlarının ortalamasıdır. Casus, göçmen ve kahraman rol puanına girmez; ordu tablosunda kayıtlı kalır. Üye ve yönetici tercihleri otomatik rolün üstünde saklanır; sonraki asker aktarımı tercihleri ezmez. Yönetici tercihini temizlerse üye tercihi, o da yoksa yeni otomatik rol uygulanır. Sayısal kaynak `troops-data.js` T4.6 modelidir.
+- Ordu Ekle köy tablosuna paylaşım kutusu, rol seçimi ve birim simgeleri eklendi. Yönetici orduları görünümünde saldırı/savunma işaretleri ve yönetici rol seçimi var. Operasyon Kurgu veri adaptörü yalnız saldırı rolündeki paylaşılmış orduları seçime geçirir. `native-team.js`/`native-army.js` ve yükleyici cache sürümleri yükseltildi.
+- `sql/tests/027_10_ordu_paylasimi_ve_roller.sql` rollback güvenlik testi eklendi; eski `027_1/2/4/6/7` SQL test fikstürleri paylaşım/saldırı şartına uyarlandı.
+- `node --check` değişen JavaScript dosyalarında ve `node --test tests/*.test.js` (9/9) başarılı; `git diff --check` temiz. SQL migration ve rollback SQL testleri bu oturumda test veritabanında çalıştırılmadı; Supabase veritabanı parolası/profile dosyası depodan bağımsız kullanıcı alanında görünmüyor, psql yolu da beklenen yerde mevcut değil. Supabase SQL editörü açıldığında oturum açılması bekleniyor.
+- Bu not yazıldığında değişiklikler yerel `test` dalında hazırlıktaydı ve migration uygulanmamıştı. Sonraki 2026-12-07 doğrulama bölümü migration'ın test DB'ye uygulanmış güncel durumunu kaydeder.
+
+## 2026-12-07 — Ordu paylaşımı migration ve güvenlik doğrulaması
+
+- `sql/027_10_ordu_paylasimi_ve_roller.sql` yalnızca `ahirtools-test` (`uugkawqalmdjovzgyrkn`) SQL Editor'ünde uygulandı; Supabase uyarısında yeni referans tablosu için RLS etkinleştirilerek çalıştırıldı. Son kontrolde `ordular` ve `ekip_ordu_birim_istatistikleri` için RLS açık, yeni yedi `ekip_*` kolonu mevcut, paylaşım/rol RPC'leri `anon` için kapalı ve `authenticated` için açık, rol hesaplayıcı doğrudan çağrılamaz durumda doğrulandı.
+- İlk `027_10` rollback testi görev eklerken `grup_gorevi_harita_dogrula` içindeki eski regex sözdizimini yakaladı. `sql/027_11_gorev_koordinat_regex.sql` ile koordinat eşleştirmesi güvenli karakter sınıflarına çevrilip aynı test tekrar çalıştırıldı ve geçti. Test fixture'ı `ROLLBACK` sonrası temiz: `027.10 Ordu paylaşımı` adlı grup kalmadı.
+- `sql/tests/027_10_ordu_paylasimi_ve_roller.sql`: otomatik saldırı/savunma rolü, üyenin tüm köyleri, yetkilinin yalnız paylaşılan ve dolu orduları, rol önceliği ve güncellemede tercihin korunması, yetkisiz rol yazımı, planlayıcı üyenin kendi tam listesi, görev atama ve paylaşım kapatılınca erişimin kesilmesi doğrulandı. SQL editöründe başarılı; fixture'lar rollback edildi.
+- `node --check` (native-team/native-army/app), `node --test tests/*.test.js` (9/9) ve `git diff --check` geçti. Diğer değiştirilmiş 027.x SQL regresyon fixture'ları henüz yeniden çalıştırılmadı.
+- Yerel Ordu Ekle sayfası 21 köyü gösterdi; sayfa yenilenince yerel portal oturumu kapandığı için yeni paylaşım kontrolleri ve iki hesaplı uçtan uca ekran testi tamamlanamadı. Bunun için test üyesi ve yetkili hesapla yerel portala yeniden giriş gerekir. Supabase test DB migration'ı uygulanmış ve doğrulanmıştır.
+- Branch `test` kaldı. `main`, GitHub commit/push ve Vercel deploy değişmedi.
+
+## 2026-12-07 — Ordu Ekle tablo sıkıştırma ve tahıl sıralaması
+
+- `portal/assets/native-army.js` içindeki Ekip Ruhu köy tablosuna sabit ve dar kolon ölçüleri, küçültülmüş ikon/boşluklar, dar durum etiketleri ve iki satıra bölünmüş paylaşım/rol başlıkları eklendi. Dar ekranlarda tablo kendi içinde kaydırmalı kalır; masaüstü yatay taşmasını azaltmak hedeflendi.
+- Köy listesine harita sırası ve temel birlik tahıl tüketimi artan/azalan sıralama seçenekleri eklendi. Hesap `troops-data.js` birim başına tahıl (`u`) değerlerini kullanır; kahraman tüketimi veri modelinde olmadığı için toplamın dışında tutulur. Rol seçenekleri daha kısa etiketlendi.
+- `native-army.js` önbellek sürümü 18'e yükseltildi. Yerel 600px önizlemede sıralama menüsü ve sıkıştırılmış tablo açıldı; bu genişlik dar ekran olduğundan yatay tablo kaydırması sürüyor. Kullanıcının 1900px masaüstü görünümünde son görsel kontrolü, Chrome otomasyonunun URL güvenlik doğrulamasını yapamaması nedeniyle tamamlanamadı. Otomatik test çalıştırılmadı.
+- Yalnız `test` dalı; main, commit/push ve deploy değişmedi.
+
+## 2026-12-07 — Ekip Ruhu Panelim profil özeti ve Travian bağlantısını ayırma
+
+- Panelim’de 21 köyü tek tek sıralayan görünüm, günlük harita verisinden üretilen kompakt Travian profil kartıyla değiştirildi: oyuncu, dünya ve harita tarihi; halk, birlik, toplam nüfus ve köy sayısı gösterilir.
+- Üye kendi Travian hesabını gruptan ayırabilir. Yeni grup_harita_baglantimi_kaldir(uuid) RPC’si sadece çağıranın aktif grup üyeliğinde çalışır; eski ordu/görev kayıtlarını tutar, o üyeye ait ordu paylaşımını kapatır ve yönetici rol geçersiz kılmalarını sıfırlar. anon erişimi kapalı, authenticated erişimi açık.
+- sql/027_12_ekip_travian_hesabi_ayirma.sql yalnızca ahirtools-test (uugkawqalmdjovzgyrkn) SQL Editor’ünde başarıyla uygulandı. Aynı editörde sorgu seçimi karışıklığı nedeniyle ayrıca yetki sorgusu teyit edilemedi; fonksiyonun fiilen çağrılması için rollback güvenlik fixture’ı henüz çalıştırılmadı.
+- native-team.js önbellek sürümü app.js içinde 19’a yükseltildi. Mevcut Chrome yönetici oturumunda yenileme sonrası profil kartı görüldü: Galyalı, TÜRK., 16.493 nüfus ve 21 köy. Hesap ayırma düğmesi ekranda doğrulandı; gerçek ayırma işlemi yapılmadı.
+- node --check native-team.js and app.js, git diff --check passed. Rollback security fixture passed; fixture group count is 0 after ROLLBACK. test branch only; no commit/push/deploy.
+
+## 2026-12-07 — Birlik Üyeleri kimlik sütunları
+
+- Birlik üyeleri görünümündeki birleştirilmiş oyuncu/hesap alanı ayrıldı: Travian kullanıcı adı, AhirTools kullanıcı adı, halk/kabile ve Travian birliği artık ayrı sütunlarda. Nüfus, köy sayısı, üyelik düzeyi, grup rolü ve kurucunun yetki kontrolü korunuyor; dar ekranlarda tablo kendi içinde yatay kayıyor.
+- Yeni `AhirTools kullanıcı adı` mevcut `profiller.kullanici_adi` alanından geliyor. Bu değer sistem hesabına ait; Travian oyuncu adı ve oyun içi birlik bilgisi ayrı gösteriliyor. `native-team.js` önbellek anahtarı `app.js` içinde v21'e yükseltildi.
+- Kayıt sırasında kullanıcı adı seçme isteği ürün gereksinimi olarak kaydedildi. Mevcut profiller tablosunda `kullanici_adi` zorunlu ve benzersiz; fakat portalda hesap oluşturma akışı ve Auth'tan profil üreten trigger yok. AGENTS.md gereği normal kullanıcı kaydı/girişi, güvenlik matrisi doğrulanmadan açılmayacak. Bu yüzden bu adımda public signup etkinleştirilmedi; güvenli kayıt akışı ayrı güvenlik işi olarak sırada.
+- Bu değişiklik için otomatik test çalıştırılmadı. Uygulama `test` dalındaki çalışma ağacında; main, commit/push ve deploy değiştirilmedi.
+
+## 2026-12-08 — Birlik Üyeleri başlık ve hizalama rötuşu
+
+- Uzun sütun başlıkları iki satıra bölündü (`Travian / kullanıcı adı`, `AhirTools / kullanıcı adı`, `Travian / birliği`); `Halk / kabile` yerine `Kabile` kullanılıyor.
+- Travian kullanıcı adı sütunu sola hizalı kaldı. Diğer başlıklar ve satır hücreleri ortalandı; sayı sütunlarındaki sağ hizalama kaldırıldı. `native-team.js` önbellek anahtarı `app.js` içinde v22 yapıldı.
+- Otomatik test ve tarayıcı önizlemesi çalıştırılmadı. Değişiklikler test dalındaki çalışma ağacında; main, commit/push ve deploy değiştirilmedi.
+
+## 2026-12-08 — Ekip Ruhu kişisel ordu geçmişi
+
+- Ordu Ekle sayfasının altına oyuncunun kendi geçmişini gösteren bölüm eklendi. Zaman, köy/koordinat, işlem türü ve o kayıttaki sıfırdan büyük asker sayıları listelenir; artış/azalış hesabı yapılmaz. Kayıt sırası en yeniden eskiyedir.
+- `sql/027_14_ekip_kendi_ordu_gecmisi.sql` yalnızca `ahirtools-test` (`uugkawqalmdjovzgyrkn`) projesine uygulandı. Yeni `grup_kendi_ordu_gecmisi(uuid)` RPC'si yalnızca oturum açmış üyenin aynı gruptaki `owner_id=auth.uid()` geçmişini döndürür; kurucu/yönetici rolü başka üyelerin geçmişini açmaz. Anon EXECUTE kapalı, authenticated açık.
+- `sql/tests/027_14_ekip_kendi_ordu_gecmisi.sql` rollback senaryosu Supabase SQL Editor'de geçti: üye ve planlayıcı yalnız kendi geçmişini gördü, başka grup sonucu dönmedi. Son kontrolde RPC mevcut ve yetkiler doğru; rollback fixture grubu 0. Test tablosu değişikliği kalıcı değil.
+- `native-team.js` cache sürümü app.js içinde v23'e çıkarıldı; iki JavaScript dosyasında `node --check` geçti. Yerel tarayıcıda Ordu Ekle rotası açıldı ancak bu tarayıcı oturumu girişsizdi; yeni panel kullanıcı verisiyle görsel olarak doğrulanamadı. Commit/push/deploy yapılmadı; yalnız test dalı çalışma ağacı hedeflendi.
+
+## 2026-12-08 — Ordu Ekle kişisel geçmiş bölümünü geri alma
+
+- Kullanıcı kararıyla Ordu Ekle'deki `Kendi ordu geçmişim` paneli ve çağrısı kaldırıldı. `native-team.js` cache anahtarı app.js içinde v24'e çıkarıldı.
+- `sql/027_15_ekip_kendi_ordu_gecmisini_kaldir.sql` ahirtools-test projesine uygulandı; yalnızca öz geçmiş RPC'sini kaldırdı. Salt okunur doğrulama: `grup_kendi_ordu_gecmisi(uuid)` yok, ortak Ordu Arşivi `grup_ordu_gecmisi(uuid)` duruyor. Geçmiş tablosu veya kayıtları silinmedi/değiştirilmedi.
+- Özellik artık uygulanmış migration geçmişinde 027_14 (ekleme) ardından 027_15 (kaldırma) olarak izlenir. Commit/push/deploy yapılmadı.
+
+## 2026-12-08 — Görevlerim operasyon listesi görünümü
+
+- Ekip Ruhu Görevlerim tablosu, Operasyon Kurgu'daki planlanan operasyonların görsel hiyerarşisine göre yeniden düzenlendi: koyu başlık ve kart, sütun başlıklarında filtreler, oyuncu/köy ve hedef satırları, saldırı türü rozeti, bonus etiketleri, çıkış/varış saatleri ve atanma durumu.
+- Yalnızca `grup_gorevlerim` tarafından mevcut kullanıcıya döndürülen görevler kullanılıyor; yönetici dahil görev sorgusu/erişim kapsamı değiştirilmedi. Düzenleme/silme kontrolleri Görevlerim'e eklenmedi.
+- `native-team.js` cache anahtarı app.js içinde v25'e çıkarıldı. `node --check` geçti. Tarayıcıda yeni görsel kontrol yapılmadı; commit/push/deploy yok.
+
+## 2026-12-08 — Görevlerim başlıkları ve filtre sadeleştirmesi
+
+- Görevlerim tablosu başlıkları Planlanan Operasyon Listesi ile uyumlu büyük harfe, kompakt aralığa ve başlık tonuna çekildi. Hedef araması ve saldırı türü filtresi başlık satırında yan yana gösteriliyor.
+- Görevlerim oyuncu kapsamlı olduğundan saldıran filtresi ve filtre mantığı kaldırıldı. Hedef ve saldırı türü filtreleri korundu.
+- `native-team.js` önbellek anahtarı app.js içinde v26 oldu. JavaScript sözdizimi kontrolü geçti; yerel tarayıcı görsel kontrolü yapılmadı. Commit/push/deploy yok.
+
+## 2026-12-08 — Görevlerim filtre başlığı sıkıştırması
+
+- Saldırı türü etiketi ve seçimi yatay satırdan dikey düzene alındı; seçim kutusu genişliği sınırlandı. Bu sütunun başlık alanındaki yatay kullanımı azaldı.
+- `native-team.js` cache anahtarı app.js içinde v27 yapıldı. Otomatik test ve tarayıcı önizlemesi çalıştırılmadı; sadece CSS/HTML yerleşimi değişti. Commit/push/deploy yok.
+
+## 2026-12-08 — Ekip Ruhu Plan rolü: üç seçenek ve tek otomatik öneri
+
+- Kullanıcı isteği: Ordu Ekle ve yetkili ordu görünümünde plan rolü sadece Saldırı, Savunma veya Hibrit olsun. Sistem asker puanlarıyla başlangıç rolünü otomatik hesaplasın; kullanıcı ve yetkili seçimleri elle değiştirebilsin.
+- `sql/027_16_ekip_ordu_rolllerini_tekil_yap.sql` hazırlandı ve yalnız `ahirtools-test` (`uugkawqalmdjovzgyrkn`) projesinde çalıştırıldı. Otomatik puan eşitliğinde saldırı seçilir; böylece sistem aynı anda saldırı+savunma önermez. Önceki “Kapalı” tercihlerini aktif role çevirmemek için migration önkoşul denetimi eklendi. Uygulama öncesi 28 grup ordusunda kapalı üye/yönetici rolü yoktu; uygulama sonrasında eşit puan kontrolü saldırı, otomatik rolde çakışma 0, kapalı eski rol 0 olarak doğrulandı.
+- `portal/assets/native-army.js`: üye ve yetkili seçimlerinde yalnız Saldırı/Savunma/Hibrit var. Sistem önerisi varsayılan seçili ve etiketli; kullanıcı “Sistem önerisine dön” ile kendi müdahalesini, yetkili de “Üye / sistem kararına dön” ile kendi müdahalesini kaldırabiliyor. Elle seçilen hibrit iki rol bayrağını da etkinleştiriyor. Asset cache anahtarı `native-army.js?v=19` yapıldı.
+- SQL rollback güvenlik testine eşit puanın tek saldırı önerdiği ve hibrit üye rolünün kaydedildiği kontroller eklendi. Bu oturumda tam SQL rollback senaryosu çalıştırılmadı; test veritabanında salt okunur eşitlik/rol sayımı sorgusu çalıştırıldı. `node --check` ilgili JS dosyalarında ve `node --test tests/*.test.js` (9/9) geçti; `git diff --check` geçti.
+- Yerel tarayıcı Ordu Ekle sayfası açıldı; yenileme sonrasında yerel oturum kapalı olduğundan yeni seçimlerin girişli ekranda görsel kontrolü yapılamadı. Yalnız `test` dalındaki mevcut çalışma ağacı değişti; önceden var olan diğer yerel değişiklikler korundu. Commit, push, main ve deploy işlemi yapılmadı.
+
+## 2026-12-08 — Ekip Ruhu özel ordusunda düzenleme hatası
+
+- Kullanıcı, paylaşılmamış mevcut orduyu düzenlerken `Group army not found` hatasını bildirdi. Kök neden: Ordu Ekle görünümü sahibin tüm ordularını listeliyor (`grup_ordularim`), ancak `groupScopedDb` güncelleme öncesi kaydı yalnızca yetkiliye açık `grup_ordulari` listesinden arıyordu. Paylaşılmayan/sıfır ordular bu ikinci listede yer almadığından kayıt hatalı biçimde bulunamıyordu.
+- `portal/assets/native-team.js` güncelleme sırasında Ordu Ekle bağlamında `grup_ordularim` RPC’sinden kaydı arıyor ve `owner_id===account.id` koşulunu doğruluyor; diğer grup görünümlerinin mevcut kapsamı değişmiyor. Ekip Ruhu yükleyicileri için `native-team.js?v=28`, iç ordu modülü için `native-army.js?v=19` kullanılıyor.
+- Yerel tarayıcıda görüntüdeki paylaşılmamış `2.Diğer Yarım` ordusunun düzenleme penceresi açıldı ve koordinat/asker değerleri yüklendi. Test amacıyla gerçek kayda kaydetme yapılmadı; sayfa yenilendikten sonra yerel tarayıcı oturumu kapandığı için güncelleme gönderimi doğrulanamadı.
+- `node --check` (native-team/app), otomatik testler (9/9) ve `git diff --check` geçti. Çalışma yalnız `test` dalında; mevcut değişiklikler commit/push edilmedi, main ve deploy etkilenmedi.
+
+## 2026-12-08 — Ordu düzenlemede RPC alan filtresi
+
+- Kullanıcı, ilk `Group army not found` düzeltmesinden sonra `Geçersiz ordu alanları` hatası bildirdi. `grup_ordusu_kaydet` yalnız dokuz düzenlenebilir alanı kabul ederken arayüz tam grup satırını payload'a kopyalıyordu; `map_player_id`, rol/paylaşım alanları ve diğer sunucu alanları allowlist'i bozuyordu.
+- `native-team.js` güncelleme payload'ı artık yalnız `kullanici_adi`, `koy_adi`, koordinatlar, `irk`, TY, güç puanı, asker verileri ve durum alanlarını içeriyor. Değişiklik formundan gelen değerler öncelikli; formun göndermediği izinli değerler mevcut sahip olunan kayıttan korunuyor. `native-team.js` önbellek sürümü `v29` yapıldı.
+- `node --check` (native-team/app), `node --test tests/*.test.js` (9/9) ve `git diff --check` geçti. Bu turda doğrulanmış yerel giriş oturumu olmadığı için kaydetme RPC'sini tarayıcıdan tekrar çalıştırmadım; test kullanıcı ordusuna dokunulmadı. Değişiklikler yalnız `test` çalışma ağacında, commit/push/deploy yok.
+
+## 2026-12-08 — Ekip Ruhu Panelim grup alanı tasarımı
+
+- Panelim’de “Gruplarım” bölümü, Travian hesabı profil kartıyla uyumlu altın vurgulu bir kart düzenine alındı. Grup sayısı, seçili grup ve dünya bilgisi; grup yoksa açıklayıcı boş durum gösteriliyor.
+- “Grup oluştur” ve “Gruba katıl” formları eşleşen ayrı eylem kartları olarak biçimlendirildi; alanlar mobil ekranda tek sütuna düşüyor. Mevcut grup seçimi ve form gönderim davranışları korundu.
+- `native-team.js` önbellek anahtarı `app.js` içinde v30 yapıldı. `node --check` iki JS dosyasında, `node --test tests/*.test.js` (9/9) ve `git diff --check` geçti.
+- Yerel Panelim rotası açıldı ancak bu tarayıcı yüzeyinde uygulama içeriği yüklenmediğinden yeni kartın görsel doğrulaması tamamlanamadı. Değişiklikler yalnız `test` dalındaki mevcut çalışma ağacında; commit/push/deploy yapılmadı.
+
+## 2026-12-08 — Panelim kartları açık tema uyumu
+
+- Kullanıcının açık tema görüntüsündeki düşük kontrast düzeltildi. Gruplarım, seçili grup ve oluştur/katıl kartları açık temada sıcak açık yüzey ve koyu okunaklı metin kullanıyor; koyu tema tasarımı korunuyor.
+- Travian profil kartı ve istatistik kutuları da tema seçimine uyumlu hale getirildi; açık temada koyu yüzey nedeniyle kaybolan yazılar düzeltiliyor. Grup/form davranışları değişmedi.
+- `native-team.js` cache anahtarı `app.js` içinde v31 oldu. Panelim yerel oturumda yüklendi; grup, Travian profili ve iki formun içerikleri erişilebilirlik ağacında doğrulandı. `node --check` geçti; otomatik testler 9/9 geçti; `git diff --check` temiz.
+- Yalnız `test` dalının mevcut çalışma ağacı değişti; commit/push/deploy yapılmadı.
+
+## 2026-12-08 — Ekip Ruhu yetkili ordular birleşik saldırı/savunma görünümü
+
+- `Ordular (Yetkili)` tablosunda mevcut tek güç hücresi saldırı puanı olarak adlandırıldı ve yanına savunma gücü eklendi. İki değer de asker sayısı × temel birlik puanıyla hesaplanır; zırh/demirci bonusu uygulanmaz, casus ve göçmen katkısı dışarıda tutulur. Savunma değeri yaya/atlı savunma puanlarının ortalamasıdır; otomatik rol önerisinin hesabıyla uyumludur.
+- Tablo üstüne `Tüm ordular / Saldırı orduları / Savunma orduları` filtresi eklendi. Hibrit rol iki ilgili filtrede de görünür. Etkin rol önceliği ve yöneticinin rolü düzeltme imkânı korunur. Yeni saldırı/savunma sütunlarında puanlar sıralanabilir; bireysel yönetim tablosu ve DB/RPC değişmedi.
+- `native-army.js` cache sürümü v20, `native-team.js` v32 oldu. Üç JS dosyasında `node --check` geçti; mevcut test paketi 9/9 geçti; `git diff --check` temiz.
+- Yerel IAB sayfası açıldı ancak bu oturumda hesap kontrolü devre dışı kaldığından rol filtresi ve puanlar kullanıcı verisiyle tarayıcıda gözle doğrulanamadı. Yalnız `test` dalındaki mevcut çalışma ağacı değişti; commit/push/deploy yok.
+
+## 2026-12-08 — Yetkili ordu tablosu: tam sayı, hızlı filtre ve taşma
+
+- Savunma gücü toplamı en yakın tam sayıya yuvarlanıyor; ekranda küsurat gösterilmiyor.
+- Açılır rol seçimi yan yana üç düğmeye dönüştü: Tüm ordular, Saldırı orduları, Savunma orduları. Seçili durum `aria-pressed` ile erişilebilir biçimde işaretlenir; hibritler saldırı ve savunma filtrelerinin ikisinde de kalır.
+- Yetkili ordu tablosuna sabit sütun ölçüleri ve iç yatay kaydırma eklendi; dar ekranlarda sayfanın tamamı sağa taşmak yerine tablo kendi kapsayıcısında kayar. Bu düzen yalnız Ekip Ruhu yetkili listesine uygulanır.
+- `native-army.js` önbellek sürümü v21 oldu. `node --check` üç JS dosyasında, test paketi 9/9 ve `git diff --check` başarılı. Gerçek üye oturumu bu tarayıcı yüzeyinde mevcut olmadığından canlı tablo görünümü kullanıcı verisiyle gözle doğrulanamadı.
+- Değişiklikler `test` dalındaki çalışma ağacında; commit/push/deploy yapılmadı.
+
+## 2026-12-08 — Yetkili ordu tablosu puan/tarih sütunlarını sıkıştırma
+
+- Saldırı gücü, Savunma gücü ve Son güncelleme başlıkları iki satıra alındı. Güncelleme tarihi ile saati ayrı satırlarda gösteriliyor.
+- Yetkili görünümündeki puanlar bin üstünde `K`, milyon üstünde `M` ile kısaltılıyor; milyon ölçeğinde tek ondalık kullanılıyor (ör. `6,7M`). Hücre üzerinde tam puan değeri korunuyor. Sütun toplamı yaklaşık 980 px'e indirildi; küçük görünümde yatay kaydırma yalnızca tablo kapsayıcısında kalır.
+- `native-army.js` cache sürümü v22 oldu. JS sözdizimi kontrolleri ve test paketi (9/9) geçti; `git diff --check` temiz. IAB tarayıcı oturumunda hesap içeriği yüklenmediği için görünüm kullanıcı ekranında doğrulanamadı.
+- Yalnız `test` dalı çalışma ağacında değişiklik yapıldı; commit/push/deploy yok.
+
+## 2026-12-08 — Yetkili ordular: ekle düğmesi, tür sütunu ve durum yönetimi
+
+- `Ordu Ekle` düğmesi üst başlıktaki tek başına duran konumundan rol filtrelerinin yanına taşındı.
+- `Tür` sütunundaki “Üye / sistem kararı” ve “Yönetici kararı” açıklamaları kaldırıldı. Yönetici geçersiz kıldığı rolü küçük geri-al düğmesiyle otomatik/üye kararına döndürebilir.
+- Durum düğmesi, planlama yetkili kullanıcılar için paylaşılan grup ordularında da görünür. Akıncı01 satırlarının önceki kilit nedeni sahibi hesabın farklı olması ve arayüzün sadece `owner_id===account.id` satırlarını düzenlenebilir saymasıydı.
+- Grup ordusu durum değişikliği için `sql/027_17_grup_ordusu_durum_yetkisi.sql` migration'ı eklendi. Sunucu tarafı yalnızca grup planlama yetkisini olan kişiye; gruptaki sahibin paylaşılmış, boş olmayan ordusunda `Aktif`/`Pasif` değiştirme yetkisi verir. Ordu içeriğini değiştirme yetkisi vermez.
+- `native-army.js` önbellek sürümü v24, `native-team.js` v33 oldu. Supabase SQL editöründe hedef proje `ahirtools-test` olarak görüldü; dal etiketi `main / PRODUCTION` olduğundan migration henüz çalıştırılmadı. Bu veritabanı hedefinin bu test projesindeki varsayılan dal olduğu kullanıcı tarafından ayrıca doğrulanmalı.
+- `native-army.js`, `native-team.js`, `app.js` sözdizimi kontrolleri ve `git diff --check` başarılı. Yetkili durum güncellemesi migration Supabase'e uygulanana kadar çalışmayacak. Yalnız `test` Git dalındaki çalışma ağacı değişti; commit/push/deploy yok.
+
+## 2026-12-08 — Yetkili ordular: oyuncu/köy özetiyle dar tablo
+
+- Yetkili ordu tablosunda ayrı Koord, Oyuncu, Köy ve TY sütunları tek bir Oyuncu / Köy hücresine birleştirildi. Hücrede beyaz oyuncu adı ve sarı TY aynı satırda; yeşil koordinat ikinci satırda; ev simgesiyle mavi köy adı üçüncü satırda gösterilir.
+- 12 sütunlu görünüm için tablo ölçüleri, yükleniyor/boş/detay colspan değerleri ve sıralama başlığı güncellendi. Filtreler, güç değerleri, KP, Tür rol seçimi ve Aktif/Pasif alanı korunur.
+- `native-army.js` önbellek sürümü v25 oldu. Üç JavaScript sözdizim kontrolü ve `git diff --check` başarılı. Tarayıcıda görünüm giriş gerektirdiği için bu turda doğrulanmadı.
+- Önceki adımdaki durum değişikliği SQL migration'ı Supabase `ahirtools-test` projesinde `main / PRODUCTION` etiketi görüldüğü için hâlâ uygulanmadı; kullanıcı onayı bekliyor. Yalnız `test` Git dalındaki çalışma ağacı değişti; commit/push/deploy yok.
+
+## 2026-12-08 — Yetkili ordu tablosu boşluklarını sıkıştırma ve durum hatası teşhisi
+
+- Birleşik oyuncu/köy sütununda ve saldırı/savunma dışındaki dar sütunlarda gereksiz genişliği azaltmak için yetkili tabloya özel kompakt ölçüler eklendi; tablo geniş ekranlarda 1180 px ile sınırlandırılıyor, dar ekranda yatay kaydırma tablo kapsayıcısında kalıyor. Bireysel ordu ve arşiv tablolarının ölçüleri etkilenmiyor.
+- Yerel tarayıcı görünümü doğrulanırken açık olan IAB ekranında eski ayrı Koord/Oyuncu/Köy sütunları görülüyordu. `native-army.js` önbellek anahtarı v26 yapıldı; birleşik düzenin sınıfı yalnız yetkili tabloya uygulanıyor.
+- Aktif/Pasif hatasının nedeni doğrulandı: arayüz `grup_ordusu_durum_degistir(p_grup, p_ordu_id, p_durum)` RPC'sini çağırıyor; aynı parametre imzasındaki güvenli SQL fonksiyonu `sql/027_17_grup_ordusu_durum_yetkisi.sql` içinde var, ancak Supabase'teki şema önbelleği fonksiyonu bulamıyor. Önceki Supabase ekranında hedef `ahirtools-test`, dal `main / PRODUCTION` göründüğü ve test dalı olduğu doğrulanmadığı için migration veritabanına uygulanmadı. Uygun test dalında çalıştırılmalı; migration sonunda PostgREST şema yenilemesi bildirimi zaten var.
+- `native-army.js`, `native-team.js`, `app.js` için `node --check` ve `git diff --check` başarılı. Bu turda DB değişikliği, commit, push veya yayın yapılmadı.
+- Cache yenilemesinden sonra yerel sayfada birleşik `OYUNCU / KÖY` görünümü, saldırı/savunma puanları ve rol filtresi doğrulandı. İnceleme penceresi dar olduğundan tablo diğer sütunlara kendi yatay kaydırmasıyla erişiyor; geniş ekran görünümü bu oturumda ayrı bir fiziksel ölçüde kontrol edilemedi.
+
+## 2026-12-08 — Yetkili ordu tablosu okunabilirlik düzeltmesi
+
+- `Tür` başlığı ve rol seçimi kendi sütununa alındı; saldırı/savunma rolü artık aktif/pasif durum alanıyla karışmıyor. `Durum (Tümü)` filtresi ve satırdaki aktif/pasif düğmesi ayrı kaldı.
+- Irk ve KP sütunları kesilmeyecek genişliğe çıkarıldı; `VAR`/`YOK`, tam kabile adı ve son sütundaki durum görünür. Başlık ve hücre yazıları yaklaşık bir punto büyütüldü.
+- Rol denetimi ve durum hücresinin ölçüleri ayrıldı; tablo 1320 px içerik genişliğiyle kendi kapsayıcısında yatay kayar. Detay ve boş durum satırlarının sütun sayısı yeni yapıya göre güncellendi.
+- `native-army.js` önbellek sürümü v23 oldu. Üç JS sözdizim kontrolü ve `git diff --check` başarılı. Korumalı tablo, sayfa yenilemesinden sonra oturumun girişsiz görünmesi nedeniyle tarayıcıda yeniden görsel doğrulanamadı.
+- Değişiklikler `test` dalındaki çalışma ağacında; commit/push/deploy yok.
+
+## 2026-12-08 — Durum RPC migrationı test veritabanında uygulandı
+
+- Kullanıcının isteğiyle, DPAPI korumalı yerel bağlantı profili ve TLS `verify-full` kullanılarak yalnız `ahirtools-test` Supabase projesine bağlanıldı. Proje kimliği yerel test profiliyle eşleşmeden SQL çalıştırılmadı. Git çalışma dalı `test`; Git `main` dalında işlem yapılmadı.
+- `sql/027_17_grup_ordusu_durum_yetkisi.sql` başarıyla çalıştırıldı. Değişiklik yalnız durum değiştirme RPC fonksiyonunu ve izinlerini tanımlar; kayıt satırlarına dokunmaz. Fonksiyon, çağrıda grup planlama yetkisini ve ordunun paylaşılan/boş olmayan grup ordusu olduğunu doğrular.
+- Salt okunur doğrulama fonksiyon imzasını `grup_ordusu_durum_degistir(uuid,bigint,text)`, `SECURITY DEFINER` ve boş `search_path` ile teyit etti. `authenticated` çalıştırabilir; `anon` ve `PUBLIC` çalıştıramaz. Migration PostgREST için şema yenileme bildirimi gönderdi.
+- `node --check` ve `git diff --check` bu kod değişikliği turunda başarılıydı; bu migration sonrası uygulama ekranında gerçek üyeyle Aktif/Pasif tıklama henüz doğrulanmadı. Yerel sayfa yenilenerek test edilebilir.
+
+## 2026-12-08 — Yetkili ordular: rol ve ayrıntı tablosu sıkıştırma
+
+- Yetkili ordu satırındaki yönetici rolü seçiminin altındaki geri al simgesi kaldırıldı; rol seçimi Saldırı/Savunma/Hibrit seçenekleriyle doğrudan çalışıyor.
+- Ordu ayrıntısındaki asker tablosu yalnız bu sayfada kart genişliğine sabitlendi. Birim sütunları ırkın asker sayısına göre eşit paylaşılıyor; adlar satıra sarılıyor ve simgeler küçültülüyor, yatay kaydırma kapatıldı. Arşiv tablosunun görünümü değişmedi.
+- Durum filtresi başlığı iki satır oldu (`Durum` ve seçili değer); seçenek etiketleri `Tümü / Aktif / Pasif` olarak kısaltıldı. Oyuncu/köy sütunu 190 px'ten 170 px'e indirildi; TY değeri sıfır dahil her durumda metin olarak gösteriliyor.
+- `native-army.js` cache anahtarı v27 oldu. Üç JavaScript dosyasında `node --check` ve `git diff --check` başarılı. Gerçek üye oturumunda ayrıntı tablosunun görünümü bu turda henüz tarayıcıda doğrulanmadı.
+
+## 2026-12-08 — Yönetici ordusu ve atamasız grup görevi
+
+- Ekip Ruhu `Ordular (Yetkili)` içindeki yönetici `Ordu Ekle` ve düzenle işlemleri, üye kaydından ayrı `grup_ordusu_yonetici_kaydet` RPC'sine yönlendirildi. Koordinat son günlük harita görüntüsündeki köyle doğrulanır. Aynı harita oyuncusu gruptaki doğrulanmış Travian hesabına bağlıysa kayıt o üyenin `owner_id`'siyle yazılır/güncellenir ve üye ordu listesine yansır; bağlantı yoksa yalnız grup kapsamında `owner_id=NULL` olarak kalır.
+- `ordular.owner_id` ile grup ordu geçmişindeki `owner_id` nullable oldu; yeni kontrol sahipsiz orduların yalnız grup kaydı olmasını şart koşar. RLS açık kalır. Yetkili ordu sorgusu sahipsiz, dolu ve paylaşılmış kayıtları yalnız planlayıcılara verir. Sahipsiz yönetici kayıtları için planlayıcı düzenleme ve durum değiştirme var; silme yalnız sahipsiz kayıtla sınırlı.
+- Sahipsiz orduyla kurgulanan operasyon `atanan_uye_id=NULL` alır. Harita/ordu doğrulaması bu görevin gerçekten paylaşılan sahipsiz yönetici ordusunu kullandığını ve saldırı rolü olduğunu doğrular. Yetkili planlanan operasyon listesi görevi döndürür; `grup_gorevlerim` üye eşleşmesi gerektirdiğinden hiçbir üyenin görev kutusuna girmez. Yetkili listede “Yönetici planı · atama yok” etiketi bulunur.
+- `sql/027_18_yonetici_ordu_ve_atamasiz_gorev.sql` TLS `verify-full` ile yerel test bağlantı profilinden yalnız `ahirtools-test` veritabanına uygulandı. Salt okunur doğrulama: iki owner kolonu nullable; ordu tablosunda RLS açık; sahipsiz grup kısıtı kurulu; yeni RPC `SECURITY DEFINER`, boş `search_path`, `authenticated` execute true / `anon` false; görev RPC izni ve harita trigger'ı mevcut.
+- `node --check` `app.js`, `native-team.js`, `native-army.js`, `native-operation.js` dosyalarında ve `git diff --check` başarılı. Bu aşamada test paketi ve tarayıcı uçtan uca testi çalıştırılmadı; iki hesapla yerel akışın görsel ve davranış teyidi bekliyor. Değişiklikler yalnız `test` dalı çalışma ağacında; commit, push ve yayın yok.
+
+## 2026-12-09 — Yönetici ordu kaydı: UUID düzeltmesi ve mevcut kaydı forma alma
+
+- Kaydetme hatasının kaynağı grup_ordusu_harita_dogrula tetikleyicisinde doğrulanmış harita oyuncusunun integer player_id değerinin UUID user_id değişkenine okunmasıydı. Yeni sql/027_19_yonetici_mevcut_ordu_duzeltmesi.sql migration'ı bunları ayrı değişkenlere ayırıyor.
+- Yetkili Ordu Ekle penceresinde, girilen koordinat mevcut listede yöneticiyle paylaşılmış bir orduya uyuyorsa asker sayıları, TY, KP, ırk ve birlik bilgisi forma yükleniyor. Paylaşılmamış üye ordusunu yönetici kaydetme RPC'si artık güncelleyemez; bu, üyenin paylaşım tercihine uyuyor. Yeni koordinata geçerken asker alanları sıfırlanıyor.
+- native-army.js ve uygulama cache sürümü güncellendi. node --check (native-army.js, app.js) ve git diff --check başarılı; test paketi çalıştırılmadı.
+- sql/027_19_yonetici_mevcut_ordu_duzeltmesi.sql yalnız Supabase ahirtools-test projesine uygulandı. Salt okunur doğrulama player_id için ayrı integer değişkenini, SECURITY DEFINER, boş search_path, authenticated execute=true, anon execute=false ve paylaşım korumasını teyit etti. RLS değiştirilmedi. Supabase projesinin kendi main / PRODUCTION etiketi var; AhirTools Git dalı test kaldı ve Git main dalına dokunulmadı.
+- Yerel yönetici sayfası yenilenerek native-army.js?v=29 yüklendi. Mevcut paylaşılan (-128,104) köyü için 50.000 Kılıçlı bilgisi, oyuncu/köy/birlik bilgisi forma geldi. Aynı değerlerle kayıt denemesi başarılı oldu; asker sayıları ve güç aynı kaldı, yalnız son güncelleme zamanı yenilendi.
+- node --check (native-army.js, native-team.js, app.js) ve git diff --check başarılı. Test paketi çalıştırılmadı; iki hesaplı E2E senaryosu bu düzeltmenin kapsamı dışında kaldı. Değişiklikler yalnız test dalının yerel çalışma ağacında; commit, push ve yayın yapılmadı.
+
+## 2026-12-09 — Yetkili ordu ekleme penceresinde asker ikonları
+
+- `Ordular (Yetkili)` içindeki `Ordu Ekle` ve düzenleme pencerelerinin asker alanları, ordu ayrıntı tablosundaki aynı `troop-icons-v2` görsellerini ırk ve birlik sırasına göre gösteriyor. Her birim için ikon, adı, temel saldırı değeri ve sayı girişi kompakt bir kartta yer alıyor.
+- Dar ekranlarda kart ızgarası uyum sağlıyor; açık tema için kart ve alan renkleri de tanımlandı. Kayıt verisi ve form alanı kimlikleri korunuyor.
+- `native-army.js` cache anahtarı v30 oldu. `node --check` (native-army.js, native-team.js, app.js) ve `git diff --check` başarılı. Test paketi çalıştırılmadı.
+- Tarayıcı sayfası yenilendi ancak yenileme sonrası mevcut kullanıcı oturumu gelmediği için pencereyi görsel olarak kontrol edemedim. Değişiklikler yalnız `test` dalındaki çalışma ağacında; commit, push veya yayın yapılmadı.
+
+## 2026-12-09 — Yetkili ordu formunda on asker tek sıra
+
+- Ordu ekleme ve düzenleme formlarından Kahraman alanı kaldırıldı; diğer 10 birlik aynı ırk sırasını koruyarak tek satırda gösteriliyor. Kart ve sayı girişleri 10 sütuna uyacak şekilde sıkıştırıldı.
+- Yeni kayıtta Kahraman sayısı formdan üretilmiyor. Var olan kaydı düzenlerken kayıtlı Kahraman sayısı arka planda korunuyor; görünmeyen alan sıfırlanmıyor.
+- `native-army.js` cache anahtarı v31 oldu. `node --check` ve `git diff --check` başarılı; test paketi çalıştırılmadı. Görsel tarayıcı kontrolü bu turda yapılmadı.
+- Değişiklikler yalnız `test` dalında; commit, push veya yayın yapılmadı.
+
+
+## 2026-12-09 — Asker formunda 10 sütun kuralı düzeltildi
+
+- Kullanıcının ekran görüntüsündeki üç sütun sorununun nedeni, sayfanın ürettiği `#portal-native-army .grid-cols-3` CSS kuralının daha yüksek öncelikli olmasıydı. Asker formu ızgarası artık aynı kapsamda ve daha sonra yüklenen kural ile 10 sütuna sabitleniyor.
+- Dar ekran kuralı da 10 sütunu koruyor; asker adları dar kartlara sarılarak sığıyor.
+- Cache anahtarı v32 oldu. `node --check` (native-army.js, native-team.js, app.js) ve `git diff --check` başarılı. Görsel tarayıcı kontrolü yapılmadı; test paketi çalıştırılmadı.
+- Değişiklikler yalnız `test` dalında; commit, push veya yayın yapılmadı.
+
+
+## 2026-12-09 — Yetkili ordu formunda eski JS önbelleği giderildi
+
+- Canlı tarayıcı incelemesinde formun 11 alanla (Kahraman dahil) ve üç sütunla açıldığı görüldü; sayfa `native-army.js?v=30` yüklemişti. Yeni kodun görünmemesinin nedeni ekip modülü önbellek sürümünün yenilenmemiş olmasıydı.
+- Ekip yönetici sayfasının `index.html` dosyasındaki `app.js` adresine benzersiz sürüm eklendi; app loader `native-team.js?v=35`, bu modül de `native-army.js?v=33` yüklüyor. Asker giriş alanında on sütun, hedefli ve `!important` CSS kuralıyla sabitlendi.
+- `node --check` (native-army.js, native-team.js, app.js) ve `git diff --check` başarılı. Ekran yenilendiğinde oturum düştüğü için yeni kodla giriş sonrası görsel doğrulama yapılamadı; test paketi çalıştırılmadı.
+- Değişiklikler yalnız `test` dalında; commit, push veya yayın yapılmadı.
+
+
+## 2026-12-09 — Ordu formu yalnız ikon ve sayı alanı
+
+- Yetkili ordu ekleme ve düzenleme formlarında asker adı ile saldırı değeri yazıları kaldırıldı. Her kartta yalnız asker simgesi ve sayıyı girmek için boş alan var; erişilebilirlik için alanların `aria-label` değerleri korundu.
+- 10 askerlik tek satır düzeni ve Kahraman alanının kaldırılması korundu. Önbellek sürümleri app loader'da `native-team.js?v=36` → `native-army.js?v=34`; yetkili ordu sayfası `app.js` adresi de yenilendi.
+- `node --check` (native-army.js, native-team.js, app.js) ve `git diff --check` başarılı. Görsel tarayıcı kontrolü bu turda yapılmadı; test paketi çalıştırılmadı.
+- Değişiklikler yalnız `test` dalında; commit, push veya yayın yapılmadı.
+
+
+## 2026-12-09 — Ordu giriş penceresinde sayı alanı ve üst bilgiler
+
+- Yetkili Ordu Ekle ve düzenleme pencereleri 1100px'e kadar genişletildi. On askerlik satır korunuyor; sayı alanları spinner gizli, kenar boşluğu azaltılmış biçimde altı haneli sayıya yer açıyor.
+- Koordinat ve turnuva/KP satırı ağırlıklı sütunlarla düzenlendi; X/Y aralık metinleri kaldırıldı. Dar ekranda koordinat alanları iki sütuna geçiyor.
+- Cache zinciri yenilendi: sayfa app.js anahtarı `team-army-grid-20261209-4`, native-team v37, native-army v35.
+- `node --check` (native-army.js, native-team.js, app.js) ve `git diff --check` başarılı. Görsel tarayıcı kontrolü bu turda yapılmadı; test paketi çalıştırılmadı.
+- Değişiklikler yalnız `test` dalında; commit, push veya yayın yapılmadı.
+
+
+## 2026-12-09 — Ordu giriş formu alanları sıkıştırıldı
+
+- Asker sayısı kutuları 50px genişlikte sınırlandı; sayı fontu/spinner ayarı altı hanenin görünmesine göre tutuldu.
+- X, Y, turnuva yeri, KP boşluğu, köy adı, oyuncu adı ve birlik alanları tek satırlı bir düzene taşındı. Dar telefon ekranlarında okunabilirlik için alanlar dört sütunlu satırlara kırılır. X/Y etiketleri sadeleştirildi.
+- Önbellek anahtarları güncellendi: `native-army.js?v=36`, `native-team.js?v=38`, ordu sayfası `app.js?v=team-army-grid-20261209-5`.
+- Statik JS sözdizimi kontrolleri ve `git diff --check` başarılı; görsel tarayıcı kontrolü yapılmadı.
+- Değişiklikler yalnız `test` dalında; commit, push veya yayın yapılmadı.
+
+## 2026-12-09 — Ordu girişindeki asker kartları sadeleştirildi
+
+- Asker ikonlarının çevresindeki büyük kart kenarlığı, arka planı ve iç boşluk kaldırıldı. İkon üzerinde küçük koyu/açık tema uyumlu zemin, altında altı haneye uygun sayı kutusu kaldı.
+- Cache anahtarları güncellendi: `native-army.js?v=37`, `native-team.js?v=39`, ordu sayfası `app.js?v=team-army-grid-20261209-6`.
+- JS sözdizimi kontrolleri ve `git diff --check` başarılı; görsel tarayıcı kontrolü yapılmadı.
+- Yalnız `test` dalı; commit/push/yayın yok.
+
+## 2026-12-09 — Asker ikon zemini daraltıldı
+
+- İkon zemin bandı tam sütun genişliğinden 38×32px boyutuna indirildi; böylece ikonun çevresinde kompakt bir alan kaldı.
+- Cache zinciri `native-army.js?v=38`, `native-team.js?v=40`, `app.js?v=team-army-grid-20261209-7` olarak yenilendi.
+- JS sözdizimi kontrolleri ve `git diff --check` başarılı; görsel kontrol yapılmadı. Yalnız `test` dalında, commit/push/yayın yok.
+
+## 2026-12-09 — Asker giriş ızgarası sıkılaştırıldı
+
+- On askerlik satırda her öğe artık 56px sabit sütunda ve 4px aralıkta; öğeler sol baştan sıralandığı için sütunların içindeki geniş boşluklar kalktı. Dar ekranlarda beşli satırlara geçiyor.
+- Cache sürümleri `native-army.js?v=39`, `native-team.js?v=41`, sayfada `app.js?v=team-army-grid-20261209-8` olarak güncellendi.
+- JS sözdizimi ve `git diff --check` kontrolleri başarılı; görsel tarayıcı kontrolü yapılmadı.
+
+## 2026-12-09 — Ordu formu alanları iki sıraya ayrıldı
+
+- X/Y, turnuva yeri ve KP boşluğu üst satırda; köy adı, oyuncu adı ve birlik alt satırda. Satırlar ayrı, dar çerçeveli ve iki tema uyumlu hale getirildi. Asker ikon/sayı satırına dokunulmadı.
+- Cache sürümleri `native-army.js?v=40`, `native-team.js?v=42`, sayfada `app.js?v=team-army-grid-20261209-9` olarak yenilendi.
+- JS sözdizimi kontrolleri ve `git diff --check` başarılı; görsel kontrol yapılmadı. Yalnız `test` dalında.
+
+## 2026-12-09 — Ordu giriş penceresi tek kompakt alana toplandı
+
+- Ekle/düzenle pencerelerinin enini 790px ile sınırladım. Koordinat, TY, KP, köy, oyuncu ve birlik alanları masaüstünde tek sıraya; 10 asker ikonu ve kaydet düğmesi aynı dar pencere genişliğine sığacak biçimde ayarlandı. Küçük telefon ekranlarında alan etiketleri okunabilir kalacak şekilde kontrollü satır kırılımı bulunuyor.
+- Cache zinciri `native-army.js?v=41`, `native-team.js?v=43`, sayfa `app.js?v=team-army-grid-20261209-10` olarak yenilendi.
+- JS sözdizimi kontrolleri ve `git diff --check` başarılı; görsel kontrol yapılmadı. Yalnız `test` dalı.
+
+
+## 2026-12-09 — Üst alanlar asker sırasıyla hizalandı
+
+- Etiket “Turnuva” olarak kısaltıldı; KP ve X/Y alanları daraltıldı, X/Y başlıkları ortalandı. Yedi alanın tek satır genişliği yaklaşık 600px yapılarak 10 asker sütununun 596px genişliğiyle hizalandı.
+- Cache sürümleri `native-army.js?v=42`, `native-team.js?v=44`, ordu sayfası `app.js?v=team-army-grid-20261209-11` olarak yenilendi.
+- JS sözdizimi kontrolleri ve `git diff --check` başarılı; görsel kontrol yapılmadı. Yalnız `test` dalı.
+
+## 2026-12-09 — Ordu penceresi kırmızı çerçeve ölçüsüne getirildi
+
+- Ekle/düzenle pencereleri 640px ile sınırlandı; üstteki yedi alan tek satırda, asker ikonları ve kaydet düğmesi aynı pencere içinde kalıyor. Üst bilgi satırı ve asker ızgarası yaklaşık aynı genişliğe çekildi; giriş kutuları altı haneli sayıyı koruyor.
+- Cache sürümleri `native-army.js?v=43`, `native-team.js?v=45`, ordu sayfası `app.js?v=team-army-grid-20261209-12` olarak yenilendi.
+- JS sözdizimi kontrolleri ve `git diff --check` başarılı; tarayıcıda görsel doğrulama yapılmadı. Yalnız `test` dalı.
+
+
+## 2026-12-09 — Savunma sayfaları kaldırıldı, ekip ordu arşivi özetlendi
+
+- Ekip Ruhu içindeki “Savunma Orduları” ve “Savunma Ordu Arşivi” menü kayıtları ile iki sayfa dosyası kaldırıldı. Bireysel Yönetim sayfaları ve ana Ekip Ruhu “Ordu Arşivi” korundu.
+- Ekip ordu geçmişi görünümü paylaşılan ordu kimlikleriyle sınırlandı; aynı ordu için aynı günün en güncel kaydı gösteriliyor. Birim bazında fark dökümü yerine toplam asker ve ordu gücü gösteriliyor.
+- `sql/027_20_paylasilan_ordu_gelisim_arsivi.sql` hazırlandı: paylaşım açıldığında başlangıç kaydı, her asker kaydında günlük snapshot (sayılar aynı kalsa da), gün içi tekrarları tek kayıtta birleştirme ve arşiv RPC'sinde yalnız halen paylaşılmış orduları döndürme. Kişisel arşiv trigger davranışı korunuyor.
+- **DB migration uygulanmadı**: bu oturumda `ahirtools-test` PostgreSQL bağlantısı yok. Bu nedenle veritabanı katmanındaki paylaşım filtresi ve günlük birleştirme henüz etkin değil; dosya hazırlanmış durumda.
+- `node --check` (nav.js, native-team.js, app.js) ve `git diff --check` başarılı. Görsel tarayıcı kontrolü yapılmadı, SQL testi çalıştırılmadı.
+- Değişiklikler yalnız `test` dalında; commit, push veya deploy yapılmadı.
+
+## 2026-12-09 — Ekip ordu arşivi oyuncu gelişim ekranı
+
+- İki ayrı arşiv bölümünü kaldırıp tek “Ordu gelişimi” ekranına çevirdim. Yetkili planlayıcı bir grup üyesi seçer; üye kendi gelişimini görür.
+- Seçilen üyenin mevcut paylaşılmış ordularının geçmiş kayıtları gün bazında birleştirilerek toplam asker ve toplam ordu gücü zaman grafikleri, güncel özetler ve son 30 tarihsel toplam sunulur. Tek tek asker türü değişimleri gösterilmez.
+- `portal/assets/native-team-archive.js` eklendi; arşiv sayfası artık ordu listeleme/işlem arşivi bileşenini yüklemiyor.
+- `sql/027_21_ordu_arsivi_oyuncu_secimi.sql` geçmiş RPC'sine üye kimliğini ekler; yalnız mevcut grupta paylaşılan ve boş olmayan orduları döndürür, sıradan üyeye sadece kendi geçmişini verir. 027.20 uygulanmadıysa önce 027.20, sonra 027.21 uygulanmalı.
+- `sql/027_21_ordu_arsivi_oyuncu_secimi.sql` geçmiş RPC'sine üye kimliğini ekler; yalnız mevcut grupta paylaşılan ve boş olmayan orduları döndürür, sıradan üyeye sadece kendi geçmişini verir. 027.20 uygulanmadıysa önce 027.20, sonra 027.21 uygulanmalı.
+- Migration'lar bu oturumda uygulanmadı; DB bağlantısı yok. Tarayıcı görsel kontrolü yapılmadı. `node --check` ve `git diff --check` başarılı; yalnız mevcut SQL test dosyalarının satır sonu dönüşüm uyarısı var. Yalnız `test` dalı; commit/push/yayın yok.
+
+## 2026-12-09 — Ordu arşivindeki boş oyuncu geçmişi düzeltmesi
+
+- Ekran görüntüsünde seçilen üye mevcut, ancak geçmiş yok mesajı görülüyordu. Neden: 027.20 RPC çıktısında `owner_id` alanı yok; arayüz bu alanı zorunlu saydığı için gerçek geçmiş satırlarını atlıyordu.
+- Arayüz artık eski RPC biçiminde sahibi, yalnız RPC'nin döndürdüğü ve sayfada paylaşıldığı doğrulanmış `army_id` üzerinden tamamlıyor; yeni 027.21 yanıtı da destekliyor. Cache sürümleri yenilendi.
+- `node --check` ve `git diff --check` başarılı; tarayıcıda yenilenmiş ekran doğrulanmadı. DB'ye dokunulmadı.
+
+
+## 2026-12-09 — Ekip Ruhu Savunma Organize ilk akış
+
+- Savunma Organize sayfasına çoklu hedef girişi eklendi; her hedefte koordinat ve zorunlu savunma varış zamanı bulunuyor.
+- Planlayıcı, aktif/paylaşılan savunma ordularından birini, gönderilecek asker sayısını ve tahmini hızı elle seçiyor. Arayüz mesafeyi, yol süresini, tahmini çıkış saatini ve saatin geçip geçmediğini gösteriyor; ordu dağılımı yapmıyor.
+- Kaydetme mevcut grup görevi RPC akışını kullanarak atanan üyelerin Görevlerim listesine savunma görevi ekliyor. Gönderilecek miktar görev notunda belirtiliyor.
+- UI `/portal/assets/native-team-defense.js`; yalnız planlama yetkisi olan kullanıcılar erişiyor.
+- `node --check` (native-team-defense.js, native-team.js) ve ilgili `git diff --check` başarılı. Canlı veritabanı ve tarayıcı üzerinden doğrulama yapılmadı; deployment yapılmadı.
+- Sınırlama: aynı orduyu plan içinde birden çok hedefe bölerek atamak şu sürümde engelleniyor; seçilen ordu bir hedefe atanabiliyor. Saldırı varışını ve ordu hızını yönetici giriyor; sistem oyun sunucusundan canlı veri okumuyor.
+
+## 11 Aralık 2026 · Savunma dağılımı
+Yedek ve hedefler arasında çoklu taşıma, tek taşıma geri alma ve birlik türüne göre bölme eklendi. İzlemedeki hedefler görev üretmez. 20 hedef ve 20 ordudan 5 hedefe dağıtım, toplam mevcudun korunması ve görev isteği yerel simülasyonda doğrulandı. Canlı görev teslimi doğrulanmadı.
+Savunma planında hedef başına varsayılan 5 dakika varış payı, taşıma önizlemesi, oyuncuya göre WhatsApp metin/PNG kartları ve Görevlerim son çıkış sayacı eklendi. İki saatlik yol ve beş dakika payla 23.00 saldırısı için 20.55 çıkış yerel simülasyonda doğrulandı. Canlı teslim ve cihaz panosu denenmedi.
+Savunma görevleri Görevlerim altında ayrı başlıklı yedi sütunlu tabloya alındı. Gönderen/TY/köy, savunulan oyuncu/köy, yol, son çıkış ve kayıtlı destek varışı gösteriliyor. Karma saldırı-savunma renderer simülasyonu ve JS sözdizimi kontrolleri geçti; tarayıcı görsel doğrulaması yapılmadı.
+
+Savunma Organize sayfası grup görevlerini yetkili RPC ile yükleyip savunma görevlerini kalıcı planlanan savunmalar tablosunda gösteriyor. Var olan grup görevi silme RPC'si satırdan kullanılabiliyor. JS syntax ve karma görev render simülasyonu geçti. Veritabanı üzerinden entegrasyon yapılmadı.
+Savunma seçim tablosu küçük seçim kutusu, oyuncu ve köy sütunları, ikonlu köy adı, yeşil koordinat, savunma gücü, asker türü adetleri, plan bazlı düzenlenebilir TY ve yaya/atlı süreleriyle güncellendi. Görev TY değeri plana özel alandan yazılıyor.
+
+Savunma tablosunda casus, göçmen, reis, mancınık, koçbaşı ve kahraman dışlandı. Birlik satırında ikon, adet ve yanına yaya/atlı süreleri; hedefe kalan süreye göre yeşil/kırmızı durum; ordu geneli ve birlik türü başına ayrı seçim eklendi. Seçili türler dışındakiler mevcutta kalıyor.
+
+Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata giderildi; harita adı güncellemesi güvenli DOM kontrolüyle yapılıyor. Koordinat, varış ve pay değişince kalan süre gösteriliyor ve seçim ekranı güncelleniyor.
+
+## 2026-12-11 — Savunma görev doğrulama migration'ı uygulandı
+
+- `sql/027_22_savunma_gorevleri.sql` migration'ı doğrulanmış `ahirtools-test` Supabase projesine uygulandı. `public.grup_gorevi_harita_dogrula()` artık `Savunma` görevlerinde paylaşılan ve aktif savunma ordusu rolünü kontrol ediyor; atamasız yönetici orduları için de savunma rolünü dikkate alıyor.
+- Veritabanı fonksiyonundan okunan doğrulama: savunma dalı mevcut (`true`), eski saldırı-ordusu hata mesajı yok (`false`), atamasız yönetici ordusu desteği mevcut (`true`). SQL Editor `Success. No rows returned` gösterdi.
+- Kalıcı görev kaydı oluşturmamak için canlı UI üzerinden örnek görev gönderilmedi. Kullanıcı tarafında sayfayı yenileyip savunma planını tekrar kaydetmek, son entegrasyon kontrolü olacaktır.
+
+## 2026-12-11 — Savunma görev kartlarında bonus ve birlik gösterimi
+
+- Görevlerim savunma tablosuna Bonuslar / etkiler sütunu eklendi; kahraman pabuç seviyesi, flama seviyesi ve tılsım çarpanı ayrı rozetlerle gösteriliyor.
+- Savunma planı kaydı, seçilen flama seviyesini görev notunda makinece ayrıştırılabilir bir alan olarak saklıyor. Mevcut görevlerde bulunmayan flama bilgisi “Yok” olarak gösterilir.
+- Birlikler / not hücresi artık görevde ayrılan askerleri ikon, birlik adı ve sayı olarak gösteriyor; planlama notu varsa ayrı satırda kalıyor.
+- `native-team.js` ve `native-team-defense.js` için `node --check`, değişen dosyalarda `git diff --check` başarılı. Tarayıcıda görsel kontrol yapılmadı.
+
+## 2026-12-12 — Planlanan savunma listesi görev sunumuna eşitlendi
+
+- Savunma Organize içindeki planlanan savunmalar, Görevlerim savunma tablosuyla aynı sütunlara ve satır düzenine alındı: gönderen, hedef, yol, son çıkış, varış, bonuslar, ikonlu birlikler/not ve durum.
+- Ataması olmayan yönetici ordularının gönderen hücresinde “Yönetici planı · atama yok” etiketi gösteriliyor; Sil işlemi durum hücresinde korundu.
+- Savunma görevi ve planlayıcı modülleri ile ilgili sayfalarda önbellek sürümleri yenilendi. `node --check` ve `git diff --check` başarılı; tarayıcıda görsel kontrol yapılmadı.
+
+## 2026-12-12 — Ekip Ruhu çalışma alanı GitHub kaydı
+
+- Ekip Ruhu menüleri, ordu girişi ve listeleri, arşiv, rakipler, saldırı/savunma planlama, sayfa yönlendirmeleri, testler ve migration dosyalarındaki çalışma alanı değişiklikleri `test` dalında tek commit olarak kaydedildi.
+- `sql/027_23_plan_ve_savunma_stogu.sql` taslak migration'ı bu commit'e dahildir. Test veritabanında uygulanmadı. Grup plan kimliği ve savunma stoğu veritabanı koruması etkin değildir.
+- Son eklenen savunma miktar bölme, grup üyelik işlemleri, grup seçimini saklama ve plan filtresi değişiklikleri statik olarak gözden geçirilmeli ve doğrulanmalıdır. Bu commit, çalışma alanındaki mevcut ilerlemeyi saklar; tüm özelliklerin tamamlandığı anlamına gelmez.
+- Test DB'de yalnız okunur şema sorgusu yapıldı. `operasyonlar` tablosu mevcut, `grup_plani_kaydet(uuid,text,jsonb)` işlevi henüz yok. Migration henüz uygulanmadı.
+- Bu kayıt öncesinde JavaScript dosyalarında `node --check`, repo farkında `git diff --check` çalıştırıldı. Tarayıcı uçtan uca testi ve DB migration testi çalıştırılmadı.

@@ -4,14 +4,16 @@ const {TRIBES} = require('../lib/map-sql');
 // Read only public Travian map fields and active world metadata. Never expose
 // credentials, user data, historical maps or arbitrary table queries.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const WORLD_FIELDS = 'id,name,hostname,map_radius,server_timezone';
+const SERVER_SPEEDS = new Set([1,2,3,5,10]);
+const WORLD_FIELDS = 'id,name,hostname,map_radius,server_timezone,speed';
 const WORLD_SCOPE = '&status=eq.active&sync_enabled=eq.true&map_radius=eq.200';
 function validWorld(world) {
   if (!world || !UUID.test(world.id) || typeof world.name !== 'string' || !world.name ||
       typeof world.hostname !== 'string' || !/^[a-z0-9.-]+\.travian\.com$/i.test(world.hostname) ||
-      world.map_radius !== 200 || typeof world.server_timezone !== 'string' || !world.server_timezone) throw Error('invalid_world_metadata');
+      world.map_radius !== 200 || !SERVER_SPEEDS.has(world.speed) ||
+      typeof world.server_timezone !== 'string' || !world.server_timezone) throw Error('invalid_world_metadata');
   try { new Intl.DateTimeFormat('en-US',{timeZone:world.server_timezone}); } catch (_) { throw Error('invalid_world_metadata'); }
-  return {id:world.id,name:world.name,hostname:world.hostname,map_radius:world.map_radius,server_timezone:world.server_timezone};
+  return {id:world.id,name:world.name,hostname:world.hostname,map_radius:world.map_radius,server_timezone:world.server_timezone,speed:world.speed};
 }
 async function listWorlds(db) {
   const worlds = await db('game_worlds?select='+WORLD_FIELDS+WORLD_SCOPE+'&order=name.asc,id.asc&limit=4');
