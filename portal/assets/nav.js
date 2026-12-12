@@ -122,7 +122,7 @@ window.AHIR_PORTAL = {
             {
               "id": "p-ekip-ruhu-ordular",
               "path": "/portal/birlik/ekip-ruhu/ordular/",
-              "title": "Ordular (Yetkili)",
+              "title": "Ordular",
               "icon": "shield-check",
               "status": "available"
             },
@@ -696,8 +696,8 @@ window.AHIR_PORTAL = {
     {
       "id": "p-ekip-ruhu-ordular",
       "path": "/portal/birlik/ekip-ruhu/ordular/",
-      "title": "Ordular (Yetkili)",
-      "description": "Birlik ordularını yalnızca yetkililer görüntüler.",
+      "title": "Ordular",
+      "description": "Kendi ordularını ve yetkiliysen grupta paylaşılan orduları görüntüle.",
       "icon": "shield-check",
       "kind": "page",
       "status": "available",

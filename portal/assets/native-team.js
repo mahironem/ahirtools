@@ -12,11 +12,11 @@
     const call = async (name, args) => { const r = await db.rpc(name,args); if (r.error) throw r.error; return r.data; };
     function message(text) { const p=root.querySelector('[data-message]'); if(p) p.textContent=text; }
     async function loadModule(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>reject(Error('Planner module failed to load'));document.head.appendChild(script);});}
-    function groupScopedDb(groupId,ownArmiesOnly=false,armyPurpose=null){
+    function groupScopedDb(groupId,ownArmiesOnly=false,armyPurpose=null,canPlan=false){
       const rpc=async(name,args)=>{const result=await db.rpc(name,args);if(result.error)throw result.error;return result.data;};
       const assigneeFor=task=>{
         const c=String(task.saldiran_koordinat||'').match(/\(?\s*(-?\d+)\s*\|\s*(-?\d+)\s*\)?/);
-        const army=c&&rows.find(r=>r.kullanici_adi===task.saldiran_oyuncu&&Number(r.x_koordinat)===Number(c[1])&&Number(r.y_koordinat)===Number(c[2]));
+        const army=c&&rows.find(r=>r.ekip_paylasimi&&Object.entries(r.asker_verileri||{}).some(([key,value])=>!['_birlik','_kp'].includes(key)&&/^\d+$/.test(String(value))&&Number(value)>0)&&r.kullanici_adi===task.saldiran_oyuncu&&Number(r.x_koordinat)===Number(c[1])&&Number(r.y_koordinat)===Number(c[2]));
         if(!army)throw Error('Attacking army is not in this group.');
         return army.owner_id;
       };
@@ -34,13 +34,12 @@
               result=await rpc(table==='ordular'&&ownArmiesOnly?'grup_ordularim':fn,{p_grup:groupId});
               let data=Array.isArray(result)?result:[];
               if(table==='ordular'&&ownArmiesOnly)data=data.filter(r=>r.owner_id===account.id);
-              if(table==='ordular'&&armyPurpose==='attack')data=data.filter(r=>Boolean(r.ekip_yonetici_saldiri??r.ekip_uye_saldiri??r.ekip_auto_saldiri));
-              if(table==='ordular'&&armyPurpose==='defense')data=data.filter(r=>Boolean(r.ekip_yonetici_savunma??r.ekip_uye_savunma??r.ekip_auto_savunma));
+              if(table==='ordular'&&armyPurpose)data=data.filter(r=>r.ekip_paylasimi&&Object.entries(r.asker_verileri||{}).some(([key,value])=>!['_birlik','_kp'].includes(key)&&/^\d+$/.test(String(value))&&Number(value)>0)&&Boolean(armyPurpose==='attack'?(r.ekip_yonetici_saldiri??r.ekip_uye_saldiri??r.ekip_auto_saldiri):(r.ekip_yonetici_savunma??r.ekip_uye_savunma??r.ekip_auto_savunma)));
               if(state.order)data.sort((a,b)=>{const c=String(a[state.order.key]??'').localeCompare(String(b[state.order.key]??''),undefined,{numeric:true});return state.order.ascending?c:-c;});
               return {data,error:null};
             }
             if(table==='ordular'){
-              const managerEntry=!ownArmiesOnly&&armyPurpose===null;
+                const managerEntry=canPlan&&!ownArmiesOnly&&armyPurpose===null;
               if(state.action==='insert'){
                 const item=Array.isArray(state.data)?state.data[0]:state.data;
                 const {world_id,group_id,owner_id,...army}=item;
@@ -54,7 +53,8 @@
                   if(Object.prototype.hasOwnProperty.call(state.data||{},key))return [[key,state.data[key]]];
                   return current[key]===undefined?[]:[[key,current[key]]];
                 }));
-                await rpc(managerEntry?'grup_ordusu_yonetici_kaydet':'grup_ordusu_kaydet',{p_grup:groupId,p_ordu_id:Number(state.filters.id),p_ordu:army});
+                const saveAsManager=managerEntry&&current.owner_id!==account.id;
+                await rpc(saveAsManager?'grup_ordusu_yonetici_kaydet':'grup_ordusu_kaydet',{p_grup:groupId,p_ordu_id:Number(state.filters.id),p_ordu:army});
               }else if(state.action==='delete'){
                 if(state.filters.id===undefined)throw Error('Group-wide army clearing is disabled.');
                 await rpc('grup_ordusu_sil',{p_grup:groupId,p_ordu_id:Number(state.filters.id)});
@@ -301,7 +301,7 @@
           renderOwnTaskList(content,data);
           return;
         }
-        if(!context.can_plan && ['p-ekip-ruhu-ordular','p-ekip-ruhu-rakipler','p-ekip-ruhu-operasyon-kurgu','p-ekip-ruhu-savunma-organize'].includes(page)){
+        if(!context.can_plan && ['p-ekip-ruhu-rakipler','p-ekip-ruhu-operasyon-kurgu','p-ekip-ruhu-savunma-organize'].includes(page)){
           content.innerHTML='<p>Grup planlama yetkisi gerekli.</p>';return;
         }
         rows=await call('grup_ordulari',{p_grup:group});if(!active||current!==version)return;
@@ -321,7 +321,7 @@
           }
           const ownArmiesOnly=isOwnArmyPage;
           const armyPurpose=page==='p-ekip-ruhu-operasyon-kurgu'?'attack':page==='p-ekip-ruhu-savunma-organize'?'defense':null;
-          const groupDb=groupScopedDb(group,ownArmiesOnly,armyPurpose);
+          const groupDb=groupScopedDb(group,ownArmiesOnly,armyPurpose,context.can_plan);
           if(page==='p-ekip-ruhu-ordular'||isOwnArmyPage){
             if(!window.AhirNativeArmy)await loadModule('/portal/assets/native-army.js?v=43');
             if(!active||current!==version)return;
@@ -332,7 +332,7 @@
               if(linked.length){const mapVillages=await call('grup_harita_koylerim',{p_grup:group});if(!active||current!==version)return;teamVillages=window.AhirArmyPaste.attachPlayerName(mapVillages,linked[0].player_name);}
             }
             const armyTab='ordular';
-            operationCleanup=window.AhirNativeArmy.mount(target,groupDb,world,armyTab,{teamMode:true,canEdit:army=>page==='p-ekip-ruhu-ordular'?context.can_plan:army.owner_id===account.id,
+            operationCleanup=window.AhirNativeArmy.mount(target,groupDb,world,armyTab,{teamMode:true,canEdit:army=>army.owner_id===account.id||(page==='p-ekip-ruhu-ordular'&&context.can_plan),
               canDelete:army=>army.owner_id===account.id||(page==='p-ekip-ruhu-ordular'&&context.can_plan&&army.owner_id===null),canOverrideRole:context.can_plan,
               updateTeamShare:(id,share)=>call('grup_ordusu_paylasim_degistir',{p_grup:group,p_ordu_id:id,p_paylas:share}),
                updateTeamArmyStatus:(id,status)=>call('grup_ordusu_durum_degistir',{p_grup:group,p_ordu_id:id,p_durum:status}),

@@ -1,17 +1,22 @@
 -- Ekip Ruhu paylaşım ve rol sınırları; yalnız ahirtools-test, tüm fixture'lar ROLLBACK.
 BEGIN;
 DO $$
-DECLARE a uuid; m uuid; g uuid:=gen_random_uuid(); w uuid:='6e00bf4f-3c9a-47da-bda8-dd17646a942f'; s uuid:=gen_random_uuid();
+DECLARE a uuid; m uuid; g uuid:=gen_random_uuid(); w uuid:='6e00bf4f-3c9a-47da-bda8-dd17646a942f'; s uuid:=gen_random_uuid(); private_id bigint;
 BEGIN
   SELECT id INTO STRICT a FROM public.profiller WHERE rol='admin';
   SELECT p.id INTO STRICT m FROM public.profiller p JOIN auth.users u ON u.id=p.id WHERE u.email='testuye@ahirtools.com';
   INSERT INTO public.gruplar(id,owner_id,world_id,name) VALUES(g,a,w,'027.10 Ordu paylaşımı');
   INSERT INTO public.grup_uyeleri(group_id,user_id,role,can_plan) VALUES(g,a,'manager',true),(g,m,'member',false);
-  INSERT INTO public.map_snapshots(id,world_id,snapshot_date,status,village_count,source_sha256) VALUES(s,w,'9999-12-31','ready',3,repeat('e',64));
+  INSERT INTO public.map_snapshots(id,world_id,snapshot_date,status,village_count,source_sha256) VALUES(s,w,'9999-12-31','ready',4,repeat('e',64));
   INSERT INTO public.map_villages(snapshot_id,village_id,tile_id,x,y,tribe,village_name,player_id,player_name,alliance_id,alliance_tag,population) VALUES
     (s,991001,991001,10,10,1,'Saldırı Köyü',991001,'RolOyuncusu',0,'',100),
     (s,991002,991002,11,10,1,'Savunma Köyü',991001,'RolOyuncusu',0,'',100),
-    (s,991003,991003,12,10,1,'Boş Köy',991001,'RolOyuncusu',0,'',100);
+    (s,991003,991003,12,10,1,'Boş Köy',991001,'RolOyuncusu',0,'',100),
+    (s,991004,991004,20,10,1,'Gizli Köy',991002,'GizliOyuncu',0,'',100);
+  PERFORM set_config('request.jwt.claim.sub',a::text,true);
+  private_id:=public.grup_ordusu_yonetici_kaydet(g,NULL,jsonb_build_object('kullanici_adi','GizliOyuncu','koy_adi','Gizli Köy','x_koordinat',20,'y_koordinat',10,'irk','Roma','asker_verileri',jsonb_build_object('Emperyan',25)));
+  UPDATE public.ordular SET ekip_paylasimi=false WHERE id=private_id;
+  PERFORM set_config('ahir.private_id',private_id::text,true);
   PERFORM set_config('ahir.g',g::text,true); PERFORM set_config('ahir.a',a::text,true); PERFORM set_config('ahir.m',m::text,true);
 END $$;
 
@@ -67,8 +72,9 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub',a::text,true);
   PERFORM public.grup_planlama_izni_ver(g,m,true);
   PERFORM set_config('request.jwt.claim.sub',m::text,true);
-  IF (SELECT count(*) FROM public.grup_ordularim(g))<>3 OR (SELECT count(*) FROM public.grup_ordulari(g))<>2
-    THEN RAISE EXCEPTION 'Planlayıcı üye kendi tüm köylerini veya yalnız paylaşılan grup ordularını göremedi'; END IF;
+  IF (SELECT count(*) FROM public.grup_ordularim(g))<>3 OR (SELECT count(*) FROM public.grup_ordulari(g))<>3
+    OR EXISTS(SELECT FROM public.grup_ordulari(g) WHERE id=current_setting('ahir.private_id')::bigint)
+    THEN RAISE EXCEPTION 'Planlayıcı üye kendi tüm ordularını veya yalnız paylaşılan grup ordularını göremedi'; END IF;
   PERFORM set_config('request.jwt.claim.sub',a::text,true);
   IF (SELECT ekip_uye_savunma FROM public.grup_ordulari(g) WHERE id=attack_id) IS DISTINCT FROM true THEN RAISE EXCEPTION 'Üye rol tercihi kaydedilmedi'; END IF;
 
@@ -79,6 +85,8 @@ BEGIN
   PERFORM public.grup_ordusu_paylasim_degistir(g,attack_id,false);
   PERFORM set_config('request.jwt.claim.sub',a::text,true);
   IF EXISTS(SELECT FROM public.grup_ordulari(g) WHERE id=attack_id) THEN RAISE EXCEPTION 'Paylaşımı kapatılan ordu yöneticiye görünmeye devam etti'; END IF;
+  PERFORM set_config('request.jwt.claim.sub',m::text,true);
+  IF NOT EXISTS(SELECT FROM public.grup_ordulari(g) WHERE id=attack_id) THEN RAISE EXCEPTION 'Planlayıcı kendi paylaşılmayan ordusunu göremedi'; END IF;
   BEGIN PERFORM public.grup_gorevi_olustur(g,m,payload); RAISE EXCEPTION 'Paylaşılmayan orduya yeni görev atandı';
     EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END $$;

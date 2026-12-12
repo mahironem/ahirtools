@@ -1042,3 +1042,10 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Panelim'deki yerel `<select size=5>` kontrolü kaldırıldı. Oyuncu araması tema renkleriyle uyumlu kart alanına, sonuçlar köy/birlik bilgili seçilebilir satırlara, seçilen oyuncu ise vurgulu duruma alındı. Mobil yerleşim ve yükleniyor/boş/seçildi durumları eklendi.
 - Arama istekleri için eski sorgunun yeni sonuçların üzerine yazmasını engelleyen sıra kontrolü eklendi. Panel sayfasında CSS ve uygulama önbellek anahtarları yenilendi.
 - Yerel panel tarayıcıda açıldı. İlk görüntüde Travian profili bağlı olduğundan bağlama formu görünmedi; sekme yenilenince izole tarayıcı oturumu giriş ekranına döndü. Bu yüzden yeni formun piksel düzeyinde görsel doğrulaması yapılamadı. `node --check` (app.js, native-team.js) ve `git diff --check` başarılı; canlı yayın yok.
+
+## 2026-12-12 — Ekip Ruhu ordu görünürlüğü düzeltmesi hazırlandı
+
+- Ekip Ruhu `Ordular` sayfası artık planlama yetkisi olmayan üyeler için de açılıyor. Sunucu RPC'si her üyenin kendi ordularını döndürüyor; planlama yetkilisi ek olarak yalnızca paylaşılmış ve asker içeren grup ordularını görüyor. Başka üyelerin paylaşılmayan orduları RPC sonucuna girmiyor.
+- Yetkisiz üyeler bu sayfada kendi ordularını düzenleyebilir; yetkili rol/ordu kontrolleri korunuyor. Planlama ve savunma ekranlarının yeni genişletilmiş ordu sonucundan kendi orduları paylaşılmamışsa etkilenmemesi için paylaşımlı/boş olmayan ordu filtresi eklendi.
+- Menü başlığı ve açıklaması güncellendi; Ekip Ruhu sayfalarında nav/app cache anahtarları yenilendi. `027_24` migration'ı ve paylaşım görünürlüğü SQL testi hazırlandı.
+- `node --check` (native-team.js, app.js, nav.js), `node --test` (9/9) ve `git diff --check` başarılı. Veritabanı CLI/oturumu bu ortamda bulunmadığı için SQL migration ve `sql/tests/027_10_ordu_paylasimi_ve_roller.sql` henüz çalıştırılmadı; canlı deploy yapılmadı.
