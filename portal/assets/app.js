@@ -135,7 +135,7 @@
     if(page.kind === "home") return homeContent();
     if(page.kind === "section"){
       const s=data.sections.find(x=>x.path===page.path);
-      if(s.subgroups.length) return listing(s.subgroups.map(g=>({path:g.path,title:g.title,icon:g.icon,description:page.description,status:'planned'})),page.description);
+      if(s.subgroups.length) return listing(s.subgroups.map(g=>({path:g.path,title:g.title,icon:g.icon,description:page.description,status:g.status||'planned'})),page.description);
       return listing(s.items,page.description);
     }
     if(page.kind === 'subgroup'){
@@ -285,7 +285,7 @@
     try{
       if(!window.AHIR_DISTANCE)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/distance-core.js?v=1";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
       if(!window.AHIR_TROOPS)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/troops-data.js";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
-      if(!window.AhirNativeTeam)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/native-team.js?v=65";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
+      if(!window.AhirNativeTeam)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/native-team.js?v=66";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
       if(revision===teamRevision&&target.isConnected&&account&&world)teamCleanup=window.AhirNativeTeam.mount(target,client,world,page.id,account);
     }catch(_){target.textContent="Ekip ekranı yüklenemedi. Sayfayı yenile.";}
   }

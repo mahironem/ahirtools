@@ -304,8 +304,11 @@
         if(!context.can_plan && ['p-ekip-ruhu-ordular','p-ekip-ruhu-rakipler','p-ekip-ruhu-operasyon-kurgu','p-ekip-ruhu-savunma-organize'].includes(page)){
           content.innerHTML='<p>Grup planlama yetkisi gerekli.</p>';return;
         }
+        if(page==='p-ekip-ruhu-ordu-ekle'){
+          drawForm(content);return;
+        }
         rows=await call('grup_ordulari',{p_grup:group});if(!active||current!==version)return;
-        const isVillageArmyEntry=['p-ekip-ruhu-ordu-ekle','p-ekip-ruhu-ordularim'].includes(page);
+        const isVillageArmyEntry=page==='p-ekip-ruhu-ordularim';
         if(page==='p-ekip-ruhu-savunma-organize'){
           const target=document.createElement('div');content.replaceChildren(target);
           if(!window.AhirNativeDefensePlan)await loadModule('/portal/assets/native-team-defense.js?v=18');if(!active||current!==version)return;

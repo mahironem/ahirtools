@@ -1015,3 +1015,11 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Son eklenen savunma miktar bölme, grup üyelik işlemleri, grup seçimini saklama ve plan filtresi değişiklikleri statik olarak gözden geçirilmeli ve doğrulanmalıdır. Bu commit, çalışma alanındaki mevcut ilerlemeyi saklar; tüm özelliklerin tamamlandığı anlamına gelmez.
 - Test DB'de yalnız okunur şema sorgusu yapıldı. `operasyonlar` tablosu mevcut, `grup_plani_kaydet(uuid,text,jsonb)` işlevi henüz yok. Migration henüz uygulanmadı.
 - Bu kayıt öncesinde JavaScript dosyalarında `node --check`, repo farkında `git diff --check` çalıştırıldı. Tarayıcı uçtan uca testi ve DB migration testi çalıştırılmadı.
+
+## 2026-12-12 — Ekip Ruhu menü düzeltmeleri ve plan migration'ı
+
+- Ekip Ruhu alt grubunun durumu `available` yapıldı; Birlik Yönetimi bölümündeki alt grup kartları artık alt grubun gerçek durumunu kullanıyor. Bireysel Yönetim'in `preview` durumu korundu. İşlevi bağlı olmayan Tılsım Yönetimi menüsüne dokunulmadı ve `planned` olarak bırakıldı.
+- Ekip Ruhu alt menülerindeki durumlar güncellendi ve eksik `Ordu Ekle` bağlantısı eklendi. `Ordu Ekle` yalnızca ordu bildirim formunu açıyor; `Ordularım` kendi köy/ordu listesini ve mevcut düzenleme akışını kullanıyor. Menü başlığı ve açıklaması buna göre ayrıştırıldı.
+- Menü verisi tüm portal sayfalarında önbellek kırıcıyla yenilendi; Ekip Ruhu giriş sayfaları ve `native-team.js` yükleme sürümü de güncellendi.
+- `sql/027_23_plan_ve_savunma_stogu.sql`, salt okunur ön kontrolde alan, işlev ve tetikleyicilerin bulunmadığı doğrulandıktan sonra yalnız `ahirtools-test` veritabanına uygulandı. İşlem transaction ile commit edildi. Salt okunur son kontrolde üç kolon, plan kaydetme RPC'si, savunma stok tetikleyicisi ve `authenticated` izni mevcut; `anon` izni yok.
+- `app.js`, `nav.js`, `native-team.js` için `node --check` ve değişikliklerde `git diff --check` başarılı. Test paketi ve tarayıcı görsel/ uçtan uca kontrolü çalıştırılmadı.

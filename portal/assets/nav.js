@@ -75,69 +75,77 @@ window.AHIR_PORTAL = {
           "title": "Ekip Ruhu",
           "path": "/portal/birlik/ekip-ruhu/",
           "icon": "users-round",
+          "status": "available",
           "items": [
             {
               "id": "p-ekip-ruhu-panelim",
               "path": "/portal/birlik/ekip-ruhu/panelim/",
               "title": "Panelim",
               "icon": "layout-dashboard",
-              "status": "planned"
+              "status": "available"
+            },
+            {
+              "id": "p-ekip-ruhu-ordu-ekle",
+              "path": "/portal/birlik/ekip-ruhu/ordu-ekle/",
+              "title": "Ordu Ekle",
+              "icon": "circle-plus",
+              "status": "available"
             },
             {
               "id": "p-ekip-ruhu-birlik-uyeleri",
               "path": "/portal/birlik/ekip-ruhu/birlik-uyeleri/",
               "title": "Grup Üyeleri",
               "icon": "users",
-              "status": "planned"
+              "status": "available"
             },
             {
               "id": "p-ekip-ruhu-ordularim",
               "path": "/portal/birlik/ekip-ruhu/ordularim/",
-              "title": "Ordu Ekle",
+              "title": "Ordularım",
               "icon": "swords",
-              "status": "planned"
+              "status": "available"
             },
             {
               "id": "p-ekip-ruhu-ordu-arsivi",
               "path": "/portal/birlik/ekip-ruhu/ordu-arsivi/",
               "title": "Ordu Arşivi",
               "icon": "archive",
-              "status": "planned"
+              "status": "available"
             },
             {
               "id": "p-ekip-ruhu-gorevlerim",
               "path": "/portal/birlik/ekip-ruhu/gorevlerim/",
               "title": "Görevlerim",
               "icon": "list-checks",
-              "status": "planned"
+              "status": "available"
             },
             {
               "id": "p-ekip-ruhu-ordular",
               "path": "/portal/birlik/ekip-ruhu/ordular/",
               "title": "Ordular (Yetkili)",
               "icon": "shield-check",
-              "status": "planned"
+              "status": "available"
             },
             {
               "id": "p-ekip-ruhu-rakipler",
               "path": "/portal/birlik/ekip-ruhu/rakipler/",
               "title": "Rakipler (Yetkili)",
               "icon": "crosshair",
-              "status": "planned"
+              "status": "available"
             },
             {
               "id": "p-ekip-ruhu-operasyon-kurgu",
               "path": "/portal/birlik/ekip-ruhu/operasyon-kurgu/",
               "title": "Operasyon Kurgu (Yetkili)",
               "icon": "flame",
-              "status": "planned"
+              "status": "available"
             },
             {
               "id": "p-ekip-ruhu-savunma-organize",
               "path": "/portal/birlik/ekip-ruhu/savunma-organize/",
               "title": "Savunma Organize (Yetkili)",
               "icon": "network",
-              "status": "planned"
+              "status": "available"
             }
           ]
         }
@@ -637,7 +645,7 @@ window.AHIR_PORTAL = {
       "description": "Kendi hesap ve görev bilgilerini takip et.",
       "icon": "layout-dashboard",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Birlik Yönetimi",
       "subsection": "Ekip Ruhu"
     },
@@ -648,18 +656,18 @@ window.AHIR_PORTAL = {
       "description": "Oyuncuların kendi ordularını sisteme bildirmesi.",
       "icon": "circle-plus",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Birlik Yönetimi",
       "subsection": "Ekip Ruhu"
     },
     {
       "id": "p-ekip-ruhu-ordularim",
       "path": "/portal/birlik/ekip-ruhu/ordularim/",
-      "title": "Ordu Ekle",
-      "description": "Grup ordularını ekle ve kendi kayıtlarını düzenle.",
+      "title": "Ordularım",
+      "description": "Kendi ordularını görüntüle ve birim sayılarını düzenle.",
       "icon": "swords",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Birlik Yönetimi",
       "subsection": "Ekip Ruhu"
     },
@@ -670,7 +678,7 @@ window.AHIR_PORTAL = {
       "description": "Sana atanan görevleri ve durumlarını gör.",
       "icon": "list-checks",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Birlik Yönetimi",
       "subsection": "Ekip Ruhu"
     },
@@ -681,7 +689,7 @@ window.AHIR_PORTAL = {
       "description": "Üye davetleri, kadro ve yetkiler.",
       "icon": "users",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Birlik Yönetimi",
       "subsection": "Ekip Ruhu"
     },
@@ -692,7 +700,7 @@ window.AHIR_PORTAL = {
       "description": "Birlik ordularını yalnızca yetkililer görüntüler.",
       "icon": "shield-check",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Birlik Yönetimi",
       "subsection": "Ekip Ruhu"
     },
@@ -703,7 +711,7 @@ window.AHIR_PORTAL = {
       "description": "Birlik ordu arşivinin özel görünümü.",
       "icon": "archive",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Birlik Yönetimi",
       "subsection": "Ekip Ruhu"
     },
@@ -714,7 +722,7 @@ window.AHIR_PORTAL = {
       "description": "Birlik istihbaratının kontrollü paylaşımı.",
       "icon": "crosshair",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Birlik Yönetimi",
       "subsection": "Ekip Ruhu"
     },
@@ -725,7 +733,7 @@ window.AHIR_PORTAL = {
       "description": "Görevleri oyuncu panellerine dağıtan planlama.",
       "icon": "flame",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Birlik Yönetimi",
       "subsection": "Ekip Ruhu"
     },
@@ -736,7 +744,7 @@ window.AHIR_PORTAL = {
       "description": "Savunma desteğini oyunculara dağıt.",
       "icon": "network",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Birlik Yönetimi",
       "subsection": "Ekip Ruhu"
     },
