@@ -1036,3 +1036,9 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Yeni SQL migration'ı son kullanımdan sonra davet satırını aynı üyelik işlemi içinde siliyor. Süresi dolan, iptal edilmiş ve tükenmiş eski kayıtlar, kurucu davet panelini açtığında otomatik temizleniyor. Ham davet kodu veya hash'i arayüze döndürülmüyor.
 - `native-team.js` yükleme önbelleği `v=68` olarak yenilendi.
 - `node --check` (app.js, native-team.js), `node --test` (9/9) ve `git diff --check` başarılı. SQL migration yerelde gözden geçirildi; PostgreSQL/Supabase CLI ve doğrulanmış DB oturumu bu ortamda bulunmadığı için `ahirtools-test` veritabanına uygulanmadı. Mevcut kayıtların temizliği ve RPC davranışı DB üzerinde doğrulanmayı bekliyor; canlı deploy yapılmadı.
+
+## 2026-12-12 — Travian oyuncu bağlama ekranı düzenlendi
+
+- Panelim'deki yerel `<select size=5>` kontrolü kaldırıldı. Oyuncu araması tema renkleriyle uyumlu kart alanına, sonuçlar köy/birlik bilgili seçilebilir satırlara, seçilen oyuncu ise vurgulu duruma alındı. Mobil yerleşim ve yükleniyor/boş/seçildi durumları eklendi.
+- Arama istekleri için eski sorgunun yeni sonuçların üzerine yazmasını engelleyen sıra kontrolü eklendi. Panel sayfasında CSS ve uygulama önbellek anahtarları yenilendi.
+- Yerel panel tarayıcıda açıldı. İlk görüntüde Travian profili bağlı olduğundan bağlama formu görünmedi; sekme yenilenince izole tarayıcı oturumu giriş ekranına döndü. Bu yüzden yeni formun piksel düzeyinde görsel doğrulaması yapılamadı. `node --check` (app.js, native-team.js) ve `git diff --check` başarılı; canlı yayın yok.
