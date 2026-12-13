@@ -178,12 +178,11 @@ window.AhirNativeArmy={mount(root,db,AKTIF_DUNYA,tab,options={}){
             }
         }
         function individualArmyRoleControl(army){
-            const detected=automaticArmyRole(army),role=individualArmyRole(army),setting=army.bireysel_ordu_turu||'auto';
+            const detected=automaticArmyRole(army),setting=army.bireysel_ordu_turu||'auto';
             const detectedLabel=detected.attack&&detected.defense?'Hibrit':detected.attack?'Saldırı':detected.defense?'Savunma':'Belirlenemedi';
-            const currentLabel=setting==='auto'?'Otomatik · '+detectedLabel:({attack:'Saldırı',defense:'Savunma',hybrid:'Hibrit'}[setting]+' · Elle seçildi');
-            const currentIcon=role.attack&&role.defense?'⚔️🛡️':role.attack?'⚔️':role.defense?'🛡️':'❔';
-            const choices=[['auto','⚙️','Otomatik'],['attack','⚔️','Saldırı'],['defense','🛡️','Savunma'],['hybrid','⚔️🛡️','Hibrit']];
-            return '<div class="individual-army-role"><span class="individual-army-role-current" title="Sistemin algıladığı tür: '+detectedLabel+'"><span aria-hidden="true">'+currentIcon+'</span><span>'+currentLabel+'</span></span><div class="individual-army-role-options" role="group" aria-label="Ordu türünü seç">'+choices.map(([value,icon,label])=>'<button type="button" data-personal-army-role="'+value+'" data-army-id="'+army.id+'" aria-label="'+label+'" title="'+label+'" aria-pressed="'+String(setting===value)+'"><span aria-hidden="true">'+icon+'</span></button>').join('')+'</div></div>';
+            const settingLabel=setting==='auto'?'Otomatik':({attack:'Saldırı',defense:'Savunma',hybrid:'Hibrit'}[setting]||'Otomatik');
+            const choices=[['auto','⚙️ Otomatik'],['attack','⚔️ Saldırı'],['defense','🛡️ Savunma'],['hybrid','⚔️🛡️ Hibrit']];
+            return '<div class="individual-army-role"><select data-personal-army-role data-army-id="'+army.id+'" aria-label="Ordu türü" style="box-sizing:border-box;width:104px;max-width:100%;padding:5px 4px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font-size:10px;cursor:pointer">'+choices.map(([value,label])=>'<option value="'+value+'"'+(setting===value?' selected':'')+'>'+label+'</option>').join('')+'</select><small class="individual-army-role-current" title="Sistemin algıladığı tür: '+detectedLabel+'" style="display:block;max-width:140px;color:var(--muted);font-size:9px;font-weight:650;line-height:1.2;white-space:normal;text-align:center">'+(setting==='auto'?'Sistem önerisi: '+detectedLabel:settingLabel+' · Elle seçildi')+'</small></div>';
         }
         async function updateIndividualArmyRole(id,value,event){
             if(event)event.stopPropagation();
@@ -192,15 +191,15 @@ window.AhirNativeArmy={mount(root,db,AKTIF_DUNYA,tab,options={}){
             if(!army||army.owner_id==null)return;
             const next=value==='auto'?null:value;
             if((army.bireysel_ordu_turu??null)===next)return;
-            const group=root.querySelectorAll('[data-army-id="'+String(Number(id))+'"][data-personal-army-role]');
-            group.forEach(button=>button.disabled=true);
+            const control=root.querySelector('[data-army-id="'+String(Number(id))+'"][data-personal-army-role]');
+            if(control)control.disabled=true;
             try{
                 const {data,error}=await db.from('ordular').update({bireysel_ordu_turu:next}).eq('world_id',AKTIF_DUNYA.id).is('group_id',null).eq('owner_id',army.owner_id).eq('id',Number(id)).select('id');
                 if(!alive)return;
                 if(error)throw Error(error.message);
                 if(data?.length!==1)throw Error('Ordu türü kaydedilemedi veya kayıt artık size ait değil.');
                 army.bireysel_ordu_turu=next;orduTablosunuCiz();
-            }catch(err){if(alive){group.forEach(button=>button.disabled=false);alert('Ordu türü kaydedilemedi: '+err.message);}}
+            }catch(err){if(alive){if(control){control.disabled=false;control.value=army.bireysel_ordu_turu||'auto';}alert('Ordu türü kaydedilemedi: '+err.message);}}
         }
         function compactTeamPower(value){const n=Math.max(0,Math.round(Number(value)||0));if(n>=1000000)return (n/1000000).toLocaleString('tr-TR',{maximumFractionDigits:1})+'M';if(n>=1000)return (n/1000).toLocaleString('tr-TR',{maximumFractionDigits:1})+'K';return n.toLocaleString('tr-TR');}
 
@@ -761,7 +760,7 @@ function orduTablosunuCiz() {
                 orduGovde.innerHTML = `<tr><td colspan="${(teamMode||combinedArmyView)&&tab==='ordular'&&!options.villageOverview?'12':'13'}" class="p-8 text-center text-slate-500">${(teamMode||combinedArmyView)&&state.teamRoleFilter!=='Tümü'?(combinedArmyView?'Bu türde':'Bu rolde')+' görüntülenecek ordu yok.':'Kayıtlı ordu bulunamadı.'}</td></tr>`;
             }
             if(teamMode&&options.canOverrideRole){orduGovde.querySelectorAll('[data-team-manager-role]').forEach(select=>select.onchange=async()=>{const code=select.value;const pair=code==='hybrid'?[true,true]:code==='attack'?[true,false]:[false,true];select.disabled=true;try{await options.updateTeamManagerRole(Number(select.dataset.teamManagerRole),...pair);await verileriYukle();}catch(err){select.disabled=false;alert('Yönetici rolü güncellenemedi: '+err.message);await verileriYukle();}});}
-            if(combinedArmyView)orduGovde.querySelectorAll('[data-personal-army-role]').forEach(button=>button.onclick=event=>updateIndividualArmyRole(Number(button.dataset.armyId),button.dataset.personalArmyRole,event));
+            if(combinedArmyView)orduGovde.querySelectorAll('select[data-personal-army-role]').forEach(select=>select.onchange=event=>updateIndividualArmyRole(Number(select.dataset.armyId),select.value,event));
             lucide.createIcons();
         }
 
