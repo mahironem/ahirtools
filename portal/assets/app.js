@@ -260,7 +260,7 @@
           const load=src=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
           if(!window.AHIR_TROOPS)await load('/portal/assets/troops-data.js');
           if(!window.AHIR_DISTANCE)await load('/portal/assets/distance-core.js?v=2');
-          if(!window.AhirNativeDefensePlan)await load('/portal/assets/native-team-defense.js?v=23');
+          if(!window.AhirNativeDefensePlan)await load('/portal/assets/native-team-defense.js?v=24');
           const {data,error}=await client.from('ordular').select('*').eq('world_id',world.id).is('group_id',null).eq('owner_id',account.id).order('id',{ascending:false});
           if(error)throw error;
           if(revision!==armyRevision||armyScope!==key||!armyModule.isConnected)return;

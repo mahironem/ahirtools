@@ -1178,3 +1178,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## 2026-12-13 — Kahraman seçimi sadeleştirildi
 
 - Bireysel savunmada kahraman asker simgesinden seçiliyor; seçilmiş kahraman aynı oyuncunun diğer köylerinde kullanılmış olarak işaretleniyor. İkinci süre sadece kahraman seçildiğinde gösteriliyor. Binek seçimi kaldırıldı ve bu ekran için kahramanın en yavaş asker olmadığı varsayılıyor.
+
+## 2026-12-13 — Bireysel savunma seçim tablosu
+
+- Savunma gücü sütunu bireysel seçim tablosundan kaldırıldı; kahraman pabuç ve flama ayarları dar etiketli iki seçimle yan yana düzenlendi.
