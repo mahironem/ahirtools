@@ -1078,3 +1078,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - Plan seçimi ve iptal kontrolleri ilk sütunda "Saldıran" başlığının altına ayrılmış, dar bir yerleşime alındı. Tablo genişliği sütun içeriklerini koruyor; ekranı aşan kısım kendi yatay kaydırma alanında kalıyor.
 - Operasyon modülü önbellek anahtarı `v=7` olarak yenilendi. `node --check` ve `git diff --check` başarılı. Giriş gerektiren yerel sayfada gerçek verili tablo görsel olarak doğrulanamadı; canlı deploy yapılmadı.
+
+## 2026-12-13 — Ekip Ruhu menüsünden Ordularım kaldırıldı
+
+- `Ordularım` kaldırılarak menü kayıtları temizlendi; korunan `Ordular` sayfasına eski `/ordularim/` bağlantıları yönlendiriliyor.
+- Gezinme dosyası önbellek anahtarı tüm portal HTML girişlerinde yenilendi. Ordu kayıtlarına, RPC'lere ve erişim kurallarına dokunulmadı. `node --check portal/assets/nav.js` ve `git diff --check` başarılı; canlı deploy yapılmadı.

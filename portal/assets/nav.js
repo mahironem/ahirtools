@@ -99,13 +99,6 @@ window.AHIR_PORTAL = {
               "status": "available"
             },
             {
-              "id": "p-ekip-ruhu-ordularim",
-              "path": "/portal/birlik/ekip-ruhu/ordularim/",
-              "title": "Ordularım",
-              "icon": "swords",
-              "status": "available"
-            },
-            {
               "id": "p-ekip-ruhu-ordu-arsivi",
               "path": "/portal/birlik/ekip-ruhu/ordu-arsivi/",
               "title": "Ordu Arşivi",
@@ -655,17 +648,6 @@ window.AHIR_PORTAL = {
       "title": "Ordu Ekle",
       "description": "Oyuncuların kendi ordularını sisteme bildirmesi.",
       "icon": "circle-plus",
-      "kind": "page",
-      "status": "available",
-      "section": "Birlik Yönetimi",
-      "subsection": "Ekip Ruhu"
-    },
-    {
-      "id": "p-ekip-ruhu-ordularim",
-      "path": "/portal/birlik/ekip-ruhu/ordularim/",
-      "title": "Ordularım",
-      "description": "Kendi ordularını görüntüle ve birim sayılarını düzenle.",
-      "icon": "swords",
       "kind": "page",
       "status": "available",
       "section": "Birlik Yönetimi",
