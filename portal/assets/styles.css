@@ -21,11 +21,11 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .brand strong{font-size:20px;letter-spacing:1.4px;line-height:1.1}.brand strong span{color:var(--accent)}
 .brand small{display:block;margin-top:5px;font-size:9px;letter-spacing:1.5px;font-weight:700;color:var(--muted2)}
 .sidebar-scroll{flex:1;overflow:auto;padding:19px 11px;scrollbar-color:var(--line) transparent;scrollbar-width:thin}
-.home-nav,.nav-section summary,.nav-subgroup summary,.nav-leaf{
+.nav-section summary,.nav-subgroup summary,.nav-leaf{
  display:flex;align-items:center;gap:10px;min-height:40px;padding:9px 12px;border-radius:9px;color:var(--muted);font-weight:600;transition:.18s}
-.home-nav svg,.nav-section summary svg,.nav-subgroup summary svg,.nav-leaf svg{height:16px;width:16px}
-.home-nav:hover,.nav-section summary:hover,.nav-subgroup summary:hover,.nav-leaf:hover{color:var(--text);background:var(--panel2)}
-.home-nav.active,.nav-leaf.active{background:var(--accentbg);color:var(--accent)}
+.nav-section summary svg,.nav-subgroup summary svg,.nav-leaf svg{height:16px;width:16px}
+.nav-section summary:hover,.nav-subgroup summary:hover,.nav-leaf:hover{color:var(--text);background:var(--panel2)}
+.nav-leaf.active{background:var(--accentbg);color:var(--accent)}
 .nav-section{margin:3px 0}.nav-section summary,.nav-subgroup summary{list-style:none;cursor:pointer}
 .nav-section summary::-webkit-details-marker,.nav-subgroup summary::-webkit-details-marker{display:none}
 .nav-section summary span,.nav-subgroup summary span,.nav-leaf span{flex:1}
@@ -168,7 +168,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 :root{--muted:#b2c1d4;--muted2:#a2b2c8}
 html[data-theme=light]{--muted:#4e6077;--muted2:#536780;--accent:#087d65}
 body{font-size:14px}
-.home-nav,.nav-section summary{font-size:15px}
+.nav-section summary{font-size:15px}
 .nav-leaf,.nav-subgroup summary{font-size:14px;line-height:1.4}
 .nav-leaf{min-height:35px}
 .top-breadcrumbs{font-size:14px}

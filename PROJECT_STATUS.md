@@ -1104,3 +1104,9 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - Hızlı gezinme dinleyicisi aynı sayfaya giden bağlantılarda gezinmeyi durduruyordu; logo ana sayfada tıklanınca tarayıcının doğal `/portal/` bağlantısını izlemesine izin verildi. Böylece mevcut sayfada tam yenileme olur; diğer sayfalardan ana sayfaya dönüş davranışı korunur.
 - app.js önbellek anahtarı tüm portal HTML girişlerinde yenilendi. `node --check portal/assets/app.js` ve `git diff --check` başarılı. Canlı deploy yapılmadı.
+
+## 2026-12-13 — Ana menü ve üst bölüm sadeleştirildi
+
+- Sol menüdeki Ana Sayfa bağlantısı kaldırıldı; logo ana sayfaya dönmeye devam ediyor. Üst gezinti alanındaki AhirTools kök yazısı gizlendi.
+- Her sayfada görünen AHIRTOOLS PLATFORM ve TEST / ÖNİZLEME etiketleri kaldırıldı. Diğer sayfalarda sayfa başlıkları korundu; ana sayfada gereksiz boş başlık alanı bırakılmadı.
+- app.js ve styles.css cache anahtarları portal HTML girişlerinde yenilendi. `node --check` (app.js) ve `git diff --check` başarılı; canlı deploy yapılmadı.

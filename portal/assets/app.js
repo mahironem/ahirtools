@@ -27,9 +27,7 @@
         ico(s.icon) + '<span>' + esc(s.title) + '</span>' + ico('chevron-down','chevron') +
         '</summary><div class="nav-section-content">' + inside + '</div></details>';
     }).join("");
-    return '<nav aria-label="Ana menü"><a href="/portal/" class="home-nav' +
-      (page.id === "home" ? ' active' : '') + '">' + ico('layout-dashboard') + '<span>Ana Sayfa</span></a>' +
-      html + '</nav>';
+    return '<nav aria-label="Ana menü">' + html + '</nav>';
   }
   function smallCard(p) {
     return '<a href="' + pageUrl(p) + '" class="tool-card">' +
@@ -168,7 +166,7 @@
        '<a class="button subtle" href="/portal/birlik/">'+ico('shield')+' Birlik Yönetimi</a></div>';
   }
   function breadcrumbs(){
-    const chain=[{path:'/portal/',title:'AhirTools'}];
+    const chain=[];
     if(page.section){
       const sec=data.sections.find(s=>s.title===page.section);
       if(sec)chain.push({path:sec.path,title:sec.title});
@@ -182,6 +180,9 @@
     if(page.kind==='subgroup')chain.push({path:page.path,title:page.title});
     return chain.map((a,i)=>i===chain.length-1?'<span>'+esc(a.title)+'</span>':'<a href="'+esc(a.path)+'">'+esc(a.title)+'</a>'+ico('chevron-right')).join('');
   }
+  function pageHeading(){
+    return page.id==='home'?'':'<div class="page-heading"><div><h1 class="page-title">'+esc(page.title)+'</h1></div></div>';
+  }
   root.innerHTML='<div class="app-shell">' +
     '<div class="scrim" id="scrim"></div><aside class="sidebar" id="sidebar">' +
       '<a class="brand" href="/portal/" aria-label="AhirTools ana sayfa"><img class="brand-logo" src="/portal/assets/ahirtools-logo.webp" alt="AhirTools" width="210" height="84"></a>'+
@@ -192,9 +193,7 @@
       '<div class="topbar-right"><button class="server-picker" id="server-picker" title="Oyun dünyası seç" aria-label="Oyun dünyası seç">'+ico('globe')+'<span id="portal-world-label">Sunucular yükleniyor</span>'+ico('chevron-down')+'</button>'+
       '<button class="icon-button theme-button" id="theme-toggle" title="Açık / koyu tema" aria-label="Temayı değiştir">'+ico('sun-moon')+'</button>'+
       '<button type="button" id="portal-account-button" class="profile-button" title="Hesap" aria-label="Hesap" disabled>'+ico('user-round')+'<span>Hesap</span></button></div></header>'+
-      '<main class="page-content"><div class="page-heading"><div><div class="section-kicker">AHIRTOOLS PLATFORM</div>'+
-      (page.id==="home"?'':'<h1 class="page-title">'+esc(page.title)+'</h1>')+'</div><span class="environment-tag">'+ico('shield-check')+' TEST / ÖNİZLEME</span></div>'+
-      pageContent()+'</main><footer class="site-footer"><span>© AhirTools · Yeni platform önizlemesi</span><span>Ortak oturum ve sunucu seçimi · Test ortamı</span></footer></div></div>' +
+      '<main class="page-content">'+pageHeading()+pageContent()+'</main><footer class="site-footer"><span>© AhirTools · Yeni platform önizlemesi</span><span>Ortak oturum ve sunucu seçimi · Test ortamı</span></footer></div></div>' +
       '<div id="server-modal" class="server-modal" hidden><div class="server-dialog" role="dialog" aria-modal="true" aria-labelledby="server-title"><button class="close-dialog icon-button" id="server-close" aria-label="Kapat">'+ico('x')+'</button>'+
       '<div class="feature-icon">'+ico('globe')+'</div><h2 id="server-title">Oyun dünyası seçimi</h2><div id="portal-world-options" role="status">Sunucular yükleniyor...</div></div></div>'+
       '<div id="portal-account-modal" class="server-modal" hidden><div class="server-dialog" role="dialog" aria-modal="true" aria-labelledby="portal-account-title"><button class="close-dialog icon-button" id="portal-account-close" aria-label="Kapat">'+ico('x')+'</button><div class="feature-icon">'+ico('user-round')+'</div><h2 id="portal-account-title">AhirTools hesabı</h2><div id="portal-account-content"></div><p id="portal-account-message" role="status" aria-live="polite"></p></div></div>';
@@ -439,9 +438,9 @@
     if(description)description.content=page.description||"Travian hesaplayıcıları, tabloları ve birlik yönetimi araçları.";
     document.querySelector(".top-breadcrumbs").innerHTML=breadcrumbs();
     const main=document.querySelector(".page-content");
-    main.innerHTML='<div class="page-heading"><div><div class="section-kicker">AHIRTOOLS PLATFORM</div>'+(page.id==="home"?"":'<h1 class="page-title">'+esc(page.title)+'</h1>')+'</div><span class="environment-tag">'+ico("shield-check")+' TEST / ÖNİZLEME</span></div>'+pageContent();
+    main.innerHTML=pageHeading()+pageContent();
     profileContent=$("portal-profile-content");legacyLink=$("legacy-module-link");armyModule=$("portal-army-module");
-    for(const link of sidebar.querySelectorAll(".home-nav,.nav-leaf")){
+    for(const link of sidebar.querySelectorAll(".nav-leaf")){
       const active=link.getAttribute("href")===page.path;
       link.classList.toggle("active",active);
       if(active){link.setAttribute("aria-current","page");let parent=link.parentElement;while(parent&&parent!==sidebar){if(parent.tagName==="DETAILS")parent.open=true;parent=parent.parentElement;}}
