@@ -1174,3 +1174,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - Kahraman gönderi bazında seçiliyor; pabuç, flama ve binek ayarları süre hesabına uygulanıyor. Kahramansız ve kahramanlı önizlemeler ve aynı oyuncunun birden çok gönderiye kahraman ayırmasını engelleyen kontrol eklendi.
 - Yerel uygulama tarayıcısında iki süre, varsayılan ekipman, kahraman ve birlik seçimi, hedefe ekleme ve özet ekranı görüldü. Kalıcı gönderi kaydı yapılmadı; daha önce kaydedilmiş planlardaki kahramanın kullanılabilirliği oyun içinden kontrol edilmelidir.
+
+## 2026-12-13 — Kahraman seçimi sadeleştirildi
+
+- Bireysel savunmada kahraman asker simgesinden seçiliyor; seçilmiş kahraman aynı oyuncunun diğer köylerinde kullanılmış olarak işaretleniyor. İkinci süre sadece kahraman seçildiğinde gösteriliyor. Binek seçimi kaldırıldı ve bu ekran için kahramanın en yavaş asker olmadığı varsayılıyor.

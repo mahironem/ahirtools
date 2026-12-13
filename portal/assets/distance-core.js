@@ -15,7 +15,7 @@ function calculate(o){
  const mount=[7,14,17,20][o.mount];
  const spurs=mounted&&o.boots>=4?[3,4,5][o.boots-4]:0;
  const heroBase=hero?mount+(mounted&&o.tribe==="gauls"?5:0)+spurs:0;
- let base=o.mode==="hero"?heroBase:hero?Math.min(o.unitSpeed,heroBase):o.unitSpeed;
+ let base=o.mode==="hero"?heroBase:hero&&!o.heroIgnoreSpeed?Math.min(o.unitSpeed,heroBase):o.unitSpeed;
  if(!Number.isFinite(base)||base<=0)throw Error("Hız sıfırdan büyük olmalı.");
  const hun=mounted&&o.tribe==="huns"&&(o.mode==="hero"||o.cavalryOnly)?3:0;
  base=(base+hun)*mult;
