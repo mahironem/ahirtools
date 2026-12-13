@@ -1099,3 +1099,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Ana menü bölümleri Hesaplayıcılar, Tablolar, Yağma, Birlik Yönetimi, Harita & İstihbarat, Strateji & Lojistik, Raporlar & Analiz ve Hesap & Ayarlar sırasına alındı.
 - Kenar çubuğundan ARAÇLAR etiketi ile Platform önizlemesi ve Yardım ve geri bildirim öğeleri kaldırıldı. İlgili kullanılmayan stiller temizlendi; içerik sayfaları ve hesap/yetkilendirme akışları değişmedi.
 - app.js, nav.js ve styles.css cache anahtarları portal sayfalarında yenilendi. `node --check` (app.js, nav.js) ve `git diff --check` başarılı; canlı deploy yapılmadı.
+
+## 2026-12-13 — Ana sayfadayken logo bağlantısı yenileme yapıyor
+
+- Hızlı gezinme dinleyicisi aynı sayfaya giden bağlantılarda gezinmeyi durduruyordu; logo ana sayfada tıklanınca tarayıcının doğal `/portal/` bağlantısını izlemesine izin verildi. Böylece mevcut sayfada tam yenileme olur; diğer sayfalardan ana sayfaya dönüş davranışı korunur.
+- app.js önbellek anahtarı tüm portal HTML girişlerinde yenilendi. `node --check portal/assets/app.js` ve `git diff --check` başarılı. Canlı deploy yapılmadı.

@@ -462,6 +462,7 @@
     if(url.origin!==location.origin||url.search||url.hash||!fastRoutes.has(page.id))return;
     const next=routeFor(url.pathname);
     if(!next||!fastRoutes.has(next.id))return;
+    if(link.classList.contains("brand")&&next.id===page.id)return;
     event.preventDefault();
     if(next.id===page.id){closeMenu();return;}
     if(draftOpen()&&!confirm("Kaydedilmemiş form veya operasyon kurgusu kapanacak. Sayfa değiştirilsin mi?"))return;
