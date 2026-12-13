@@ -1191,3 +1191,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - Ordu ekleme ve düzenleme penceresine pabuç (%0/25/50/75) ve sancak (%0/15/20/25) seçimleri eklendi. Kişisel kaydın asker verisi alanında saklanır, ordu listesinde görünür ve bireysel savunma hesaplarına başlangıç değeri olur. Eski kayıtlarda %0 varsayılır.
 - Yerel uygulama içi tarayıcıda ordu sütunları ve %0 varsayılan giriş alanları görüldü. Kayıt yazma ve savunma akışı bu turda uçtan uca denenmedi; canlı dağıtım yapılmadı.
+
+## 2026-12-13 — Bireysel ordu koordinatıyla güncelleme
+
+- Ordu Ekle formu kayıtlı koordinatta en güncel kişisel orduyu askerleri, TY, KP, pabuç ve sancakla doldurur. Kaydetme mevcut kaydı günceller; kişisel geçmiş tetikleyicisi güncellemeyi kaydeder. Yeni koordinatlarda form sıfırlanır.
+- Uygulama içi tarayıcıda kayıtlı Roma köyünde koordinat, TY ve asker sayılarının dolması kontrol edildi; veritabanına güncelleme gönderilmedi. Canlı dağıtım yapılmadı.
