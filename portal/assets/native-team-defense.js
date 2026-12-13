@@ -11,7 +11,7 @@
     if(personal)for(const row of rows){const key=row.x_koordinat+'|'+row.y_koordinat,previous=latest.get(key);if(!previous||new Date(row.son_guncelleme)>new Date(previous.son_guncelleme))latest.set(key,row);}
     const role=a=>{if(a.bireysel_ordu_turu)return a.bireysel_ordu_turu;const u=window.AHIR_TROOPS.tribes.find(t=>t.id===tribes[a.irk])?.units||[];let attack=0,defense=0;for(const x of u.filter(v=>['infantry','cavalry'].includes(v.type))){const n=count(a,x);attack+=n*x.a;defense+=n*(x.di+x.dc)/2;}return defense>0&&defense>=attack?'defense':'attack';};
     const armies = personal?[...latest.values()].filter(a=>a.durum!=='Pasif'&&['defense','hybrid'].includes(role(a))):rows.filter(a => a.ekip_paylasimi && a.durum !== 'Pasif' && (a.ekip_yonetici_savunma ?? a.ekip_uye_savunma ?? a.ekip_auto_savunma));
-    const newTarget = () => ({id:crypto.randomUUID(),x:'',y:'',arrival:'',margin:5,note:'',orders:new Map()});
+    const newTarget = () => ({id:crypto.randomUUID(),x:'',y:'',arrival:'',margin:5,note:'',orders:new Map(), settings:new Map()});
     let targets=[newTarget()], step=1, editing=null, busy=false, map={}, planned=[], deadlineTimer=null;
     let server=Number(world.speed || world.hostname?.match(/\.x(\d+)\./)?.[1] || 1);
     const core=window.AHIR_DISTANCE;
@@ -44,12 +44,13 @@
     }
     const coord=t=>t.x+'|'+t.y;
     const name=t=>map[coord(t)]?.slice(0,2).join(' · ')||'Hedef';
-    function journey(t,a,q){
+    function journey(t,a,q,override=null){
       const speeds=combatUnits(a).filter(u=>q[u.name]>0).map(u=>u.v);
       if(!speeds.length)return null;
       const speed=Math.min(...speeds);
-      const mod=modifiers.get(a.id)||{artefact:1,boots:0,left:0};
-      const trip=core.calculate({hero:!!(mod.boots||mod.left),mount:3,boots:mod.boots,left:mod.left,relation:'ally',tribe:tribes[a.irk],from:[+a.x_koordinat,+a.y_koordinat],to:[+t.x,+t.y],radius:world.map_radius||200,wrap:true,unitSpeed:speed,server,arena:Number(mod.ty??a.turnuva_yeri??0),artefact:mod.artefact});
+      const mod=override||(!personal?modifiers.get(a.id):t.settings.get(a.id))||{artefact:1,boots:0,left:0};
+      const hero=personal?!!mod.hero:!!(mod.boots||mod.left);
+      const trip=core.calculate({hero,mount:personal?(mod.mount??0):3,boots:hero?mod.boots:0,left:hero?mod.left:0,relation:mod.relation||'ally',cavalryOnly:combatUnits(a).filter(u=>q[u.name]>0).every(u=>u.type==='cavalry'),tribe:tribes[a.irk],from:[+a.x_koordinat,+a.y_koordinat],to:[+t.x,+t.y],radius:world.map_radius||200,wrap:true,unitSpeed:speed,server,arena:Number(mod.ty??a.turnuva_yeri??0),artefact:mod.artefact});
       const arrival=new Date(t.arrival).getTime()-Number(t.margin)*60000;
       return {speed,trip,arrival,depart:arrival-trip.out*1000};
     }
@@ -81,7 +82,11 @@
     function transfer(entries) {
       const from = targetById(source), to = targetById(destination);
       if (source === destination || (!to && destination !== reserve)) throw Error('Bir varış hedefi seç.');
+      const heroPlayers=new Set();
       for (const [a, q] of entries) {
+        if(personal&&to&&to.orders.has(a.id))throw Error('Bu köy için hedefe ayrılmış bir gönderi var. Önce geri alıp yeniden seç.');
+        const config=modifiers.get(a.id)||{};
+        if(personal&&to&&config.hero){const key=String(a.kullanici_adi||'').toLocaleLowerCase('tr');if(heroPlayers.has(key))throw Error(a.kullanici_adi+' kahramanı aynı anda iki gönderiye ayrılamaz.');heroPlayers.add(key);for(const t of targets)for(const [id,existing] of t.settings){const other=armies.find(row=>row.id===id);if(existing.hero&&String(other?.kullanici_adi||'').toLocaleLowerCase('tr')===key)throw Error(a.kullanici_adi+' kahramanı başka bir gönderiye ayrılmış. Önce onu geri al.');}}
         const stock = quantity(a, source);
         if (!sum(q) || Object.entries(q).some(([k,n]) => !Number.isSafeInteger(n) || n < 0 || n > (stock[k] || 0)))
           throw Error('Ayıracağın miktarı eldeki asker sayısına göre gir.');
@@ -98,6 +103,7 @@
           const next = {...to.orders.get(a.id)};
           for (const [k,n] of Object.entries(q)) next[k] = (next[k] || 0) + n;
           to.orders.set(a.id, next);
+          if(personal)to.settings.set(a.id,{artefact:1,boots:1,left:4,mount:0,relation:'ally',hero:false,...modifiers.get(a.id)});
         }
       }
       selected.clear(); splitId = null;
@@ -113,19 +119,19 @@
         const x=journey(target,a,quantity(a,reserve)),y=journey(target,b,quantity(b,reserve));
         return ((x?.trip?.d??Infinity)-(y?.trip?.d??Infinity))*(distanceAscending?1:-1);
       });
-      const options=(key,values,current)=>`<select data-mod="${key}" data-army="${esc(current.id)}">${values.map(([v,label])=>`<option value="${v}" ${(modifiers.get(current.id)?.[key]??(key==='artefact'?1:0))===v?'selected':''}>${label}</option>`).join('')}</select>`;
+      const options=(key,values,current)=>`<select data-mod="${key}" data-army="${esc(current.id)}">${values.map(([v,label])=>`<option value="${v}" ${(modifiers.get(current.id)?.[key]??(key==='artefact'?1:personal&&key==='boots'?1:personal&&key==='left'?4:0))===v?'selected':''}>${label}</option>`).join('')}</select>`;
       const body=available.map(a=>{
         const q=quantity(a,reserve),u=combatUnits(a),trip=journey(target,a,q);
         const power=Math.round(u.reduce((n,v)=>n+(q[v.name]||0)*((v.di+v.dc)/2),0));
         const combat=combatUnits(a);
-        const troopCounts=combat.filter(v=>q[v.name]>0).map(v=>{const unitTrip=journey(target,a,{[v.name]:1});
+        const troopCounts=combat.filter(v=>q[v.name]>0).map(v=>{const unitTrip=journey(target,a,{[v.name]:1},personal?{artefact:1,ty:Number(a.turnuva_yeri)||0,boots:1,left:4,mount:0,relation:'ally',...modifiers.get(a.id),hero:false}:null);const heroTrip=personal?journey(target,a,{[v.name]:1},{artefact:1,ty:Number(a.turnuva_yeri)||0,boots:1,left:4,mount:0,relation:'ally',...modifiers.get(a.id),hero:true}):null;
           const amount=selectedUnits.get(a.id)?.get(v.name);
           const onTime=unitTrip.depart>Date.now();
-          return `<span class="dp-unit"><label><input type="checkbox" aria-label="${esc(v.name)} seç" data-unit-pick="${esc(a.id)}" data-unit-name="${esc(v.name)}" ${amount!==undefined||selected.has(a.id)?'checked':''}>${icon(v)}<b>${fmt(q[v.name])}</b></label><small class="${onTime?'dp-ontime':'dp-late'}">${core.duration(unitTrip.trip.out)}</small>${amount===undefined?'':`<input type="number" data-amount="${esc(a.id)}" data-name="${esc(v.name)}" aria-label="${esc(v.name)} adedi" min="1" max="${q[v.name]}" step="1" value="${esc(amount)}" style="width:9ch;height:30px">`}</span>`;}).join('');
-        return `<tr><td><input class="dp-check" type="checkbox" data-pick="${esc(a.id)}" ${selected.has(a.id)?'checked':''} aria-label="Ordunu seç"></td><td>${esc(a.kullanici_adi)}</td><td><span class="dp-village">🏠 ${esc(a.koy_adi)}</span><br><small class="dp-coord">(${a.x_koordinat}|${a.y_koordinat})</small></td><td>${fmt(power)}</td><td><div class="dp-units">${troopCounts||'—'}</div></td><td><input class="dp-ty" type="number" min="0" max="20" value="${Number(modifiers.get(a.id)?.ty??a.turnuva_yeri)||0}" data-mod="ty" data-army="${esc(a.id)}" aria-label="Bu plan için Turnuva Yeri"></td><td>${options('artefact',[[1,'1×'],[1.5,'1,5×'],[2,'2×']],a)}</td><td>${options('boots',[[0,'Yok'],[1,'%25'],[2,'%50'],[3,'%75']],a)}</td><td>${options('left',[[0,'Yok'],[4,'%15'],[5,'%20'],[6,'%25']],a)}</td><td>${trip?.trip?.d?.toFixed(1)||'—'}</td></tr>`;
+          return `<span class="dp-unit"><label><input type="checkbox" aria-label="${esc(v.name)} seç" data-unit-pick="${esc(a.id)}" data-unit-name="${esc(v.name)}" ${amount!==undefined||selected.has(a.id)?'checked':''}>${icon(v)}<b>${fmt(q[v.name])}</b></label><small style="${personal&&!modifiers.get(a.id)?.hero?'font-weight:900;text-decoration:underline':''}" class="${onTime?'dp-ontime':'dp-late'}">${personal?'Kahramansız: ':''}${core.duration(unitTrip.trip.out)}</small>${personal?`<small style="${modifiers.get(a.id)?.hero?'font-weight:900;text-decoration:underline':''}" class="${heroTrip.depart>Date.now()?'dp-ontime':'dp-late'}">Kahramanla: ${core.duration(heroTrip.trip.out)}</small>`:''}${amount===undefined?'':`<input type="number" data-amount="${esc(a.id)}" data-name="${esc(v.name)}" aria-label="${esc(v.name)} adedi" min="1" max="${q[v.name]}" step="1" value="${esc(amount)}" style="width:9ch;height:30px">`}</span>`;}).join('');
+        return `<tr><td><input class="dp-check" type="checkbox" data-pick="${esc(a.id)}" ${selected.has(a.id)?'checked':''} aria-label="Ordunu seç"></td><td>${esc(a.kullanici_adi)}</td><td><span class="dp-village">🏠 ${esc(a.koy_adi)}</span><br><small class="dp-coord">(${a.x_koordinat}|${a.y_koordinat})</small></td><td>${fmt(power)}</td><td><div class="dp-units">${troopCounts||'—'}</div></td><td><input class="dp-ty" type="number" min="0" max="20" value="${Number(modifiers.get(a.id)?.ty??a.turnuva_yeri)||0}" data-mod="ty" data-army="${esc(a.id)}" aria-label="Bu plan için Turnuva Yeri"></td><td>${options('artefact',[[1,'1×'],[1.5,'1,5×'],[2,'2×']],a)}</td>${personal?`<td colspan="2"><label><input type="checkbox" data-hero="${esc(a.id)}" ${modifiers.get(a.id)?.hero?'checked':''}> Kahraman eşlik ediyor</label><small>Oyun içindeki konumunu kontrol et</small><div>${options('boots',[[0,'Pabuç yok'],[1,'Pabuç %25'],[2,'Pabuç %50'],[3,'Pabuç %75']],a)} ${options('left',[[0,'Flama yok'],[4,'Birlik %15'],[5,'Birlik %20'],[6,'Birlik %25'],[1,'Kendi köyü %30'],[2,'Kendi köyü %40'],[3,'Kendi köyü %50']],a)} ${options('mount',[[0,'Yaya kahraman'],[1,'At 1'],[2,'At 2'],[3,'At 3']],a)}</div></td>`:`<td>${options('boots',[[0,'Yok'],[1,'%25'],[2,'%50'],[3,'%75']],a)}</td><td>${options('left',[[0,'Yok'],[4,'%15'],[5,'%20'],[6,'%25']],a)}</td>`}<td>${trip?.trip?.d?.toFixed(1)||'—'}</td></tr>`;
       }).join('');
       const assigned=[...target.orders].map(([id,q])=>{const a=roster.find(o=>o.id===id);return `<div class="dp-assigned"><span><strong>${esc(a?.kullanici_adi||'Oyuncu')}</strong> · ${esc(a?.koy_adi||'Köy')} <small>${fmt(sum(q))} asker</small></span>${button('unassign','Geri al',id)}</div>`}).join('');
-      return `<div class="dp-heading"><div><span class="dp-eyebrow">SAVUNMA ORGANİZASYONU</span><h2>Ordu seçimi</h2><p>Hedefi seç ve göndermek istediğin orduları ekle.</p></div><span class="dp-count">${target.orders.size} ordu ayrıldı</span></div><div class="dp-tiles">${choices}</div><div class="dp-table-scroll"><table class="defense-grid"><thead><tr><th>Seç</th><th>Oyuncu</th><th>Köy</th><th>Savunma gücü</th><th>Birlik · Varış süresi</th><th>TY</th><th>Tılsım</th><th>Pabuç</th><th>Flama</th><th><button type="button" data-action="distance-sort" class="dp-distance-heading">Mesafe <span aria-hidden="true">${distanceAscending?'↑':'↓'}</span></button></th></tr></thead><tbody>${body||'<tr><td colspan="10" class="dp-empty">Yedekte kullanılabilir savunma ordusu kalmadı. Seçili hedefe ayrılan ordular aşağıda görünüyor.</td></tr>'}</tbody></table></div>${assigned?'<section class="dp-assigned-list"><h3>Bu hedefe ayrılan ordular</h3>'+assigned+'</section>':''}<div class="row dp-actions">${button('assign','Seçilenleri hedefe ekle ('+selectionCount()+')')}${button('back','← Hedefler')}${button('review','İleri →')}</div>`;
+      return `<div class="dp-heading"><div><span class="dp-eyebrow">SAVUNMA ORGANİZASYONU</span><h2>Ordu seçimi</h2><p>Hedefi seç ve göndermek istediğin orduları ekle.</p></div><span class="dp-count">${target.orders.size} ordu ayrıldı</span></div><div class="dp-tiles">${choices}</div><div class="dp-table-scroll"><table class="defense-grid"><thead><tr><th>Seç</th><th>Oyuncu</th><th>Köy</th><th>Savunma gücü</th><th>Birlik · Varış süresi</th><th>TY</th><th>Tılsım</th>${personal?'<th colspan="2">Kahraman · Pabuç · Flama</th>':'<th>Pabuç</th><th>Flama</th>'}<th><button type="button" data-action="distance-sort" class="dp-distance-heading">Mesafe <span aria-hidden="true">${distanceAscending?'↑':'↓'}</span></button></th></tr></thead><tbody>${body||'<tr><td colspan="10" class="dp-empty">Yedekte kullanılabilir savunma ordusu kalmadı. Seçili hedefe ayrılan ordular aşağıda görünüyor.</td></tr>'}</tbody></table></div>${assigned?'<section class="dp-assigned-list"><h3>Bu hedefe ayrılan ordular</h3>'+assigned+'</section>':''}<div class="row dp-actions">${button('assign','Seçilenleri hedefe ekle ('+selectionCount()+')')}${button('back','← Hedefler')}${button('review','İleri →')}</div>`;
     }
     async function loadPlanned(){
       if(personal){const result=await db.from('operasyonlar').select('*').eq('world_id',world.id).eq('owner_id',userId).is('group_id',null).eq('saldiri_turu','Savunma').order('cikis_saati',{ascending:true});if(result.error)throw result.error;planned=result.data||[];}else planned=await call('grup_gorevleri_yetkili',{p_grup:group});
@@ -202,8 +208,9 @@
       if(el.hasAttribute('data-plan-name'))planName=el.value;
       if(el.hasAttribute('data-plan-filter')){planFilter=el.value;draw();return;}
       if(el.dataset.field){const card=el.closest('fieldset'),t=targets.find(v=>v.id===card.dataset.target);t[el.dataset.field]=el.value;const mapName=card.querySelector('.dp-map-name');if(mapName)mapName.textContent=map[coord(t)]?.slice(0,2).join(' · ')||'';const remain=card.querySelector('.dp-remaining');if(remain)remain.textContent=t.arrival?`Saldırıya kalan ${core.duration(Math.max(0,Math.floor((new Date(t.arrival)-Date.now())/1000)))}`:'';if(step===2)draw();}
+      if(el.hasAttribute('data-hero')){const a=roster.find(row=>String(row.id)===el.dataset.hero);modifiers.set(a.id,{artefact:1,boots:1,left:4,mount:0,ty:Number(a.turnuva_yeri)||0,...modifiers.get(a.id),hero:el.checked});draw();return;}
       if(el.dataset.mod==='ty')return;
-      if(el.dataset.mod){const a=roster.find(o=>String(o.id)===el.dataset.army);const mod=modifiers.get(a.id)||{artefact:1,boots:0,left:0,ty:Number(a.turnuva_yeri)||0};mod[el.dataset.mod]=Number(el.value);modifiers.set(a.id,mod);draw();}
+      if(el.dataset.mod){const a=roster.find(o=>String(o.id)===el.dataset.army);const mod=modifiers.get(a.id)||{artefact:1,boots:personal?1:0,left:personal?4:0,mount:0,ty:Number(a.turnuva_yeri)||0};mod[el.dataset.mod]=Number(el.value);if(el.dataset.mod==='left')mod.relation=mod.left>=1&&mod.left<=3?'own':'ally';modifiers.set(a.id,mod);draw();}
       if(el.dataset.amount){
         const a=roster.find(row=>String(row.id)===el.dataset.amount);
         selectedUnits.get(a.id).set(el.dataset.name,el.valueAsNumber);
@@ -231,7 +238,7 @@
       if(el.dataset.mod!=='ty')return;
       const a=roster.find(row=>String(row.id)===el.dataset.army);
       if(!el.value||!el.reportValidity()){draw();return;}
-      modifiers.set(a.id,{artefact:1,boots:0,left:0,...modifiers.get(a.id),ty:el.valueAsNumber});
+      modifiers.set(a.id,{artefact:1,boots:personal?1:0,left:personal?4:0,mount:0,...modifiers.get(a.id),ty:el.valueAsNumber});
       draw();
     };
     function checkTargets(){
@@ -247,8 +254,8 @@
           if(!j||(validateDeadline&&j.depart<=Date.now()))throw Error(a.koy_adi+' için çıkış zamanı geçti.');
           // grup_ordulari only returns owner IDs that are current group members;
           // manager-entered standalone armies have owner_id NULL and stay unassigned.
-          const flagLevel=Number(modifiers.get(a.id)?.left||0),flagLabel=flagLevel?`%${({4:15,5:20,6:25})[flagLevel]||0}`:'Yok';
-          return {atanan_uye_id:a.owner_id??null,gorev:{saldiran_oyuncu:a.kullanici_adi,saldiran_koordinat:'('+a.x_koordinat+'|'+a.y_koordinat+')',hedef_oyuncu:name(t),hedef_koordinat:'('+coord(t)+')',saldiri_turu:'Savunma',asker_hizi:String(j.speed),papuc:String(modifiers.get(a.id)?.boots||0),tilsim:String(modifiers.get(a.id)?.artefact||1)+'x',turnuva_yeri:modifiers.get(a.id)?.ty??a.turnuva_yeri??0,saldiri_sayisi:1,sure:core.duration(j.trip.out),cikis_saati:new Date(j.depart).toISOString(),varis_saati:new Date(j.arrival).toISOString(),oyuncu_notu:composition(q)+' · Flama: '+flagLabel+' · Saldırı varışı '+time(new Date(t.arrival))+' ('+t.margin+' dk pay)'+(t.note?' · '+t.note:'')}};
+          const settings=personal?(t.settings.get(a.id)||{}):(modifiers.get(a.id)||{});const flagLevel=Number(settings.hero===false?0:settings.left||0),flagLabel=flagLevel?`%${({1:30,2:40,3:50,4:15,5:20,6:25})[flagLevel]||0}`:'Yok';
+          return {atanan_uye_id:a.owner_id??null,gorev:{saldiran_oyuncu:a.kullanici_adi,saldiran_koordinat:'('+a.x_koordinat+'|'+a.y_koordinat+')',hedef_oyuncu:name(t),hedef_koordinat:'('+coord(t)+')',saldiri_turu:'Savunma',asker_hizi:String(j.speed),papuc:String(settings.hero===false?0:settings.boots||0),tilsim:String(settings.artefact||1)+'x',turnuva_yeri:settings.ty??a.turnuva_yeri??0,saldiri_sayisi:1,sure:core.duration(j.trip.out),cikis_saati:new Date(j.depart).toISOString(),varis_saati:new Date(j.arrival).toISOString(),oyuncu_notu:composition(q)+(personal?' · Kahraman: '+(settings.hero?'Var (binek: '+['Yaya','At 1','At 2','At 3'][settings.mount||0]+')':'Yok'):'')+' · Flama: '+flagLabel+' · Saldırı varışı '+time(new Date(t.arrival))+' ('+t.margin+' dk pay)'+(t.note?' · '+t.note:'')}};
         });
       });
     }
@@ -299,7 +306,7 @@
           case 'next':if(!checkTargets())return;if(!personal){busy=true;await loadPlanned();}changeSource(reserve);step=2;break;
           case 'bucket':changeSource(id);break;
           case 'target-select':destination=id;clearSelection();break;
-          case 'unassign':targetById(destination).orders.delete(a.id);clearSelection();break;
+          case 'unassign':targetById(destination).orders.delete(a.id);targetById(destination).settings.delete(a.id);clearSelection();break;
           case 'assign':{
             const assignments=new Map(roster.filter(o=>selected.has(o.id)).map(o=>[o,quantity(o,reserve)]));
             for(const [armyId,picks] of selectedUnits){

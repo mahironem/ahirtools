@@ -1169,3 +1169,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## 2026-12-13 — Hedef bazlı savunma özeti
 
 - Bireysel savunma özetinde her hedefin toplam, yaya ve atlı asker sayıları ile yayaya ve atlıya karşı temel savunma puanları gösteriliyor. Sayılar ayrılan birliklerden hesaplanıyor; görev listesi korunuyor.
+
+## 2026-12-13 — Bireysel savunmada kahraman
+
+- Kahraman gönderi bazında seçiliyor; pabuç, flama ve binek ayarları süre hesabına uygulanıyor. Kahramansız ve kahramanlı önizlemeler ve aynı oyuncunun birden çok gönderiye kahraman ayırmasını engelleyen kontrol eklendi.
+- Yerel uygulama tarayıcısında iki süre, varsayılan ekipman, kahraman ve birlik seçimi, hedefe ekleme ve özet ekranı görüldü. Kalıcı gönderi kaydı yapılmadı; daha önce kaydedilmiş planlardaki kahramanın kullanılabilirliği oyun içinden kontrol edilmelidir.
