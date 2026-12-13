@@ -1186,3 +1186,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## 2026-12-13 — Bireysel savunma tablosunda oyuncu ve köy
 
 - Oyuncu, koordinat ve köy bilgisi tek sütunda birleştirildi; flama seçimi için pabuç seçiminden alan ayrıldı.
+
+## 2026-12-13 — Bireysel ordu kahraman ekipmanları
+
+- Ordu ekleme ve düzenleme penceresine pabuç (%0/25/50/75) ve sancak (%0/15/20/25) seçimleri eklendi. Kişisel kaydın asker verisi alanında saklanır, ordu listesinde görünür ve bireysel savunma hesaplarına başlangıç değeri olur. Eski kayıtlarda %0 varsayılır.
+- Yerel uygulama içi tarayıcıda ordu sütunları ve %0 varsayılan giriş alanları görüldü. Kayıt yazma ve savunma akışı bu turda uçtan uca denenmedi; canlı dağıtım yapılmadı.

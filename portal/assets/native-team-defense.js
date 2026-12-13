@@ -17,6 +17,8 @@
     const core=window.AHIR_DISTANCE;
     const units=a=>(window.AHIR_TROOPS.tribes.find(t=>t.id===tribes[a.irk])?.units||[]).slice(0,10).map(u=>({...u,stock:count(a,u)})).filter(u=>u.stock>0);
     const combatUnits = a => units(a).filter(u => ['infantry','cavalry'].includes(u.type));
+    const savedBoots=a=>({0:0,25:1,50:2,75:3}[Number(a.asker_verileri?._hero_boots)]??0);
+    const savedStandard=a=>({0:0,15:4,20:5,25:6}[Number(a.asker_verileri?._hero_standard)]??0);
     let publishedStock = new Map(), planName='', planFilter='';
     function reservedKey(army) {
       return '(' + army.x_koordinat + '|' + army.y_koordinat + ')';
@@ -103,7 +105,7 @@
           const next = {...to.orders.get(a.id)};
           for (const [k,n] of Object.entries(q)) next[k] = (next[k] || 0) + n;
           to.orders.set(a.id, next);
-          if(personal){to.settings.set(a.id,{artefact:1,boots:1,left:4,relation:'ally',hero:false,...modifiers.get(a.id)});if(modifiers.get(a.id)?.hero){const player=String(a.kullanici_adi||'').toLocaleLowerCase('tr');for(const other of armies)if(String(other.kullanici_adi||'').toLocaleLowerCase('tr')===player&&modifiers.has(other.id))modifiers.set(other.id,{...modifiers.get(other.id),hero:false});}}
+          if(personal){to.settings.set(a.id,{artefact:1,boots:savedBoots(a),left:savedStandard(a),relation:'ally',hero:false,...modifiers.get(a.id)});if(modifiers.get(a.id)?.hero){const player=String(a.kullanici_adi||'').toLocaleLowerCase('tr');for(const other of armies)if(String(other.kullanici_adi||'').toLocaleLowerCase('tr')===player&&modifiers.has(other.id))modifiers.set(other.id,{...modifiers.get(other.id),hero:false});}}
         }
       }
       selected.clear(); splitId = null;
@@ -119,14 +121,14 @@
         const x=journey(target,a,quantity(a,reserve)),y=journey(target,b,quantity(b,reserve));
         return ((x?.trip?.d??Infinity)-(y?.trip?.d??Infinity))*(distanceAscending?1:-1);
       });
-      const options=(key,values,current)=>`<select data-mod="${key}" data-army="${esc(current.id)}">${values.map(([v,label])=>`<option value="${v}" ${(modifiers.get(current.id)?.[key]??(key==='artefact'?1:personal&&key==='boots'?1:personal&&key==='left'?4:0))===v?'selected':''}>${label}</option>`).join('')}</select>`;
+      const options=(key,values,current)=>`<select data-mod="${key}" data-army="${esc(current.id)}">${values.map(([v,label])=>`<option value="${v}" ${(modifiers.get(current.id)?.[key]??(key==='artefact'?1:personal&&key==='boots'?savedBoots(current):personal&&key==='left'?savedStandard(current):0))===v?'selected':''}>${label}</option>`).join('')}</select>`;
       const heroUsed=a=>targets.some(t=>[...t.settings].some(([id,settings])=>settings.hero&&String(armies.find(row=>row.id===id)?.kullanici_adi||'').toLocaleLowerCase('tr')===String(a.kullanici_adi||'').toLocaleLowerCase('tr')));
       const body=available.map(a=>{
         const used=personal&&heroUsed(a);
         const q=quantity(a,reserve),u=combatUnits(a),trip=journey(target,a,q);
         const power=Math.round(u.reduce((n,v)=>n+(q[v.name]||0)*((v.di+v.dc)/2),0));
         const combat=combatUnits(a);
-        const troopCounts=combat.filter(v=>q[v.name]>0).map(v=>{const unitTrip=journey(target,a,{[v.name]:1},personal?{artefact:1,ty:Number(a.turnuva_yeri)||0,boots:1,left:4,mount:0,relation:'ally',...modifiers.get(a.id),hero:false}:null);const heroTrip=personal?journey(target,a,{[v.name]:1},{artefact:1,ty:Number(a.turnuva_yeri)||0,boots:1,left:4,mount:0,relation:'ally',...modifiers.get(a.id),hero:true}):null;
+        const troopCounts=combat.filter(v=>q[v.name]>0).map(v=>{const unitTrip=journey(target,a,{[v.name]:1},personal?{artefact:1,ty:Number(a.turnuva_yeri)||0,boots:savedBoots(a),left:savedStandard(a),mount:0,relation:'ally',...modifiers.get(a.id),hero:false}:null);const heroTrip=personal?journey(target,a,{[v.name]:1},{artefact:1,ty:Number(a.turnuva_yeri)||0,boots:savedBoots(a),left:savedStandard(a),mount:0,relation:'ally',...modifiers.get(a.id),hero:true}):null;
           const amount=selectedUnits.get(a.id)?.get(v.name);
           const onTime=unitTrip.depart>Date.now();
           return `<span class="dp-unit"><label><input type="checkbox" aria-label="${esc(v.name)} seç" data-unit-pick="${esc(a.id)}" data-unit-name="${esc(v.name)}" ${amount!==undefined||selected.has(a.id)?'checked':''}>${icon(v)}<b>${fmt(q[v.name])}</b></label><small style="${personal&&!modifiers.get(a.id)?.hero?'font-weight:900;text-decoration:underline':''}" class="${onTime?'dp-ontime':'dp-late'}">${core.duration(unitTrip.trip.out)}</small>${personal&&modifiers.get(a.id)?.hero&&!used?`<small class="${heroTrip.depart>Date.now()?'dp-ontime':'dp-late'}">Kahramanla: ${core.duration(heroTrip.trip.out)}</small>`:''}${amount===undefined?'':`<input type="number" data-amount="${esc(a.id)}" data-name="${esc(v.name)}" aria-label="${esc(v.name)} adedi" min="1" max="${q[v.name]}" step="1" value="${esc(amount)}" style="width:9ch;height:30px">`}</span>`;}).join('');
@@ -210,9 +212,9 @@
       if(el.hasAttribute('data-plan-name'))planName=el.value;
       if(el.hasAttribute('data-plan-filter')){planFilter=el.value;draw();return;}
       if(el.dataset.field){const card=el.closest('fieldset'),t=targets.find(v=>v.id===card.dataset.target);t[el.dataset.field]=el.value;const mapName=card.querySelector('.dp-map-name');if(mapName)mapName.textContent=map[coord(t)]?.slice(0,2).join(' · ')||'';const remain=card.querySelector('.dp-remaining');if(remain)remain.textContent=t.arrival?`Saldırıya kalan ${core.duration(Math.max(0,Math.floor((new Date(t.arrival)-Date.now())/1000)))}`:'';if(step===2)draw();}
-      if(el.hasAttribute('data-hero')){const a=roster.find(row=>String(row.id)===el.dataset.hero);modifiers.set(a.id,{artefact:1,boots:1,left:4,mount:0,ty:Number(a.turnuva_yeri)||0,...modifiers.get(a.id),hero:el.checked});draw();return;}
+      if(el.hasAttribute('data-hero')){const a=roster.find(row=>String(row.id)===el.dataset.hero);modifiers.set(a.id,{artefact:1,boots:savedBoots(a),left:savedStandard(a),mount:0,ty:Number(a.turnuva_yeri)||0,...modifiers.get(a.id),hero:el.checked});draw();return;}
       if(el.dataset.mod==='ty')return;
-      if(el.dataset.mod){const a=roster.find(o=>String(o.id)===el.dataset.army);const mod=modifiers.get(a.id)||{artefact:1,boots:personal?1:0,left:personal?4:0,mount:0,ty:Number(a.turnuva_yeri)||0};mod[el.dataset.mod]=Number(el.value);if(el.dataset.mod==='left')mod.relation=mod.left>=1&&mod.left<=3?'own':'ally';modifiers.set(a.id,mod);draw();}
+      if(el.dataset.mod){const a=roster.find(o=>String(o.id)===el.dataset.army);const mod=modifiers.get(a.id)||{artefact:1,boots:personal?savedBoots(a):0,left:personal?savedStandard(a):0,mount:0,ty:Number(a.turnuva_yeri)||0};mod[el.dataset.mod]=Number(el.value);if(el.dataset.mod==='left')mod.relation=mod.left>=1&&mod.left<=3?'own':'ally';modifiers.set(a.id,mod);draw();}
       if(el.dataset.amount){
         const a=roster.find(row=>String(row.id)===el.dataset.amount);
         selectedUnits.get(a.id).set(el.dataset.name,el.valueAsNumber);
@@ -240,7 +242,7 @@
       if(el.dataset.mod!=='ty')return;
       const a=roster.find(row=>String(row.id)===el.dataset.army);
       if(!el.value||!el.reportValidity()){draw();return;}
-      modifiers.set(a.id,{artefact:1,boots:personal?1:0,left:personal?4:0,mount:0,...modifiers.get(a.id),ty:el.valueAsNumber});
+      modifiers.set(a.id,{artefact:1,boots:personal?savedBoots(a):0,left:personal?savedStandard(a):0,mount:0,...modifiers.get(a.id),ty:el.valueAsNumber});
       draw();
     };
     function checkTargets(){
