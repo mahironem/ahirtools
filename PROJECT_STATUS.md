@@ -1067,3 +1067,9 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Yetkisiz üyeler bu sayfada kendi ordularını düzenleyebilir; yetkili rol/ordu kontrolleri korunuyor. Planlama ve savunma ekranlarının yeni genişletilmiş ordu sonucundan kendi orduları paylaşılmamışsa etkilenmemesi için paylaşımlı/boş olmayan ordu filtresi eklendi.
 - Menü başlığı ve açıklaması güncellendi; Ekip Ruhu sayfalarında nav/app cache anahtarları yenilendi. `027_24` migration'ı ve paylaşım görünürlüğü SQL testi hazırlandı.
 - `node --check` (native-team.js, app.js, nav.js), `node --test` (9/9) ve `git diff --check` başarılı. Veritabanı CLI/oturumu bu ortamda bulunmadığı için SQL migration ve `sql/tests/027_10_ordu_paylasimi_ve_roller.sql` henüz çalıştırılmadı; canlı deploy yapılmadı.
+
+## 2026-12-13 — Operasyon Kurgu taşma düzeltmesi
+
+- Operasyon sayfasında içerik genişliğinin ana flex düzenini büyütmesi önlendi; tablo alanı kendi kapsayıcısında yatay kaydırılır hale getirildi.
+- Ekip modunda sonradan eklenen plan seçimi ve iptal düğmesine hücre genişliğine uyan dikey yerleşim verildi. Grup seçicisinin portal form teması ve genişlik kuralları tamamlandı.
+- İlgili CSS/JS cache anahtarları yenilendi. `node --check` (app.js, native-operation.js) ve `git diff --check` başarılı. Oturum girişsiz olduğundan yetkili sayfa tarayıcıda görsel olarak doğrulanamadı; canlı deploy yapılmadı.

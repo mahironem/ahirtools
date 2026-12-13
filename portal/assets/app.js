@@ -229,7 +229,7 @@
     accountContent=$("portal-account-content"),message=$("portal-account-message");
   let profileContent=$("portal-profile-content"),legacyLink=$("legacy-module-link"),armyModule=$("portal-army-module");
   const style=document.createElement("style");
-  style.textContent=".portal-account-form,.portal-world-list{display:grid;gap:12px}.portal-account-form label,.portal-world-list label{display:grid;gap:6px;font-size:12px;color:var(--muted)}.portal-account-form input,.portal-world-select{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:11px}.portal-account-form button:disabled,.portal-world-list button:disabled{opacity:.55;cursor:default}.portal-account-actions{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}.portal-account-detail{overflow-wrap:anywhere}#portal-account-message{margin-top:12px;color:var(--muted)}.portal-world-list p{margin:0}.portal-world-list button{justify-self:start}";
+  style.textContent=".portal-account-form,.portal-world-list{display:grid;gap:12px}.portal-account-form label,.portal-world-list label{display:grid;gap:6px;font-size:12px;color:var(--muted)}.portal-account-form input,.portal-account-form select,.portal-world-select{box-sizing:border-box;width:100%;max-width:100%;min-width:0;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:11px}.portal-account-form select option{background:var(--panel);color:var(--text)}.portal-account-form button:disabled,.portal-world-list button:disabled{opacity:.55;cursor:default}.portal-account-actions{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}.portal-account-detail{overflow-wrap:anywhere}#portal-account-message{margin-top:12px;color:var(--muted)}.portal-world-list p{margin:0}.portal-world-list button{justify-self:start}";
   document.head.appendChild(style);
 
   // Native portal module: one verified account/client and selected world.
@@ -244,7 +244,7 @@
     const kind=operation?"operation":rivals?"rivals":"army";
     if(!moduleLoads.has(kind))moduleLoads.set(kind,new Promise((resolve,reject)=>{
       const script=document.createElement("script");
-      script.src=operation?"/portal/assets/native-operation.js?v=5":rivals?"/portal/assets/native-rivals.js?v=1":"/portal/assets/native-army.js?v=43";
+      script.src=operation?"/portal/assets/native-operation.js?v=6":rivals?"/portal/assets/native-rivals.js?v=1":"/portal/assets/native-army.js?v=43";
       script.onload=()=>{const engine=operation?window.AhirNativeOperation:rivals?window.AhirNativeRivals:window.AhirNativeArmy;engine?resolve(engine):reject(Error("Modül yüklenemedi."));};
       script.onerror=()=>reject(Error("Modül yüklenemedi."));
       document.head.appendChild(script);
