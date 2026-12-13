@@ -2,6 +2,18 @@
 
 Son güncelleme: 2026-12-06 (Türkiye saati)
 
+## 2026-12-12 — Ekip Ruhu ordu paylaşım filtresi test DB'de uygulandı
+
+- `ahirtools-test` projesinde (`uugkawqalmdjovzgyrkn`) `grup_ordulari(uuid)` RPC'si `sql/027_24_ekip_ordu_gorunurlugu.sql` ile güncellendi. Her üye kendi ordularını; planlama yetkilisi ayrıca yalnızca paylaşılmış ve asker içeren grup ordularını görebilir.
+- Mevcut eski RPC tanımı görünürlük koşullarını karşılamıyordu. Migration sonrasında fonksiyon tanımı salt okunur sorguyla doğrulandı. `authenticated` için EXECUTE açık; `anon` ve `PUBLIC` için kapalı.
+- Ordu kayıtları değiştirilmedi veya silinmedi. Bu oturumda rol bazında canlı uygulama/RPC tarayıcı testi yapılmadı; SQL görünürlük test dosyası ayrıca çalıştırılmadı. Test ortamına uygulandı, canlı ortama deploy edilmedi.
+
+## 2026-12-13 — Ekip Ruhu arşiv silme özelliği hazırlandı
+
+- Ordu Arşivi'nde tekil geçmiş satırına silme düğmesi ve erişilebilir arşiv kayıtları için toplu silme eklendi. Her işlemde kayıt/scope sayısını, işlemin geri alınamayacağını ve güncel orduların korunacağını belirten onay çıkar.
+- `sql/027_25_ordu_arsivi_silme.sql` arşiv görünürlüğüyle aynı grup, paylaşım, üyelik ve yetki kapsamını denetleyen silme RPC'sini tanımlar. Üye kendi geçmişini; planlama yetkilisi grupta görünen paylaşılan geçmişi silebilir. Güncel ordu kayıtları silinmez.
+- JS sözdizimi ve `git diff --check` başarılı. Kullanıcı onayından sonra migration `ahirtools-test` (`uugkawqalmdjovzgyrkn`) ortamına uygulandı. Salt okunur doğrulamada fonksiyon mevcut, `authenticated` izni açık, `anon` ve `PUBLIC` izinleri kapalı. Uygularken hiçbir arşiv kaydı silinmedi; canlı deploy yapılmadı.
+
 ## 2026-12-11 — Savunma Organize ordu tablosu
 
 - Ordu seçimi tablosundaki dünya hızı seçimi kaldırıldı; hesaplama kayıtlı sunucu hızını kullanmaya devam ediyor.

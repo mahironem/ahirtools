@@ -316,8 +316,8 @@
           const target=document.createElement('div');content.replaceChildren(target);
           if(page==='p-ekip-ruhu-ordu-arsivi'){
             const history=await call('grup_ordu_gecmisi',{p_grup:group});if(!active||current!==version)return;
-            if(!window.AhirNativeTeamArchive)await loadModule('/portal/assets/native-team-archive.js?v=7');if(!active||current!==version)return;
-            window.AhirNativeTeamArchive.mount(target,history,rows,context.can_plan);return;
+            if(!window.AhirNativeTeamArchive)await loadModule('/portal/assets/native-team-archive.js?v=8');if(!active||current!==version)return;
+            window.AhirNativeTeamArchive.mount(target,history,rows,context.can_plan,{group,call});return;
           }
           const ownArmiesOnly=isOwnArmyPage;
           const armyPurpose=page==='p-ekip-ruhu-operasyon-kurgu'?'attack':page==='p-ekip-ruhu-savunma-organize'?'defense':null;
