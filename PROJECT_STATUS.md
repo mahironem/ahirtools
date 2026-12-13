@@ -1110,3 +1110,9 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Sol menüdeki Ana Sayfa bağlantısı kaldırıldı; logo ana sayfaya dönmeye devam ediyor. Üst gezinti alanındaki AhirTools kök yazısı gizlendi.
 - Her sayfada görünen AHIRTOOLS PLATFORM ve TEST / ÖNİZLEME etiketleri kaldırıldı. Diğer sayfalarda sayfa başlıkları korundu; ana sayfada gereksiz boş başlık alanı bırakılmadı.
 - app.js ve styles.css cache anahtarları portal HTML girişlerinde yenilendi. `node --check` (app.js) ve `git diff --check` başarılı; canlı deploy yapılmadı.
+
+## 2026-12-13 — Ana sayfa tanıtımı yenilendi
+
+- Tanıtım slaytları gerçek araç alanlarını ve kullanım faydalarını daha doğrudan anlatacak biçimde güncellendi; araçları keşfet ve Birlik Yönetimi bağlantıları eklendi.
+- Eski panel sayacı/metni kaldırıldı. Ana sayfa kartları yalnızca kullanıma açık alanları gösteriyor; özetler mevcut araç verilerinden dinamik hesaplanıyor. Alt bilgi de önizleme/test ifadeleri yerine ürün tanımını kullanıyor.
+- Yalnızca ana sayfanın app.js ve styles.css cache anahtarları yenilendi. `node --check` ve `git diff --check` başarılı; uygulama içi tarayıcıda içerik ve bağlantılar kontrol edildi, canlı deploy yapılmadı.

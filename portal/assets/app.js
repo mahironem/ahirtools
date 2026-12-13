@@ -39,32 +39,32 @@
     return '<div class="metric">' + ico(icon) + '<div class="metric-value">' + esc(val) + '</div><div class="metric-label">' + esc(label) + '</div></div>';
   }
   const homeSlides=[
-    {icon:"swords",label:"TRAVIAN İÇİN TEK PLATFORM",title:"Birliğin için <em>daha akıllı</em> bir merkez.",description:"Operasyonlarını planla, ordularını hazırla ve oyun içindeki kararlarını verilerle destekle. Travian araçları tek bir çalışma alanında."},
-    {icon:"shield",label:"SALDIRI VE SAVUNMA ORDULARI",title:"Ordunu <em>hesapla,</em> gücünü bil.",description:"Eğitim süresini, hammadde maliyetlerini ve ordu gücünü karşılaştır. Kabilene ve bonuslarına uygun orduyu planla."},
-    {icon:"crosshair",label:"MESAFE VE ASKER KİTLEME",title:"Her <em>saniye</em> önemli.",description:"Mesafeleri, varış saatlerini ve hız bonuslarını hesapla. Rakibin dönüşüne yönelik kilit zamanını belirle."},
-    {icon:"sprout",label:"SAATLİK ÜRETİM VE TARLALI KÖY GELİŞTİRME",title:"Her yatırımın <em>değerini</em> bil.",description:"Köyünün üretimini hesapla, vaha ve bina bonuslarını dene. En kısa geri dönüş süresine göre gelişim planını oluştur."},
-    {icon:"book-open",label:"TRAVIAN TABLOLARI",title:"Bilgi, <em>en güçlü</em> aracın.",description:"Askerleri, binaları, vahaları, kahramanı ve eşyalarını incele. İhtiyacın olan oyun verilerine tek yerden ulaş."},
-    {icon:"flag",label:"REİSLEME HESAPLAYICI",title:"Fetihlerini <em>planlayarak</em> ilerle.",description:"Reis sayısını, festival etkilerini ve saldırı dalgalarını karşılaştır; vatan sevgisindeki düşüşü ve tahmini fetih şansını hesapla."}
+    {icon:"swords",label:"TRAVIAN PLANLAMA ARAÇLARI",title:"Travian planlamanı <em>tek noktada</em> toparla.",description:"Ordunu hesapla, hedef ve varış saatini planla, köy gelişimini karşılaştır. Hesaplayıcılar, tablolar ve birlik yönetimi burada."},
+    {icon:"shield",label:"ORDU HESAPLAMA",title:"Gücünü yola çıkmadan <em>hesapla.</em>",description:"Saldırı ve savunma ordularını incele; asker sayılarını, bonusları ve hesaplama sonuçlarını karşılaştır."},
+    {icon:"crosshair",label:"HEDEF VE ZAMANLAMA",title:"Hedefine <em>doğru zamanda</em> ulaş.",description:"Mesafe, varış saati, hız bonusları ve asker kilitleme araçlarıyla operasyon zamanlamanı netleştir."},
+    {icon:"sprout",label:"KÖY GELİŞİMİ",title:"Üretimini ve gelişimini <em>karşılaştır.</em>",description:"Saatlik üretimi hesapla, tarlalı köy seçeneklerini dene ve gelişim kararlarını verilerle değerlendir."},
+    {icon:"book-open",label:"OYUN VERİLERİ",title:"İhtiyacın olan oyun verisi <em>elinin altında.</em>",description:"Asker, bina, vaha, kahraman ve eşya tablolarını tek bir yerde incele."},
+    {icon:"flag",label:"BİRLİK PLANLAMASI",title:"Bireysel yönetimden <em>ekip koordinasyonuna.</em>",description:"Orduları kaydet, paylaşımları düzenle, görevleri ve operasyon planlarını birlik içinde takip et."}
   ];
   function homeContent(){
     const sections=data.sections.map(s=>{
       const items=[...s.items,...s.subgroups.flatMap(g=>g.items)];
-      return {...s,available:items.filter(p=>p.status==="available").length,existing:items.filter(p=>p.status==="existing").length};
+      return {...s,available:items.filter(p=>p.status==="available").length};
     });
-    const available=sections.reduce((n,s)=>n+s.available,0),existing=sections.reduce((n,s)=>n+s.existing,0);
-    const cards=sections.map(s=>{
-      const count=s.available+s.existing;
-      const badge=count?'<span class="status-tag existing">'+count+' çalışan araç</span>':'<span class="status-tag planned">Geliştiriliyor</span>';
-      const note=s.existing?'<span class="home-card-note">'+s.existing+' araç eski panelde çalışıyor</span>':s.available?'<span class="home-card-note">Kullanıma hazır</span>':'<span class="home-card-note">0 çalışan araç</span>';
-      return '<a href="'+esc(s.path)+'" class="tool-card"><div class="tool-top">'+ico(s.icon)+badge+'</div><div class="tool-title">'+esc(s.title)+'</div><p>'+esc(s.description)+'</p>'+note+'<span class="tool-link">Sayfayı aç '+ico('arrow-up-right')+'</span></a>';
+    const activeSections=sections.filter(s=>s.available>0);
+    const available=activeSections.reduce((n,s)=>n+s.available,0);
+    const planningModes=data.sections.find(s=>s.title==="Birlik Yönetimi")?.subgroups.filter(g=>g.items.some(p=>p.status==="available")).length||0;
+    const cards=activeSections.map(s=>{
+      const badge='<span class="status-tag existing">'+s.available+' araç</span>';
+      return '<a href="'+esc(s.path)+'" class="tool-card"><div class="tool-top">'+ico(s.icon)+badge+'</div><div class="tool-title">'+esc(s.title)+'</div><p>'+esc(s.description)+'</p><span class="tool-link">Alanı görüntüle '+ico('arrow-up-right')+'</span></a>';
     }).join("");
     const first=homeSlides[0];
     return '<section class="hero home-hero" id="home-hero" aria-label="AhirTools tanıtımı" aria-roledescription="slayt gösterisi"><div class="hero-sheen"></div><div class="hero-copy" id="home-slide-copy" aria-live="off">'+
-      '<span class="eyebrow" id="home-slide-label">'+ico('sparkles')+' '+esc(first.label)+'</span><h1 id="home-slide-title">'+first.title+'</h1><p id="home-slide-description">'+esc(first.description)+'</p></div>'+
+      '<span class="eyebrow" id="home-slide-label">'+ico('sparkles')+' '+esc(first.label)+'</span><h1 id="home-slide-title">'+first.title+'</h1><p id="home-slide-description">'+esc(first.description)+'</p><div class="hero-actions home-hero-actions"><a class="button primary" href="#home-discover">Araçları keşfet '+ico('arrow-down')+'</a><a class="button subtle" href="/portal/birlik/">Birlik Yönetimi '+ico('arrow-right')+'</a></div></div>'+
       '<div class="hero-symbol" id="home-slide-symbol" aria-hidden="true">'+ico(first.icon)+'</div>'+
       '<div class="home-slide-controls"><div class="home-slide-dots" role="group" aria-label="Tanıtım slaytları">'+homeSlides.map((s,i)=>'<button type="button" data-home-slide="'+i+'" aria-label="'+(i+1)+'. slayt: '+esc(s.label)+'" aria-pressed="'+(i===0)+'"></button>').join("")+'</div><div class="home-slide-buttons"><button type="button" id="home-prev" aria-label="Önceki slayt">'+ico('chevron-left')+'</button><button type="button" id="home-pause" aria-label="Slaytları duraklat">'+ico('pause')+'</button><button type="button" id="home-next" aria-label="Sonraki slayt">'+ico('chevron-right')+'</button></div></div></section>'+
-      '<section class="metrics home-metrics">'+statCard('panels-top-left',sections.length,'Ana modül')+statCard('check-circle-2',available,'Portalda çalışan araç')+statCard('layers',existing,'Eski panelde çalışan araç')+'</section>'+
-      '<section class="section-block home-discover"><div class="section-title"><div><span class="eyebrow">KEŞFET</span><h2>İhtiyacın olan araçlar, tek platformda</h2></div><span class="subtle-text">Menüleri açarak tüm alt sayfaları görebilirsin.</span></div><div class="tools-grid home-tools-grid">'+cards+'</div></section>';
+      '<section class="metrics home-metrics">'+statCard('check-circle-2',available,'Kullanıma açık araç')+statCard('panels-top-left',activeSections.length,'Aktif araç alanı')+statCard('users-round',planningModes,'Bireysel ve ekip planlaması')+'</section>'+
+      '<section class="section-block home-discover" id="home-discover"><div class="section-title"><div><span class="eyebrow">BAŞLAYIN</span><h2>Kullanıma açık araç alanları</h2></div><span class="subtle-text">Hesapla, incele ve birlik operasyonlarını planla.</span></div><div class="tools-grid home-tools-grid">'+cards+'</div></section>';
   }
   function initHomeSlides(){
     const hero=document.getElementById("home-hero");if(!hero)return;
@@ -193,7 +193,7 @@
       '<div class="topbar-right"><button class="server-picker" id="server-picker" title="Oyun dünyası seç" aria-label="Oyun dünyası seç">'+ico('globe')+'<span id="portal-world-label">Sunucular yükleniyor</span>'+ico('chevron-down')+'</button>'+
       '<button class="icon-button theme-button" id="theme-toggle" title="Açık / koyu tema" aria-label="Temayı değiştir">'+ico('sun-moon')+'</button>'+
       '<button type="button" id="portal-account-button" class="profile-button" title="Hesap" aria-label="Hesap" disabled>'+ico('user-round')+'<span>Hesap</span></button></div></header>'+
-      '<main class="page-content">'+pageHeading()+pageContent()+'</main><footer class="site-footer"><span>© AhirTools · Yeni platform önizlemesi</span><span>Ortak oturum ve sunucu seçimi · Test ortamı</span></footer></div></div>' +
+      '<main class="page-content">'+pageHeading()+pageContent()+'</main><footer class="site-footer"><span>© AhirTools</span><span>Travian planlama ve analiz araçları</span></footer></div></div>' +
       '<div id="server-modal" class="server-modal" hidden><div class="server-dialog" role="dialog" aria-modal="true" aria-labelledby="server-title"><button class="close-dialog icon-button" id="server-close" aria-label="Kapat">'+ico('x')+'</button>'+
       '<div class="feature-icon">'+ico('globe')+'</div><h2 id="server-title">Oyun dünyası seçimi</h2><div id="portal-world-options" role="status">Sunucular yükleniyor...</div></div></div>'+
       '<div id="portal-account-modal" class="server-modal" hidden><div class="server-dialog" role="dialog" aria-modal="true" aria-labelledby="portal-account-title"><button class="close-dialog icon-button" id="portal-account-close" aria-label="Kapat">'+ico('x')+'</button><div class="feature-icon">'+ico('user-round')+'</div><h2 id="portal-account-title">AhirTools hesabı</h2><div id="portal-account-content"></div><p id="portal-account-message" role="status" aria-live="polite"></p></div></div>';
