@@ -1133,3 +1133,9 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Bireysel Ordular’daki ikon düğmeleri tek bir açılır seçim alanına dönüştürüldü; ikonlu Otomatik, Saldırı, Savunma ve Hibrit seçenekleri korunuyor. Otomatik sınıflandırma açıklaması seçimin altında kalıyor.
 - Seçim alanı Ekip Ruhu rol menüsüyle aynı kontrol biçiminde; yalnız bireysel `bireysel_ordu_turu` alanına yazıyor. İlgili asset önbellek sürümleri artırıldı.
 - Canlı deploy yapılmadı.
+
+## 2026-12-13 — Bireysel tür hücresi Ekip Ruhu tasarımıyla aynı
+
+- Tür hücresinde üstte etkin tür ikonları, altta yalnız Saldırı/Savunma/Hibrit açılır menüsü gösteriliyor. Otomatik seçeneği ve öneri/elle seçildi açıklamaları kaldırıldı; başlangıç türü asker gücünden hesaplanmaya devam ediyor.
+- İki ekran aynı seçenek üreticisini ve seçim kutusu CSS kurallarını kullanıyor. Bireysel kayıt tercihi kişisel alana yazılıyor; hata halinde menü kayıtlı türe geri dönüyor.
+- Uygulama içi tarayıcıda gerçek liste ve üç seçenek doğrulandı; JS sözdizimi ve diff kontrolü başarılı. Canlı deploy yapılmadı.

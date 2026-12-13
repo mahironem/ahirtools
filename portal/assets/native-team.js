@@ -326,7 +326,7 @@
           const armyPurpose=page==='p-ekip-ruhu-operasyon-kurgu'?'attack':page==='p-ekip-ruhu-savunma-organize'?'defense':null;
           const groupDb=groupScopedDb(group,ownArmiesOnly,armyPurpose,context.can_plan,sharedArmiesOnly);
           if(page==='p-ekip-ruhu-ordular'||isOwnArmyPage){
-            if(!window.AhirNativeArmy)await loadModule('/portal/assets/native-army.js?v=44');
+            if(!window.AhirNativeArmy)await loadModule('/portal/assets/native-army.js?v=47');
             if(!active||current!==version)return;
             let teamVillages=[];
             if(isVillageArmyEntry){
