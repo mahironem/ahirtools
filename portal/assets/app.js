@@ -14,7 +14,6 @@
   function menu() {
     const html = data.sections.map(s => {
       const selected = page.path.startsWith(s.path);
-      const main = '<a class="section-overview" href="' + esc(s.path) + '">Genel bakış</a>';
       let inside;
       if(s.subgroups.length){
         inside = s.subgroups.map(g => {
@@ -26,7 +25,7 @@
       } else inside = '<div class="nav-leaves">' + s.items.map(it => metaLink(it)).join('') + '</div>';
       return '<details class="nav-section"' + (selected ? ' open' : '') + '><summary>' +
         ico(s.icon) + '<span>' + esc(s.title) + '</span>' + ico('chevron-down','chevron') +
-        '</summary><div class="nav-section-content">' + main + inside + '</div></details>';
+        '</summary><div class="nav-section-content">' + inside + '</div></details>';
     }).join("");
     return '<nav aria-label="Ana menü"><a href="/portal/" class="home-nav' +
       (page.id === "home" ? ' active' : '') + '">' + ico('layout-dashboard') + '<span>Ana Sayfa</span></a>' +

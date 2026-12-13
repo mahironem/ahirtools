@@ -1088,3 +1088,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - Menü sırası Panelim, Görevlerim, Ordu Ekle, Ordular, Ordu Arşivi, Rakipler, Operasyon Kurgu ve Savunma Organize olacak şekilde iki gezinme tanımında da düzenlendi. Kullanıcının listesinde yer almayan Grup Üyeleri silinmeden listenin sonuna taşındı.
 - Paylaşılan nav önbellek anahtarı tüm portal HTML girişlerinde yenilendi. `node --check portal/assets/nav.js` ve `git diff --check` başarılı; canlı deploy yapılmadı.
+
+## 2026-12-13 — Menü altındaki Genel bakış bağlantıları kaldırıldı
+
+- Ortak portal kenar çubuğunda her bölüm başlığının altına otomatik eklenen `Genel bakış` bağlantısı kaldırıldı. Ana Sayfa ve bölüm altındaki araç bağlantıları korundu; kullanılmayan bağlantı stilleri temizlendi.
+- Değişiklik için app.js önbellek anahtarı portal HTML sayfalarında yenilendi. `node --check portal/assets/app.js` ve `git diff --check` başarılı; canlı deploy yapılmadı.

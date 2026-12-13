@@ -21,10 +21,10 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .brand strong{font-size:20px;letter-spacing:1.4px;line-height:1.1}.brand strong span{color:var(--accent)}
 .brand small{display:block;margin-top:5px;font-size:9px;letter-spacing:1.5px;font-weight:700;color:var(--muted2)}
 .sidebar-scroll{flex:1;overflow:auto;padding:19px 11px;scrollbar-color:var(--line) transparent;scrollbar-width:thin}
-.home-nav,.nav-section summary,.nav-subgroup summary,.nav-leaf,.footer-link,.section-overview{
+.home-nav,.nav-section summary,.nav-subgroup summary,.nav-leaf,.footer-link{
  display:flex;align-items:center;gap:10px;min-height:40px;padding:9px 12px;border-radius:9px;color:var(--muted);font-weight:600;transition:.18s}
 .home-nav svg,.nav-section summary svg,.nav-subgroup summary svg,.nav-leaf svg{height:16px;width:16px}
-.home-nav:hover,.nav-section summary:hover,.nav-subgroup summary:hover,.nav-leaf:hover,.footer-link:hover,.section-overview:hover{color:var(--text);background:var(--panel2)}
+.home-nav:hover,.nav-section summary:hover,.nav-subgroup summary:hover,.nav-leaf:hover,.footer-link:hover{color:var(--text);background:var(--panel2)}
 .home-nav.active,.nav-leaf.active{background:var(--accentbg);color:var(--accent)}
 .nav-section-heading{font-size:10px;letter-spacing:1.6px;font-weight:800;color:var(--muted2);padding:22px 13px 9px}
 .nav-section{margin:3px 0}.nav-section summary,.nav-subgroup summary{list-style:none;cursor:pointer}
@@ -33,7 +33,6 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .nav-section summary .chevron,.nav-subgroup summary .chevron{width:13px;height:13px;transition:transform .2s}
 .nav-section[open]>summary .chevron,.nav-subgroup[open]>summary .chevron{transform:rotate(180deg)}
 .nav-section[open]>summary{color:var(--text)}.nav-section-content{margin:2px 0 9px 14px;border-left:1px solid var(--line);padding-left:8px}
-.nav-section-content .section-overview{font-size:12px;min-height:30px;padding:6px 12px}
 .nav-subgroup{margin:2px 0}.nav-subgroup summary{font-size:12px;min-height:33px;padding:7px 10px}
 .nav-leaves{display:flex;flex-direction:column;gap:2px}.nav-leaf{font-size:12px;font-weight:500;padding:7px 9px;min-height:33px;gap:9px}
 .nav-leaf svg{width:14px;height:14px}.status-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex:none}
@@ -174,7 +173,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 html[data-theme=light]{--muted:#4e6077;--muted2:#536780;--accent:#087d65}
 body{font-size:14px}
 .home-nav,.nav-section summary{font-size:15px}
-.nav-leaf,.nav-subgroup summary,.nav-section-content .section-overview,.footer-link,.preview-mark{font-size:14px;line-height:1.4}
+.nav-leaf,.nav-subgroup summary,.footer-link,.preview-mark{font-size:14px;line-height:1.4}
 .nav-leaf{min-height:35px}
 .nav-section-heading{font-size:12px}
 .top-breadcrumbs{font-size:14px}
