@@ -1126,4 +1126,4 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - Bireysel Ordular satırında otomatik tür sınıflandırması yanında kullanıcı seçimi eklendi: otomatik, saldırı, savunma ve hibrit. Seçim ikonlu ve ekran okuyucu etiketli; kişisel filtreden seçili türe göre listeleme sürüyor.
 - Tercih `ordular.bireysel_ordu_turu` alanında saklanıyor. Yeni `027_27_bireysel_ordu_turu.sql` migration'ı yalnız grup dışı kayıtlarda bu alanı kabul edecek şekilde sınırlandırıyor; Ekip Ruhu rol alanları ve RPC'leri değiştirilmedi.
-- `node --check` ve `git diff --check` başarılı. Bu ortamda doğrulanmış Supabase DB bağlantısı olmadığından migration uygulanmadı; arayüzde seçimin kalıcı olması için test DB'ye uygulanması gerekiyor. Canlı deploy yapılmadı.
+- `node --check` ve `git diff --check` başarılı. Migration doğrulanmış `ahirtools-test` projesine uygulandı ve kontrol edildi: kolon/kısıt mevcut, `authenticated` için SELECT/INSERT/UPDATE yetkileri açık, grup kayıtlarında kişisel override sayısı 0. Canlı deploy yapılmadı; girişli uygulama oturumu bulunmadığından gerçek kullanıcı akışı bu turda tarayıcıdan test edilemedi.
