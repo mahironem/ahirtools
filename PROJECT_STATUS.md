@@ -14,6 +14,12 @@ Son güncelleme: 2026-12-06 (Türkiye saati)
 - `sql/027_25_ordu_arsivi_silme.sql` arşiv görünürlüğüyle aynı grup, paylaşım, üyelik ve yetki kapsamını denetleyen silme RPC'sini tanımlar. Üye kendi geçmişini; planlama yetkilisi grupta görünen paylaşılan geçmişi silebilir. Güncel ordu kayıtları silinmez.
 - JS sözdizimi ve `git diff --check` başarılı. Kullanıcı onayından sonra migration `ahirtools-test` (`uugkawqalmdjovzgyrkn`) ortamına uygulandı. Salt okunur doğrulamada fonksiyon mevcut, `authenticated` izni açık, `anon` ve `PUBLIC` izinleri kapalı. Uygularken hiçbir arşiv kaydı silinmedi; canlı deploy yapılmadı.
 
+## 2026-12-13 — Ekip Ruhu ordu listeleri yalnız paylaşılanları gösteriyor
+
+- Ürün kuralı netleştirildi: `Ordularım` tüm rollerde yalnız kullanıcının kendi paylaşılan ordularını; `Ordular` üye için kendi paylaşılan, planlama yetkilisi için gruptaki paylaşılan orduları gösterir. `Ordu Ekle` sahibi paylaşımı yönetebilsin diye kendi paylaşılmamış kayıtlarını göstermeyi sürdürür.
+- `027_26_ekip_ordu_listeleri_paylasim_filtresi.sql` test DB'ye uygulandı. `grup_ordulari` artık paylaşılmamış satırları döndürmüyor; `grup_ordularim_paylasilan` yalnız hesabın kendi paylaşılan satırlarını döndürüyor. Her iki RPC'nin `authenticated` izni açık ve `anon` izni kapalı olarak doğrulandı.
+- Native portal bu RPC'leri sayfa kapsamına göre kullanıyor; Ekip Ruhu sayfalarının JS cache anahtarları yenilendi. Paylaşım/rol SQL testindeki beklentiler yeni kurala göre güncellendi; test çalıştırılmadı. `node --check` ve `git diff --check` başarılı. Yerel tarayıcı oturumu girişsiz olduğundan hesaplı uçtan uca ekran testi yapılmadı. Kayıtlara dokunulmadı; canlı deploy yok.
+
 ## 2026-12-11 — Savunma Organize ordu tablosu
 
 - Ordu seçimi tablosundaki dünya hızı seçimi kaldırıldı; hesaplama kayıtlı sunucu hızını kullanmaya devam ediyor.

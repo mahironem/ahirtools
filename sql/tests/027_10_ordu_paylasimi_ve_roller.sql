@@ -35,6 +35,7 @@ BEGIN
   IF has_function_privilege('anon','public.grup_ordusu_paylasim_degistir(uuid,bigint,boolean)','EXECUTE')
     OR has_function_privilege('anon','public.grup_ordusu_rol_uye(uuid,bigint,boolean,boolean)','EXECUTE')
     OR has_function_privilege('anon','public.grup_ordusu_rol_yonetici(uuid,bigint,boolean,boolean)','EXECUTE')
+    OR has_function_privilege('anon','public.grup_ordularim_paylasilan(uuid)','EXECUTE')
     OR has_table_privilege('authenticated','public.ekip_ordu_birim_istatistikleri','SELECT') THEN RAISE EXCEPTION 'Ordu paylaşım izinleri fazla açık'; END IF;
 
   PERFORM set_config('request.jwt.claim.sub',m::text,true);
@@ -42,6 +43,11 @@ BEGIN
   attack_id:=public.grup_ordusu_kaydet(g,NULL,jsonb_build_object('kullanici_adi','sahte','koy_adi','sahte','x_koordinat',10,'y_koordinat',10,'irk','Roma','asker_verileri',jsonb_build_object('Emperyan',10)));
   defense_id:=public.grup_ordusu_kaydet(g,NULL,jsonb_build_object('kullanici_adi','sahte','koy_adi','sahte','x_koordinat',11,'y_koordinat',10,'irk','Roma','asker_verileri',jsonb_build_object('Pretoryan',10)));
   zero_id:=public.grup_ordusu_kaydet(g,NULL,jsonb_build_object('kullanici_adi','sahte','koy_adi','sahte','x_koordinat',12,'y_koordinat',10,'irk','Roma','asker_verileri',jsonb_build_object('Emperyan',0,'_birlik','123','_kp','YOK')));
+  IF EXISTS(SELECT FROM public.grup_ordulari(g)) OR EXISTS(SELECT FROM public.grup_ordularim_paylasilan(g))
+    THEN RAISE EXCEPTION 'Paylaşılmamış ordular liste RPC’lerinde göründü'; END IF;
+  PERFORM public.grup_ordusu_paylasim_degistir(g,attack_id,true);
+  PERFORM public.grup_ordusu_paylasim_degistir(g,defense_id,true);
+  PERFORM public.grup_ordusu_paylasim_degistir(g,zero_id,true);
   IF (SELECT ekip_auto_saldiri FROM public.grup_ordulari(g) WHERE id=attack_id) IS DISTINCT FROM true
     OR (SELECT ekip_auto_savunma FROM public.grup_ordulari(g) WHERE id=attack_id) IS DISTINCT FROM false
     OR (SELECT ekip_auto_savunma FROM public.grup_ordulari(g) WHERE id=defense_id) IS DISTINCT FROM true
@@ -55,8 +61,8 @@ BEGIN
   PERFORM public.grup_ordusu_paylasim_degistir(g,defense_id,true);
   PERFORM public.grup_ordusu_paylasim_degistir(g,zero_id,true);
   PERFORM set_config('request.jwt.claim.sub',a::text,true);
-  IF (SELECT count(*) FROM public.grup_ordulari(g))<>2 OR EXISTS(SELECT FROM public.grup_ordulari(g) WHERE id=zero_id)
-    THEN RAISE EXCEPTION 'Yöneticiye yalnız paylaşılmış, dolu ordular gösterilmeliydi'; END IF;
+  IF (SELECT count(*) FROM public.grup_ordulari(g))<>3 OR NOT EXISTS(SELECT FROM public.grup_ordulari(g) WHERE id=zero_id)
+    THEN RAISE EXCEPTION 'Yetkiliye paylaşılmış tüm grup orduları gösterilmeliydi'; END IF;
 
   PERFORM public.grup_ordusu_rol_yonetici(g,attack_id,true,true);
   PERFORM set_config('request.jwt.claim.sub',m::text,true);
@@ -72,9 +78,10 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub',a::text,true);
   PERFORM public.grup_planlama_izni_ver(g,m,true);
   PERFORM set_config('request.jwt.claim.sub',m::text,true);
-  IF (SELECT count(*) FROM public.grup_ordularim(g))<>3 OR (SELECT count(*) FROM public.grup_ordulari(g))<>3
+  IF (SELECT count(*) FROM public.grup_ordularim(g))<>3 OR (SELECT count(*) FROM public.grup_ordularim_paylasilan(g))<>3
+    OR (SELECT count(*) FROM public.grup_ordulari(g))<>3
     OR EXISTS(SELECT FROM public.grup_ordulari(g) WHERE id=current_setting('ahir.private_id')::bigint)
-    THEN RAISE EXCEPTION 'Planlayıcı üye kendi tüm ordularını veya yalnız paylaşılan grup ordularını göremedi'; END IF;
+    THEN RAISE EXCEPTION 'Planlayıcı üye kendi ve paylaşılan grup ordularını doğru göremedi'; END IF;
   PERFORM set_config('request.jwt.claim.sub',a::text,true);
   IF (SELECT ekip_uye_savunma FROM public.grup_ordulari(g) WHERE id=attack_id) IS DISTINCT FROM true THEN RAISE EXCEPTION 'Üye rol tercihi kaydedilmedi'; END IF;
 
@@ -86,7 +93,10 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub',a::text,true);
   IF EXISTS(SELECT FROM public.grup_ordulari(g) WHERE id=attack_id) THEN RAISE EXCEPTION 'Paylaşımı kapatılan ordu yöneticiye görünmeye devam etti'; END IF;
   PERFORM set_config('request.jwt.claim.sub',m::text,true);
-  IF NOT EXISTS(SELECT FROM public.grup_ordulari(g) WHERE id=attack_id) THEN RAISE EXCEPTION 'Planlayıcı kendi paylaşılmayan ordusunu göremedi'; END IF;
+  IF EXISTS(SELECT FROM public.grup_ordulari(g) WHERE id=attack_id)
+    OR EXISTS(SELECT FROM public.grup_ordularim_paylasilan(g) WHERE id=attack_id)
+    OR NOT EXISTS(SELECT FROM public.grup_ordularim(g) WHERE id=attack_id)
+    THEN RAISE EXCEPTION 'Paylaşım kapanınca yalnız arşiv/listeden gizlenmeli; ordu kaydı korunmalı'; END IF;
   BEGIN PERFORM public.grup_gorevi_olustur(g,m,payload); RAISE EXCEPTION 'Paylaşılmayan orduya yeni görev atandı';
     EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END $$;

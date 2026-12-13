@@ -12,7 +12,7 @@
     const call = async (name, args) => { const r = await db.rpc(name,args); if (r.error) throw r.error; return r.data; };
     function message(text) { const p=root.querySelector('[data-message]'); if(p) p.textContent=text; }
     async function loadModule(src){return new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>reject(Error('Planner module failed to load'));document.head.appendChild(script);});}
-    function groupScopedDb(groupId,ownArmiesOnly=false,armyPurpose=null,canPlan=false){
+    function groupScopedDb(groupId,ownArmiesOnly=false,armyPurpose=null,canPlan=false,sharedArmiesOnly=false){
       const rpc=async(name,args)=>{const result=await db.rpc(name,args);if(result.error)throw result.error;return result.data;};
       const assigneeFor=task=>{
         const c=String(task.saldiran_koordinat||'').match(/\(?\s*(-?\d+)\s*\|\s*(-?\d+)\s*\)?/);
@@ -31,7 +31,8 @@
             if(state.action==='select'){
               const fn={ordular:'grup_ordulari',rakipler:'grup_rakipleri',operasyonlar:'grup_gorevleri_yetkili'}[table];
               if(!fn)throw Error('Unsupported group data source.');
-              result=await rpc(table==='ordular'&&ownArmiesOnly?'grup_ordularim':fn,{p_grup:groupId});
+              const ownArmyRpc=sharedArmiesOnly?'grup_ordularim_paylasilan':'grup_ordularim';
+              result=await rpc(table==='ordular'&&ownArmiesOnly?ownArmyRpc:fn,{p_grup:groupId});
               let data=Array.isArray(result)?result:[];
               if(table==='ordular'&&ownArmiesOnly)data=data.filter(r=>r.owner_id===account.id);
               if(table==='ordular'&&armyPurpose)data=data.filter(r=>r.ekip_paylasimi&&Object.entries(r.asker_verileri||{}).some(([key,value])=>!['_birlik','_kp'].includes(key)&&/^\d+$/.test(String(value))&&Number(value)>0)&&Boolean(armyPurpose==='attack'?(r.ekip_yonetici_saldiri??r.ekip_uye_saldiri??r.ekip_auto_saldiri):(r.ekip_yonetici_savunma??r.ekip_uye_savunma??r.ekip_auto_savunma)));
@@ -304,9 +305,11 @@
         if(!context.can_plan && ['p-ekip-ruhu-rakipler','p-ekip-ruhu-operasyon-kurgu','p-ekip-ruhu-savunma-organize'].includes(page)){
           content.innerHTML='<p>Grup planlama yetkisi gerekli.</p>';return;
         }
-        rows=await call('grup_ordulari',{p_grup:group});if(!active||current!==version)return;
         const isOwnArmyPage=['p-ekip-ruhu-ordu-ekle','p-ekip-ruhu-ordularim'].includes(page);
         const isVillageArmyEntry=page==='p-ekip-ruhu-ordu-ekle';
+        const sharedArmiesOnly=page==='p-ekip-ruhu-ordularim';
+        const listRpc=sharedArmiesOnly?'grup_ordularim_paylasilan':isVillageArmyEntry?'grup_ordularim':'grup_ordulari';
+        rows=await call(listRpc,{p_grup:group});if(!active||current!==version)return;
         if(page==='p-ekip-ruhu-savunma-organize'){
           const target=document.createElement('div');content.replaceChildren(target);
           if(!window.AhirNativeDefensePlan)await loadModule('/portal/assets/native-team-defense.js?v=18');if(!active||current!==version)return;
@@ -321,7 +324,7 @@
           }
           const ownArmiesOnly=isOwnArmyPage;
           const armyPurpose=page==='p-ekip-ruhu-operasyon-kurgu'?'attack':page==='p-ekip-ruhu-savunma-organize'?'defense':null;
-          const groupDb=groupScopedDb(group,ownArmiesOnly,armyPurpose,context.can_plan);
+          const groupDb=groupScopedDb(group,ownArmiesOnly,armyPurpose,context.can_plan,sharedArmiesOnly);
           if(page==='p-ekip-ruhu-ordular'||isOwnArmyPage){
             if(!window.AhirNativeArmy)await loadModule('/portal/assets/native-army.js?v=43');
             if(!active||current!==version)return;
