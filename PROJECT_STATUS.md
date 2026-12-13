@@ -1144,3 +1144,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - Bireysel Ordu Ekle penceresi Ekip Ruhu ile aynı kabile asker verisini kullanıyor. Koordinattan belirlenen kabileye ait on birlik ve asker ikonları gösteriliyor; mevcut modal düzeni ve bireysel kayıt akışı korunuyor.
 - Yerel uygulama tarayıcısında Galya için on ikonlu asker girişi ve pencere düzeni görüldü. Canlı dağıtım yapılmadı.
+
+## 2026-12-13 — Bireysel arşiv ordu kartları sadeleştirildi
+
+- Güncel ordu kartlarında asker adları yerine ikonlar gösteriliyor; adlar erişilebilir etiket ve ipucunda korunuyor. Kart ve asker tablosu küçültüldü. Canlı dağıtım yapılmadı.
