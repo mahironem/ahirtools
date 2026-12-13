@@ -1161,3 +1161,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - Kişisel dünyadaki savunma ve hibrit ordularla çoklu hedef, mesafeye göre liste ve birlik bazında hedefe ayırma aşamaları eklendi. Seçimler geçici tutuluyor; sonuç ve yayımlama aşaması sonraki tasarıma bırakıldı.
 - Yerel uygulama tarayıcısında hedef girişi ve ordu seçim aşamasına geçiş görüldü. Hesapta uygun savunma ordusu bulunmadığından birlik seçme ve dağıtım gerçek kayıtla doğrulanmadı. Canlıya dağıtılmadı.
+
+## 2026-12-13 — Bireysel savunma özeti ve liste
+
+- Hedef ve oyuncu bazlı özet, dağıtıma dönüş, kişi bazlı metin/görsel kopyalama ve kişisel operasyonlar tablosuna savunma planı kaydı eklendi. Planlar seçili dünya ve hesapla sınırlandırılıyor. Kod sözdizimi kontrol edildi; gerçek savunma ordusu bulunmadığı için kayıt ve paylaşım akışı uçtan uca doğrulanmadı. Canlı deploy yapılmadı.
