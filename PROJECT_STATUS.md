@@ -1182,3 +1182,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## 2026-12-13 — Bireysel savunma seçim tablosu
 
 - Savunma gücü sütunu bireysel seçim tablosundan kaldırıldı; kahraman pabuç ve flama ayarları dar etiketli iki seçimle yan yana düzenlendi.
+
+## 2026-12-13 — Bireysel savunma tablosunda oyuncu ve köy
+
+- Oyuncu, koordinat ve köy bilgisi tek sütunda birleştirildi; flama seçimi için pabuç seçiminden alan ayrıldı.
