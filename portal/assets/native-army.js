@@ -1069,8 +1069,9 @@ function guvenliMetin(metin) {
  function refreshPlayerList(query=''){
    if(tab!=='arsiv'||!alive)return;
    const q=query.trim().toLocaleLowerCase('tr');
-   const names=playerNames().filter(n=>!q||n.toLocaleLowerCase('tr').includes(q));
+   const names=playerNames().filter(n=>q.length>=2&&n.toLocaleLowerCase('tr').includes(q));
    replaceOptions(pt('pt-player-select'),names,trackedPlayer,'Oyuncu seçin…');
+   pt('pt-player-select').hidden=q.length<2||!names.length;
  }
  function archivePlayerRows(){
    const all=state.tumArsivKayitlari;
@@ -1159,13 +1160,15 @@ function guvenliMetin(metin) {
  }
  function initPlayerTracking(){
    if(tab!=='arsiv')return;
-   pt('pt-player').addEventListener('input',()=>refreshPlayerList(pt('pt-player').value));
-   pt('pt-player-select').addEventListener('change',()=>{const value=pt('pt-player-select').value;if(value&&!choosePlayer(value))refreshPlayerList();});
+   pt('pt-player').addEventListener('input',()=>{pt('pt-message').textContent='';refreshPlayerList(pt('pt-player').value);});
+   pt('pt-player-select').addEventListener('change',()=>{const value=pt('pt-player-select').value;if(value)choosePlayer(value);});
    pt('pt-search').addEventListener('submit',e=>{
-     e.preventDefault();const typed=pt('pt-player').value.trim();if(!typed)return;
-     const names=playerNames(),exact=names.find(n=>n.toLocaleLowerCase('tr')===typed.toLocaleLowerCase('tr'));
-     const matches=names.filter(n=>n.toLocaleLowerCase('tr').includes(typed.toLocaleLowerCase('tr')));
-     if(exact)choosePlayer(exact);else if(matches.length===1)choosePlayer(matches[0]);else if(matches.length>1){pt('pt-message').textContent='Birden fazla oyuncu bulundu. Açılır menüden seç.';pt('pt-player-select').focus();}else choosePlayer(typed);
+     e.preventDefault();const typed=pt('pt-player').value.trim();if(typed.length<2){pt('pt-message').textContent='Oyuncu önerileri için en az iki karakter yaz.';return;}
+     const selected=pt('pt-player-select').value;
+     if(selected&&playerNames().includes(selected)){choosePlayer(selected);return;}
+     const matches=playerNames().filter(n=>n.toLocaleLowerCase('tr').includes(typed.toLocaleLowerCase('tr')));
+     pt('pt-message').textContent=matches.length?'Oyuncuyu arşiv kayıtları arasından açılır listeden seç.':'Bu adla eşleşen arşiv kaydı bulunamadı.';
+     if(matches.length)pt('pt-player-select').focus();
    });
    pt('pt-clear').addEventListener('click',()=>choosePlayer(null));
    pt('pt-older-notes').addEventListener('click',()=>loadPlayerTracking(true));
