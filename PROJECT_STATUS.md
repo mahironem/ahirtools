@@ -1073,3 +1073,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Operasyon sayfasında içerik genişliğinin ana flex düzenini büyütmesi önlendi; tablo alanı kendi kapsayıcısında yatay kaydırılır hale getirildi.
 - Ekip modunda sonradan eklenen plan seçimi ve iptal düğmesine hücre genişliğine uyan dikey yerleşim verildi. Grup seçicisinin portal form teması ve genişlik kuralları tamamlandı.
 - İlgili CSS/JS cache anahtarları yenilendi. `node --check` (app.js, native-operation.js) ve `git diff --check` başarılı. Oturum girişsiz olduğundan yetkili sayfa tarayıcıda görsel olarak doğrulanamadı; canlı deploy yapılmadı.
+
+## 2026-12-13 — Operasyon listesi başlıkları ve filtreleri
+
+- Plan seçimi ve iptal kontrolleri ilk sütunda "Saldıran" başlığının altına ayrılmış, dar bir yerleşime alındı. Tablo genişliği sütun içeriklerini koruyor; ekranı aşan kısım kendi yatay kaydırma alanında kalıyor.
+- Operasyon modülü önbellek anahtarı `v=7` olarak yenilendi. `node --check` ve `git diff --check` başarılı. Giriş gerektiren yerel sayfada gerçek verili tablo görsel olarak doğrulanamadı; canlı deploy yapılmadı.
