@@ -1083,3 +1083,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - `Ordularım` kaldırılarak menü kayıtları temizlendi; korunan `Ordular` sayfasına eski `/ordularim/` bağlantıları yönlendiriliyor.
 - Gezinme dosyası önbellek anahtarı tüm portal HTML girişlerinde yenilendi. Ordu kayıtlarına, RPC'lere ve erişim kurallarına dokunulmadı. `node --check portal/assets/nav.js` ve `git diff --check` başarılı; canlı deploy yapılmadı.
+
+## 2026-12-13 — Ekip Ruhu menü sırası güncellendi
+
+- Menü sırası Panelim, Görevlerim, Ordu Ekle, Ordular, Ordu Arşivi, Rakipler, Operasyon Kurgu ve Savunma Organize olacak şekilde iki gezinme tanımında da düzenlendi. Kullanıcının listesinde yer almayan Grup Üyeleri silinmeden listenin sonuna taşındı.
+- Paylaşılan nav önbellek anahtarı tüm portal HTML girişlerinde yenilendi. `node --check portal/assets/nav.js` ve `git diff --check` başarılı; canlı deploy yapılmadı.

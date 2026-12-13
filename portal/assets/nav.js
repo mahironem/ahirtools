@@ -85,27 +85,6 @@ window.AHIR_PORTAL = {
               "status": "available"
             },
             {
-              "id": "p-ekip-ruhu-ordu-ekle",
-              "path": "/portal/birlik/ekip-ruhu/ordu-ekle/",
-              "title": "Ordu Ekle",
-              "icon": "circle-plus",
-              "status": "available"
-            },
-            {
-              "id": "p-ekip-ruhu-birlik-uyeleri",
-              "path": "/portal/birlik/ekip-ruhu/birlik-uyeleri/",
-              "title": "Grup Üyeleri",
-              "icon": "users",
-              "status": "available"
-            },
-            {
-              "id": "p-ekip-ruhu-ordu-arsivi",
-              "path": "/portal/birlik/ekip-ruhu/ordu-arsivi/",
-              "title": "Ordu Arşivi",
-              "icon": "archive",
-              "status": "available"
-            },
-            {
               "id": "p-ekip-ruhu-gorevlerim",
               "path": "/portal/birlik/ekip-ruhu/gorevlerim/",
               "title": "Görevlerim",
@@ -113,10 +92,24 @@ window.AHIR_PORTAL = {
               "status": "available"
             },
             {
+              "id": "p-ekip-ruhu-ordu-ekle",
+              "path": "/portal/birlik/ekip-ruhu/ordu-ekle/",
+              "title": "Ordu Ekle",
+              "icon": "circle-plus",
+              "status": "available"
+            },
+            {
               "id": "p-ekip-ruhu-ordular",
               "path": "/portal/birlik/ekip-ruhu/ordular/",
               "title": "Ordular",
               "icon": "shield-check",
+              "status": "available"
+            },
+            {
+              "id": "p-ekip-ruhu-ordu-arsivi",
+              "path": "/portal/birlik/ekip-ruhu/ordu-arsivi/",
+              "title": "Ordu Arşivi",
+              "icon": "archive",
               "status": "available"
             },
             {
@@ -139,7 +132,14 @@ window.AHIR_PORTAL = {
               "title": "Savunma Organize (Yetkili)",
               "icon": "network",
               "status": "available"
-            }
+            },
+            {
+              "id": "p-ekip-ruhu-birlik-uyeleri",
+              "path": "/portal/birlik/ekip-ruhu/birlik-uyeleri/",
+              "title": "Grup Üyeleri",
+              "icon": "users",
+              "status": "available"
+            },
           ]
         }
       ],
@@ -643,17 +643,6 @@ window.AHIR_PORTAL = {
       "subsection": "Ekip Ruhu"
     },
     {
-      "id": "p-ekip-ruhu-ordu-ekle",
-      "path": "/portal/birlik/ekip-ruhu/ordu-ekle/",
-      "title": "Ordu Ekle",
-      "description": "Oyuncuların kendi ordularını sisteme bildirmesi.",
-      "icon": "circle-plus",
-      "kind": "page",
-      "status": "available",
-      "section": "Birlik Yönetimi",
-      "subsection": "Ekip Ruhu"
-    },
-    {
       "id": "p-ekip-ruhu-gorevlerim",
       "path": "/portal/birlik/ekip-ruhu/gorevlerim/",
       "title": "Görevlerim",
@@ -665,11 +654,11 @@ window.AHIR_PORTAL = {
       "subsection": "Ekip Ruhu"
     },
     {
-      "id": "p-ekip-ruhu-birlik-uyeleri",
-      "path": "/portal/birlik/ekip-ruhu/birlik-uyeleri/",
-      "title": "Grup Üyeleri",
-      "description": "Üye davetleri, kadro ve yetkiler.",
-      "icon": "users",
+      "id": "p-ekip-ruhu-ordu-ekle",
+      "path": "/portal/birlik/ekip-ruhu/ordu-ekle/",
+      "title": "Ordu Ekle",
+      "description": "Oyuncuların kendi ordularını sisteme bildirmesi.",
+      "icon": "circle-plus",
       "kind": "page",
       "status": "available",
       "section": "Birlik Yönetimi",
@@ -725,6 +714,17 @@ window.AHIR_PORTAL = {
       "title": "Savunma Organize (Yetkili)",
       "description": "Savunma desteğini oyunculara dağıt.",
       "icon": "network",
+      "kind": "page",
+      "status": "available",
+      "section": "Birlik Yönetimi",
+      "subsection": "Ekip Ruhu"
+    },
+    {
+      "id": "p-ekip-ruhu-birlik-uyeleri",
+      "path": "/portal/birlik/ekip-ruhu/birlik-uyeleri/",
+      "title": "Grup Üyeleri",
+      "description": "Üye davetleri, kadro ve yetkiler.",
+      "icon": "users",
       "kind": "page",
       "status": "available",
       "section": "Birlik Yönetimi",
