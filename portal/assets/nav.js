@@ -2,6 +2,169 @@
 window.AHIR_PORTAL = {
   "sections": [
     {
+      "title": "Hesaplayıcılar",
+      "slug": "hesaplayicilar",
+      "icon": "calculator",
+      "path": "/portal/hesaplayicilar/",
+      "description": "Savaş, mesafe, kaynak ve gelişim hesaplayıcıları.",
+      "subgroups": [],
+      "items": [
+        {
+          "id": "p-hesaplayicilar-saldiri-ordusu",
+          "path": "/portal/hesaplayicilar/saldiri-ordusu/",
+          "title": "Saldırı Ordusu",
+          "icon": "swords",
+          "status": "available"
+        },
+        {
+          "id": "p-hesaplayicilar-savunma-ordusu",
+          "path": "/portal/hesaplayicilar/savunma-ordusu/",
+          "title": "Savunma Ordusu",
+          "icon": "shield",
+          "status": "available"
+        },
+        {
+          "id": "p-hesaplayicilar-mesafe-varis",
+          "path": "/portal/hesaplayicilar/mesafe-varis/",
+          "title": "Mesafe Hesaplayıcı",
+          "icon": "route",
+          "status": "available"
+        },
+        {
+          "id": "p-hesaplayicilar-asker-kitleme",
+          "path": "/portal/hesaplayicilar/asker-kitleme/",
+          "title": "Asker Kitleme",
+          "icon": "crosshair",
+          "status": "available"
+        },
+        {
+          "id": "p-hesaplayicilar-reisleme",
+          "path": "/portal/hesaplayicilar/reisleme/",
+          "title": "Reisleme Hesaplayıcı",
+          "icon": "flag",
+          "status": "available"
+        },
+        {
+          "id": "p-hesaplayicilar-kaynak-uretimi",
+          "path": "/portal/hesaplayicilar/kaynak-uretimi/",
+          "title": "Tarlalı Köy Geliştirme",
+          "icon": "sprout",
+          "status": "available"
+        }
+      ]
+    },
+    {
+      "title": "Tablolar",
+      "slug": "tablolar",
+      "icon": "book-open",
+      "path": "/portal/tablolar/",
+      "description": "Travian birimleri ve oyun mekanikleri için rehber.",
+      "subgroups": [],
+      "items": [
+        {
+          "id": "p-tablolar-binalar",
+          "path": "/portal/tablolar/binalar/",
+          "title": "Binalar",
+          "icon": "building",
+          "status": "available"
+        },
+        {
+          "id": "p-tablolar-askerler",
+          "path": "/portal/tablolar/askerler/",
+          "title": "Askerler",
+          "icon": "swords",
+          "status": "available"
+        },
+        {
+          "id": "p-tablolar-saatlik-uretim",
+          "path": "/portal/tablolar/saatlik-uretim/",
+          "title": "Saatlik Üretim",
+          "icon": "chart-column-increasing",
+          "status": "available"
+        },
+        {
+          "id": "p-tablolar-tilsimlar",
+          "path": "/portal/tablolar/tilsimlar/",
+          "title": "Tılsımlar",
+          "icon": "gem",
+          "status": "available"
+        },
+        {
+          "id": "p-tablolar-kahraman",
+          "path": "/portal/tablolar/kahraman/",
+          "title": "Kahraman",
+          "icon": "user-round",
+          "status": "available"
+        },
+        {
+          "id": "p-tablolar-kahraman-esyalari",
+          "path": "/portal/tablolar/kahraman-esyalari/",
+          "title": "Kahraman Eşyaları",
+          "icon": "crown",
+          "status": "available"
+        },
+        {
+          "id": "p-tablolar-vahalar",
+          "path": "/portal/tablolar/vahalar/",
+          "title": "Vahalar",
+          "icon": "trees",
+          "status": "available"
+        },
+        {
+          "id": "p-tablolar-kultur-puanlari",
+          "path": "/portal/tablolar/kultur-puanlari/",
+          "title": "Kültür Puanları",
+          "icon": "scroll-text",
+          "status": "available"
+        }
+      ]
+    },
+    {
+      "title": "Yağma",
+      "slug": "yagma",
+      "icon": "coins",
+      "path": "/portal/yagma/",
+      "description": "Pasif oyuncuları bul, yağma verimliliğini artır.",
+      "subgroups": [],
+      "items": [
+        {
+          "id": "p-yagma-pasif-oyuncu-ara",
+          "path": "/portal/yagma/pasif-oyuncu-ara/",
+          "title": "Pasif Oyuncu Ara",
+          "icon": "search",
+          "status": "planned"
+        },
+        {
+          "id": "p-yagma-yagma-listesi",
+          "path": "/portal/yagma/yagma-listesi/",
+          "title": "Yağma Listesi",
+          "icon": "list",
+          "status": "planned"
+        },
+        {
+          "id": "p-yagma-kac-asker-gerekli",
+          "path": "/portal/yagma/kac-asker-gerekli/",
+          "title": "Kaç Asker Gerekli?",
+          "icon": "calculator",
+          "status": "planned"
+        },
+        {
+          "id": "p-yagma-yagma-verimliligi",
+          "path": "/portal/yagma/yagma-verimliligi/",
+          "title": "Yağma Listesi Verimliliği",
+          "icon": "chart-no-axes-combined",
+          "status": "planned"
+        },
+        {
+          "id": "p-yagma-yagma-raporlari",
+          "path": "/portal/yagma/yagma-raporlari/",
+          "title": "Yağma Raporları",
+          "icon": "file-chart-column",
+          "status": "planned"
+        }
+      ]
+    },
+    {
       "title": "Birlik Yönetimi",
       "slug": "birlik",
       "icon": "shield",
@@ -146,51 +309,6 @@ window.AHIR_PORTAL = {
       "items": []
     },
     {
-      "title": "Yağma",
-      "slug": "yagma",
-      "icon": "coins",
-      "path": "/portal/yagma/",
-      "description": "Pasif oyuncuları bul, yağma verimliliğini artır.",
-      "subgroups": [],
-      "items": [
-        {
-          "id": "p-yagma-pasif-oyuncu-ara",
-          "path": "/portal/yagma/pasif-oyuncu-ara/",
-          "title": "Pasif Oyuncu Ara",
-          "icon": "search",
-          "status": "planned"
-        },
-        {
-          "id": "p-yagma-yagma-listesi",
-          "path": "/portal/yagma/yagma-listesi/",
-          "title": "Yağma Listesi",
-          "icon": "list",
-          "status": "planned"
-        },
-        {
-          "id": "p-yagma-kac-asker-gerekli",
-          "path": "/portal/yagma/kac-asker-gerekli/",
-          "title": "Kaç Asker Gerekli?",
-          "icon": "calculator",
-          "status": "planned"
-        },
-        {
-          "id": "p-yagma-yagma-verimliligi",
-          "path": "/portal/yagma/yagma-verimliligi/",
-          "title": "Yağma Listesi Verimliliği",
-          "icon": "chart-no-axes-combined",
-          "status": "planned"
-        },
-        {
-          "id": "p-yagma-yagma-raporlari",
-          "path": "/portal/yagma/yagma-raporlari/",
-          "title": "Yağma Raporları",
-          "icon": "file-chart-column",
-          "status": "planned"
-        }
-      ]
-    },
-    {
       "title": "Harita & İstihbarat",
       "slug": "harita",
       "icon": "map",
@@ -239,58 +357,6 @@ window.AHIR_PORTAL = {
           "title": "Rakip Takibi",
           "icon": "radar",
           "status": "planned"
-        }
-      ]
-    },
-    {
-      "title": "Hesaplayıcılar",
-      "slug": "hesaplayicilar",
-      "icon": "calculator",
-      "path": "/portal/hesaplayicilar/",
-      "description": "Savaş, mesafe, kaynak ve gelişim hesaplayıcıları.",
-      "subgroups": [],
-      "items": [
-        {
-          "id": "p-hesaplayicilar-saldiri-ordusu",
-          "path": "/portal/hesaplayicilar/saldiri-ordusu/",
-          "title": "Saldırı Ordusu",
-          "icon": "swords",
-          "status": "available"
-        },
-        {
-          "id": "p-hesaplayicilar-savunma-ordusu",
-          "path": "/portal/hesaplayicilar/savunma-ordusu/",
-          "title": "Savunma Ordusu",
-          "icon": "shield",
-          "status": "available"
-        },
-        {
-          "id": "p-hesaplayicilar-mesafe-varis",
-          "path": "/portal/hesaplayicilar/mesafe-varis/",
-          "title": "Mesafe Hesaplayıcı",
-          "icon": "route",
-          "status": "available"
-        },
-        {
-          "id": "p-hesaplayicilar-asker-kitleme",
-          "path": "/portal/hesaplayicilar/asker-kitleme/",
-          "title": "Asker Kitleme",
-          "icon": "crosshair",
-          "status": "available"
-        },
-        {
-          "id": "p-hesaplayicilar-reisleme",
-          "path": "/portal/hesaplayicilar/reisleme/",
-          "title": "Reisleme Hesaplayıcı",
-          "icon": "flag",
-          "status": "available"
-        },
-        {
-          "id": "p-hesaplayicilar-kaynak-uretimi",
-          "path": "/portal/hesaplayicilar/kaynak-uretimi/",
-          "title": "Tarlalı Köy Geliştirme",
-          "icon": "sprout",
-          "status": "available"
         }
       ]
     },
@@ -381,72 +447,6 @@ window.AHIR_PORTAL = {
           "title": "Operasyon Geçmişi",
           "icon": "history",
           "status": "planned"
-        }
-      ]
-    },
-    {
-      "title": "Tablolar",
-      "slug": "tablolar",
-      "icon": "book-open",
-      "path": "/portal/tablolar/",
-      "description": "Travian birimleri ve oyun mekanikleri için rehber.",
-      "subgroups": [],
-      "items": [
-        {
-          "id": "p-tablolar-binalar",
-          "path": "/portal/tablolar/binalar/",
-          "title": "Binalar",
-          "icon": "building",
-          "status": "available"
-        },
-        {
-          "id": "p-tablolar-askerler",
-          "path": "/portal/tablolar/askerler/",
-          "title": "Askerler",
-          "icon": "swords",
-          "status": "available"
-        },
-        {
-          "id": "p-tablolar-saatlik-uretim",
-          "path": "/portal/tablolar/saatlik-uretim/",
-          "title": "Saatlik Üretim",
-          "icon": "chart-column-increasing",
-          "status": "available"
-        },
-        {
-          "id": "p-tablolar-tilsimlar",
-          "path": "/portal/tablolar/tilsimlar/",
-          "title": "Tılsımlar",
-          "icon": "gem",
-          "status": "available"
-        },
-        {
-          "id": "p-tablolar-kahraman",
-          "path": "/portal/tablolar/kahraman/",
-          "title": "Kahraman",
-          "icon": "user-round",
-          "status": "available"
-        },
-        {
-          "id": "p-tablolar-kahraman-esyalari",
-          "path": "/portal/tablolar/kahraman-esyalari/",
-          "title": "Kahraman Eşyaları",
-          "icon": "crown",
-          "status": "available"
-        },
-        {
-          "id": "p-tablolar-vahalar",
-          "path": "/portal/tablolar/vahalar/",
-          "title": "Vahalar",
-          "icon": "trees",
-          "status": "available"
-        },
-        {
-          "id": "p-tablolar-kultur-puanlari",
-          "path": "/portal/tablolar/kultur-puanlari/",
-          "title": "Kültür Puanları",
-          "icon": "scroll-text",
-          "status": "available"
         }
       ]
     },

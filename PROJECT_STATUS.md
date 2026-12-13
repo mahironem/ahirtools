@@ -1093,3 +1093,9 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - Ortak portal kenar çubuğunda her bölüm başlığının altına otomatik eklenen `Genel bakış` bağlantısı kaldırıldı. Ana Sayfa ve bölüm altındaki araç bağlantıları korundu; kullanılmayan bağlantı stilleri temizlendi.
 - Değişiklik için app.js önbellek anahtarı portal HTML sayfalarında yenilendi. `node --check portal/assets/app.js` ve `git diff --check` başarılı; canlı deploy yapılmadı.
+
+## 2026-12-13 — Ana menü sırası ve kenar çubuğu sadeleştirildi
+
+- Ana menü bölümleri Hesaplayıcılar, Tablolar, Yağma, Birlik Yönetimi, Harita & İstihbarat, Strateji & Lojistik, Raporlar & Analiz ve Hesap & Ayarlar sırasına alındı.
+- Kenar çubuğundan ARAÇLAR etiketi ile Platform önizlemesi ve Yardım ve geri bildirim öğeleri kaldırıldı. İlgili kullanılmayan stiller temizlendi; içerik sayfaları ve hesap/yetkilendirme akışları değişmedi.
+- app.js, nav.js ve styles.css cache anahtarları portal sayfalarında yenilendi. `node --check` (app.js, nav.js) ve `git diff --check` başarılı; canlı deploy yapılmadı.

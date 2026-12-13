@@ -29,7 +29,7 @@
     }).join("");
     return '<nav aria-label="Ana menü"><a href="/portal/" class="home-nav' +
       (page.id === "home" ? ' active' : '') + '">' + ico('layout-dashboard') + '<span>Ana Sayfa</span></a>' +
-      '<div class="nav-section-heading">ARAÇLAR</div>' + html + '</nav>';
+      html + '</nav>';
   }
   function smallCard(p) {
     return '<a href="' + pageUrl(p) + '" class="tool-card">' +
@@ -186,8 +186,6 @@
     '<div class="scrim" id="scrim"></div><aside class="sidebar" id="sidebar">' +
       '<a class="brand" href="/portal/" aria-label="AhirTools ana sayfa"><img class="brand-logo" src="/portal/assets/ahirtools-logo.webp" alt="AhirTools" width="210" height="84"></a>'+
       '<div class="sidebar-scroll">'+menu()+'</div>'+
-      '<div class="sidebar-footer"><div class="preview-mark">'+ico('flask-conical')+' <span>Platform önizlemesi</span></div>'+
-      '<a href="/portal/hesap/yardim/" class="footer-link">'+ico('circle-help')+' Yardım ve geri bildirim</a></div>'+
     '</aside><div class="app-main"><header class="topbar">' +
       '<div class="topbar-left"><button class="icon-button menu-button" id="menu-toggle" aria-label="Menüyü aç">'+ico('menu')+'</button>'+
       '<div class="top-breadcrumbs">'+breadcrumbs()+'</div></div>'+
