@@ -209,7 +209,7 @@ window.AHIR_PORTAL = {
               "path": "/portal/birlik/bireysel/savunma-organize/",
               "title": "Savunma Organize",
               "icon": "network",
-              "status": "planned"
+              "status": "available"
             },
             {
               "id": "p-bireysel-tilsim-yonetimi",
@@ -570,7 +570,7 @@ window.AHIR_PORTAL = {
       "description": "Gelen saldırılara destek, görev ve varış planı oluştur.",
       "icon": "network",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Birlik Yönetimi",
       "subsection": "Bireysel Yönetim"
     },

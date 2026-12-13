@@ -3,14 +3,19 @@
   const fmt = value => Number(value).toLocaleString('tr-TR');
   const time = value => {const date=new Date(value);return Number.isNaN(date.getTime())?esc(value):esc(new Intl.DateTimeFormat('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(date));};
   const tribes = {Roma:'romans',Galya:'gauls',Cermen:'teutons',Hun:'huns','Mısır':'egyptians'};
+  const aliases={'Toytatın Şimşeği':['Toytat'],'İmparator Atlısı':['İmparator'],'Equites Imperatoris':['İmparator'],'Equites Caesaris':['Sezar'],'Kopeş Savaşçısı':['Khopesh'],'Savaş Arabalı Reşef':['Resheph'],'Bozkır Atlısı':['Bozkır'],'Balta Sallayan':['Balta'],'Tokmak Sallayan':['Tokmak']};
+  const count=(army,unit)=>{const data=army.asker_verileri||{};for(const key of [unit.name,unit.id,...(aliases[unit.name]||[])])if(data[key]!=null)return Number(data[key])||0;return 0;};
   const button = (action,label,id='') => `<button type="button" class="button" data-action="${action}" data-id="${esc(id)}">${label}</button>`;
-  function mount(root, rows, {group,call,world}) {
-    const armies = rows.filter(a => a.ekip_paylasimi && a.durum !== 'Pasif' && (a.ekip_yonetici_savunma ?? a.ekip_uye_savunma ?? a.ekip_auto_savunma));
+  function mount(root, rows, {group,call,world,personal=false}) {
+    const latest=new Map();
+    if(personal)for(const row of rows){const key=row.x_koordinat+'|'+row.y_koordinat,previous=latest.get(key);if(!previous||new Date(row.son_guncelleme)>new Date(previous.son_guncelleme))latest.set(key,row);}
+    const role=a=>{if(a.bireysel_ordu_turu)return a.bireysel_ordu_turu;const u=window.AHIR_TROOPS.tribes.find(t=>t.id===tribes[a.irk])?.units||[];let attack=0,defense=0;for(const x of u.filter(v=>['infantry','cavalry'].includes(v.type))){const n=count(a,x);attack+=n*x.a;defense+=n*(x.di+x.dc)/2;}return defense>0&&defense>=attack?'defense':'attack';};
+    const armies = personal?[...latest.values()].filter(a=>a.durum!=='Pasif'&&['defense','hybrid'].includes(role(a))):rows.filter(a => a.ekip_paylasimi && a.durum !== 'Pasif' && (a.ekip_yonetici_savunma ?? a.ekip_uye_savunma ?? a.ekip_auto_savunma));
     const newTarget = () => ({id:crypto.randomUUID(),x:'',y:'',arrival:'',margin:5,note:'',orders:new Map()});
     let targets=[newTarget()], step=1, editing=null, busy=false, map={}, planned=[], deadlineTimer=null;
     let server=Number(world.speed || world.hostname?.match(/\.x(\d+)\./)?.[1] || 1);
     const core=window.AHIR_DISTANCE;
-    const units=a=>(window.AHIR_TROOPS.tribes.find(t=>t.id===tribes[a.irk])?.units||[]).slice(0,10).map(u=>({...u,stock:Number(a.asker_verileri?.[u.name]??a.asker_verileri?.[u.id]??0)})).filter(u=>u.stock>0);
+    const units=a=>(window.AHIR_TROOPS.tribes.find(t=>t.id===tribes[a.irk])?.units||[]).slice(0,10).map(u=>({...u,stock:count(a,u)})).filter(u=>u.stock>0);
     const combatUnits = a => units(a).filter(u => ['infantry','cavalry'].includes(u.type));
     let publishedStock = new Map(), planName='', planFilter='';
     function reservedKey(army) {
@@ -120,7 +125,7 @@
         return `<tr><td><input class="dp-check" type="checkbox" data-pick="${esc(a.id)}" ${selected.has(a.id)?'checked':''} aria-label="Ordunu seç"></td><td>${esc(a.kullanici_adi)}</td><td><span class="dp-village">🏠 ${esc(a.koy_adi)}</span><br><small class="dp-coord">(${a.x_koordinat}|${a.y_koordinat})</small></td><td>${fmt(power)}</td><td><div class="dp-units">${troopCounts||'—'}</div></td><td><input class="dp-ty" type="number" min="0" max="20" value="${Number(modifiers.get(a.id)?.ty??a.turnuva_yeri)||0}" data-mod="ty" data-army="${esc(a.id)}" aria-label="Bu plan için Turnuva Yeri"></td><td>${options('artefact',[[1,'1×'],[1.5,'1,5×'],[2,'2×']],a)}</td><td>${options('boots',[[0,'Yok'],[1,'%25'],[2,'%50'],[3,'%75']],a)}</td><td>${options('left',[[0,'Yok'],[4,'%15'],[5,'%20'],[6,'%25']],a)}</td><td>${trip?.trip?.d?.toFixed(1)||'—'}</td></tr>`;
       }).join('');
       const assigned=[...target.orders].map(([id,q])=>{const a=roster.find(o=>o.id===id);return `<div class="dp-assigned"><span><strong>${esc(a?.kullanici_adi||'Oyuncu')}</strong> · ${esc(a?.koy_adi||'Köy')} <small>${fmt(sum(q))} asker</small></span>${button('unassign','Geri al',id)}</div>`}).join('');
-      return `<div class="dp-heading"><div><span class="dp-eyebrow">SAVUNMA ORGANİZASYONU</span><h2>Ordu seçimi</h2><p>Hedefi seç ve göndermek istediğin orduları ekle.</p></div><span class="dp-count">${target.orders.size} ordu ayrıldı</span></div><div class="dp-tiles">${choices}</div><div class="dp-table-scroll"><table class="defense-grid"><thead><tr><th>Seç</th><th>Oyuncu</th><th>Köy</th><th>Savunma gücü</th><th>Birlik · Varış süresi</th><th>TY</th><th>Tılsım</th><th>Pabuç</th><th>Flama</th><th><button type="button" data-action="distance-sort" class="dp-distance-heading">Mesafe <span aria-hidden="true">${distanceAscending?'↑':'↓'}</span></button></th></tr></thead><tbody>${body||'<tr><td colspan="10" class="dp-empty">Yedekte kullanılabilir savunma ordusu kalmadı. Seçili hedefe ayrılan ordular aşağıda görünüyor.</td></tr>'}</tbody></table></div>${assigned?'<section class="dp-assigned-list"><h3>Bu hedefe ayrılan ordular</h3>'+assigned+'</section>':''}<div class="row dp-actions">${button('assign','Seçilenleri hedefe ekle ('+selectionCount()+')')}${button('back','← Hedefler')}${button('review','İleri →')}</div>`;
+      return `<div class="dp-heading"><div><span class="dp-eyebrow">SAVUNMA ORGANİZASYONU</span><h2>Ordu seçimi</h2><p>Hedefi seç ve göndermek istediğin orduları ekle.</p></div><span class="dp-count">${target.orders.size} ordu ayrıldı</span></div><div class="dp-tiles">${choices}</div><div class="dp-table-scroll"><table class="defense-grid"><thead><tr><th>Seç</th><th>Oyuncu</th><th>Köy</th><th>Savunma gücü</th><th>Birlik · Varış süresi</th><th>TY</th><th>Tılsım</th><th>Pabuç</th><th>Flama</th><th><button type="button" data-action="distance-sort" class="dp-distance-heading">Mesafe <span aria-hidden="true">${distanceAscending?'↑':'↓'}</span></button></th></tr></thead><tbody>${body||'<tr><td colspan="10" class="dp-empty">Yedekte kullanılabilir savunma ordusu kalmadı. Seçili hedefe ayrılan ordular aşağıda görünüyor.</td></tr>'}</tbody></table></div>${assigned?'<section class="dp-assigned-list"><h3>Bu hedefe ayrılan ordular</h3>'+assigned+'</section>':''}<div class="row dp-actions">${button('assign','Seçilenleri hedefe ekle ('+selectionCount()+')')}${button('back','← Hedefler')}${personal?'':button('review','İleri →')}</div>`;
     }
     async function loadPlanned(){
       planned=await call('grup_gorevleri_yetkili',{p_grup:group});
@@ -277,7 +282,7 @@
           case 'distance-sort':distanceAscending=!distanceAscending;draw();return;
           case 'add':targets.push({...newTarget(),arrival:targets.at(-1).arrival});break;
           case 'remove':targets=targets.filter(t=>t.id!==id);break;
-          case 'next':if(!checkTargets())return;busy=true;await loadPlanned();changeSource(reserve);step=2;break;
+          case 'next':if(!checkTargets())return;if(!personal){busy=true;await loadPlanned();}changeSource(reserve);step=2;break;
           case 'bucket':changeSource(id);break;
           case 'target-select':destination=id;clearSelection();break;
           case 'unassign':targetById(destination).orders.delete(a.id);clearSelection();break;
@@ -314,7 +319,7 @@
     const controller=new AbortController();
     fetch('/api/map-read?world_id='+encodeURIComponent(world.id),{signal:controller.signal}).then(r=>r.ok?r.json():null).then(d=>{if(d?.harita){map=d.harita;panel.querySelectorAll('[data-target]').forEach(card=>{const t=targets.find(v=>v.id===card.dataset.target);const mapName=card.querySelector('.dp-map-name');if(mapName)mapName.textContent=map[coord(t)]?.slice(0,2).join(' · ')||'';});}}).catch(()=>{});
     draw();
-    loadPlanned().catch(err=>{status.textContent=err.message;});
+    if(!personal)loadPlanned().catch(err=>{status.textContent=err.message;});
     return ()=>{controller.abort();if(deadlineTimer)clearInterval(deadlineTimer);root.replaceChildren();};
   }
   window.AhirNativeDefensePlan={mount};

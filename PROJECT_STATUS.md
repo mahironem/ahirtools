@@ -1156,3 +1156,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## 2026-12-13 — Birlik menüleri geri getirildi
 
 - İki savunma sayfasının kaldırılması sırasında yanlışlıkla boşaltılan Bireysel Yönetim ve Ekip Ruhu menüleri geri yüklendi; yalnız istenen iki sayfa kaldırılmış durumda. Menü önbellek anahtarı yenilendi.
+
+## 2026-12-13 — Bireysel savunma organizasyonu
+
+- Kişisel dünyadaki savunma ve hibrit ordularla çoklu hedef, mesafeye göre liste ve birlik bazında hedefe ayırma aşamaları eklendi. Seçimler geçici tutuluyor; sonuç ve yayımlama aşaması sonraki tasarıma bırakıldı.
+- Yerel uygulama tarayıcısında hedef girişi ve ordu seçim aşamasına geçiş görüldü. Hesapta uygun savunma ordusu bulunmadığından birlik seçme ve dağıtım gerçek kayıtla doğrulanmadı. Canlıya dağıtılmadı.
