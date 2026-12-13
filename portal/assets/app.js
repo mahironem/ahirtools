@@ -240,7 +240,7 @@
     const kind=operation?"operation":rivals?"rivals":"army";
     if(!moduleLoads.has(kind))moduleLoads.set(kind,new Promise((resolve,reject)=>{
       const script=document.createElement("script");
-      script.src=operation?"/portal/assets/native-operation.js?v=7":rivals?"/portal/assets/native-rivals.js?v=1":"/portal/assets/native-army.js?v=43";
+      script.src=operation?"/portal/assets/native-operation.js?v=7":rivals?"/portal/assets/native-rivals.js?v=1":"/portal/assets/native-army.js?v=44";
       script.onload=()=>{const engine=operation?window.AhirNativeOperation:rivals?window.AhirNativeRivals:window.AhirNativeArmy;engine?resolve(engine):reject(Error("Modül yüklenemedi."));};
       script.onerror=()=>reject(Error("Modül yüklenemedi."));
       document.head.appendChild(script);
@@ -255,9 +255,11 @@
       if(armyCleanup)armyCleanup();
       armyCleanup=null;armyScope=key;const revision=++armyRevision;
       armyModule.innerHTML=skeleton;
-      loadArmyEngine().then(engine=>{
+      loadArmyEngine().then(async engine=>{
         if(revision!==armyRevision||armyScope!==key||!account||!world||busy)return;
-        armyCleanup=engine.mount(armyModule,client,world,page.id==="p-bireysel-ordu-arsivi"?"arsiv":"ordular");
+        if(page.id==="p-bireysel-ordular"&&!window.AHIR_TROOPS)await new Promise((resolve,reject)=>{const dataScript=document.createElement("script");dataScript.src="/portal/assets/troops-data.js";dataScript.onload=resolve;dataScript.onerror=reject;document.head.appendChild(dataScript);});
+        if(revision!==armyRevision||armyScope!==key||!account||!world||busy)return;
+        armyCleanup=engine.mount(armyModule,client,world,page.id==="p-bireysel-ordu-arsivi"?"arsiv":"ordular",page.id==="p-bireysel-ordular"?{combinedArmyView:true}:{});
       }).catch(()=>{
         if(revision!==armyRevision)return;
         armyScope=null;armyModule.textContent="Modül yüklenemedi. Sayfayı yenile.";

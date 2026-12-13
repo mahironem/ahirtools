@@ -1116,3 +1116,9 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Tanıtım slaytları gerçek araç alanlarını ve kullanım faydalarını daha doğrudan anlatacak biçimde güncellendi; araçları keşfet ve Birlik Yönetimi bağlantıları eklendi.
 - Eski panel sayacı/metni kaldırıldı. Ana sayfa kartları yalnızca kullanıma açık alanları gösteriyor; özetler mevcut araç verilerinden dinamik hesaplanıyor. Alt bilgi de önizleme/test ifadeleri yerine ürün tanımını kullanıyor.
 - Yalnızca ana sayfanın app.js ve styles.css cache anahtarları yenilendi. `node --check` ve `git diff --check` başarılı; uygulama içi tarayıcıda içerik ve bağlantılar kontrol edildi, canlı deploy yapılmadı.
+
+## 2026-12-13 — Bireysel ordular birleşik görünümü
+
+- Bireysel Ordular ekranına Ekip Ruhu Ordular görünümündeki filtre çubuğu, birleşik tablo düzeni ve aynı ordu ekleme penceresi bağlandı.
+- Saldırı/savunma gücü asker bileşiminden hesaplanıyor; otomatik tür filtresi ekip rol sınıflandırmasıyla aynı güç karşılaştırmasını kullanıyor (eşit güçte iki tür). Bireysel ekranda yönetici rolü seçimi bulunmuyor.
+- Yalnız ilgili iki Ordular sayfasının uygulama önbellek anahtarı yenilendi. `node --check` ve `git diff --check` başarılı. Uygulama içi tarayıcıda rota açıldı; bu oturum girişli olmadığı için kayıt tablosu görsel olarak doğrulanamadı. Canlı deploy yapılmadı.
