@@ -176,62 +176,6 @@ window.AHIR_PORTAL = {
           "path": "/portal/birlik/bireysel/",
           "icon": "user-round",
           "items": [
-            {
-              "id": "p-bireysel-ordular",
-              "path": "/portal/birlik/bireysel/ordular/",
-              "title": "Ordular",
-              "icon": "shield",
-              "status": "available"
-            },
-            {
-              "id": "p-bireysel-ordu-arsivi",
-              "path": "/portal/birlik/bireysel/ordu-arsivi/",
-              "title": "Ordu Arşivi",
-              "icon": "archive",
-              "status": "available"
-            },
-            {
-              "id": "p-bireysel-rakipler",
-              "path": "/portal/birlik/bireysel/rakipler/",
-              "title": "Rakipler",
-              "icon": "crosshair",
-              "status": "available"
-            },
-            {
-              "id": "p-bireysel-operasyon-kurgu",
-              "path": "/portal/birlik/bireysel/operasyon-kurgu/",
-              "title": "Operasyon Kurgu",
-              "icon": "flame",
-              "status": "available"
-            },
-            {
-              "id": "p-bireysel-savunma-ordulari",
-              "path": "/portal/birlik/bireysel/savunma-ordulari/",
-              "title": "Savunma Orduları",
-              "icon": "shield-plus",
-              "status": "planned"
-            },
-            {
-              "id": "p-bireysel-savunma-ordu-arsivi",
-              "path": "/portal/birlik/bireysel/savunma-ordu-arsivi/",
-              "title": "Savunma Ordu Arşivi",
-              "icon": "folders",
-              "status": "planned"
-            },
-            {
-              "id": "p-bireysel-savunma-organize",
-              "path": "/portal/birlik/bireysel/savunma-organize/",
-              "title": "Savunma Organize",
-              "icon": "network",
-              "status": "planned"
-            },
-            {
-              "id": "p-bireysel-tilsim-yonetimi",
-              "path": "/portal/birlik/bireysel/tilsim-yonetimi/",
-              "title": "Tılsım Yönetimi",
-              "icon": "gem",
-              "status": "planned"
-            }
           ]
         },
         {
@@ -240,69 +184,6 @@ window.AHIR_PORTAL = {
           "icon": "users-round",
           "status": "available",
           "items": [
-            {
-              "id": "p-ekip-ruhu-panelim",
-              "path": "/portal/birlik/ekip-ruhu/panelim/",
-              "title": "Panelim",
-              "icon": "layout-dashboard",
-              "status": "available"
-            },
-            {
-              "id": "p-ekip-ruhu-gorevlerim",
-              "path": "/portal/birlik/ekip-ruhu/gorevlerim/",
-              "title": "Görevlerim",
-              "icon": "list-checks",
-              "status": "available"
-            },
-            {
-              "id": "p-ekip-ruhu-ordu-ekle",
-              "path": "/portal/birlik/ekip-ruhu/ordu-ekle/",
-              "title": "Ordu Ekle",
-              "icon": "circle-plus",
-              "status": "available"
-            },
-            {
-              "id": "p-ekip-ruhu-ordular",
-              "path": "/portal/birlik/ekip-ruhu/ordular/",
-              "title": "Ordular",
-              "icon": "shield-check",
-              "status": "available"
-            },
-            {
-              "id": "p-ekip-ruhu-ordu-arsivi",
-              "path": "/portal/birlik/ekip-ruhu/ordu-arsivi/",
-              "title": "Ordu Arşivi",
-              "icon": "archive",
-              "status": "available"
-            },
-            {
-              "id": "p-ekip-ruhu-rakipler",
-              "path": "/portal/birlik/ekip-ruhu/rakipler/",
-              "title": "Rakipler (Yetkili)",
-              "icon": "crosshair",
-              "status": "available"
-            },
-            {
-              "id": "p-ekip-ruhu-operasyon-kurgu",
-              "path": "/portal/birlik/ekip-ruhu/operasyon-kurgu/",
-              "title": "Operasyon Kurgu (Yetkili)",
-              "icon": "flame",
-              "status": "available"
-            },
-            {
-              "id": "p-ekip-ruhu-savunma-organize",
-              "path": "/portal/birlik/ekip-ruhu/savunma-organize/",
-              "title": "Savunma Organize (Yetkili)",
-              "icon": "network",
-              "status": "available"
-            },
-            {
-              "id": "p-ekip-ruhu-birlik-uyeleri",
-              "path": "/portal/birlik/ekip-ruhu/birlik-uyeleri/",
-              "title": "Grup Üyeleri",
-              "icon": "users",
-              "status": "available"
-            },
           ]
         }
       ],
@@ -574,28 +455,6 @@ window.AHIR_PORTAL = {
       "icon": "flame",
       "kind": "page",
       "status": "available",
-      "section": "Birlik Yönetimi",
-      "subsection": "Bireysel Yönetim"
-    },
-    {
-      "id": "p-bireysel-savunma-ordulari",
-      "path": "/portal/birlik/bireysel/savunma-ordulari/",
-      "title": "Savunma Orduları",
-      "description": "Savunma birliklerini köy bazında kaydet.",
-      "icon": "shield-plus",
-      "kind": "page",
-      "status": "planned",
-      "section": "Birlik Yönetimi",
-      "subsection": "Bireysel Yönetim"
-    },
-    {
-      "id": "p-bireysel-savunma-ordu-arsivi",
-      "path": "/portal/birlik/bireysel/savunma-ordu-arsivi/",
-      "title": "Savunma Ordu Arşivi",
-      "description": "Savunma envanterini geçmiş kayıtlarla karşılaştır.",
-      "icon": "folders",
-      "kind": "page",
-      "status": "planned",
       "section": "Birlik Yönetimi",
       "subsection": "Bireysel Yönetim"
     },
