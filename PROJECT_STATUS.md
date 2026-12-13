@@ -1139,3 +1139,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Tür hücresinde üstte etkin tür ikonları, altta yalnız Saldırı/Savunma/Hibrit açılır menüsü gösteriliyor. Otomatik seçeneği ve öneri/elle seçildi açıklamaları kaldırıldı; başlangıç türü asker gücünden hesaplanmaya devam ediyor.
 - İki ekran aynı seçenek üreticisini ve seçim kutusu CSS kurallarını kullanıyor. Bireysel kayıt tercihi kişisel alana yazılıyor; hata halinde menü kayıtlı türe geri dönüyor.
 - Uygulama içi tarayıcıda gerçek liste ve üç seçenek doğrulandı; JS sözdizimi ve diff kontrolü başarılı. Canlı deploy yapılmadı.
+
+## 2026-12-13 — Bireysel Ordu Ekle tam kabile kadrosu
+
+- Bireysel Ordu Ekle penceresi Ekip Ruhu ile aynı kabile asker verisini kullanıyor. Koordinattan belirlenen kabileye ait on birlik ve asker ikonları gösteriliyor; mevcut modal düzeni ve bireysel kayıt akışı korunuyor.
+- Yerel uygulama tarayıcısında Galya için on ikonlu asker girişi ve pencere düzeni görüldü. Canlı dağıtım yapılmadı.

@@ -73,7 +73,6 @@ window.AhirNativeArmy={mount(root,db,AKTIF_DUNYA,tab,options={}){
         };
 
         function teamTroops(irk){
-            if(!teamMode)return IRK_ASKERLERI[irk]||IRK_ASKERLERI.Galya;
             const tribeId=Object.values(TEAM_TRIBES).find(t=>t.name===irk)?.id;
             const tribe=window.AHIR_TROOPS?.tribes?.find(t=>t.id===tribeId);
             if(!tribe)return IRK_ASKERLERI[irk]||IRK_ASKERLERI.Galya;
