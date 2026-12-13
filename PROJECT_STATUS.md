@@ -1165,3 +1165,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## 2026-12-13 — Bireysel savunma özeti ve liste
 
 - Hedef ve oyuncu bazlı özet, dağıtıma dönüş, kişi bazlı metin/görsel kopyalama ve kişisel operasyonlar tablosuna savunma planı kaydı eklendi. Planlar seçili dünya ve hesapla sınırlandırılıyor. Kod sözdizimi kontrol edildi; gerçek savunma ordusu bulunmadığı için kayıt ve paylaşım akışı uçtan uca doğrulanmadı. Canlı deploy yapılmadı.
+
+## 2026-12-13 — Hedef bazlı savunma özeti
+
+- Bireysel savunma özetinde her hedefin toplam, yaya ve atlı asker sayıları ile yayaya ve atlıya karşı temel savunma puanları gösteriliyor. Sayılar ayrılan birliklerden hesaplanıyor; görev listesi korunuyor.

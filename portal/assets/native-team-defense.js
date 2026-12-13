@@ -179,10 +179,24 @@
       if(!plans.has(planFilter))planFilter='';
       if(step===1&&planned.length) panel.innerHTML+='<section class="dp-planned-panel"><header class="team-own-task-head"><strong>Planlanan savunma kurgusu</strong><div><select aria-label="Plan seç" data-plan-filter><option value="">Tüm planlar</option>'+[...plans].map(([id,name])=>`<option value="${esc(id)}" ${id===planFilter?'selected':''}>${esc(name)}</option>`).join('')+'</select> '+(planFilter?button('cancel-plan','Seçili planı iptal et',planFilter):'')+'</div></header><div class="team-own-task-scroll"><table class="team-own-task-table"><thead><tr><th>Savunma gönderen</th><th>Savunulan</th><th>Yol süresi</th><th>Son çıkış saati</th><th>Destek varış saati</th><th>Bonuslar / etkiler</th><th>Birlikler / not</th><th>Durum</th></tr></thead><tbody>'+planned.filter(p=>!planFilter||p.plan_id===planFilter).map(plannedDefenseRow).join('')+'</tbody></table></div></section>';
       if(step===2)panel.innerHTML=board();
-      if(step===3)panel.innerHTML='<h2>Oyunculara göre dağıtım</h2><label>Plan adı<input data-plan-name maxlength="80" value="'+esc(planName)+'"></label>'+playerCards().map((card,i)=>`<article><h3>${esc(card.player)}</h3><div style="white-space:pre-line">${esc(card.body)}</div><div class="row">${button('text','Metni kopyala',i)}${button('image','Görseli kopyala',i)}</div></article>`).join('')+(button('return','← Dağıtıma dön')+button('publish','Kurguyu savunma listesine aktar'));
+      if(step===3)panel.innerHTML=(personal?'<h2>Hedeflere göre savunma özeti</h2><p>Her köye ayrılan askerlerin toplamı ve temel savunma gücü.</p>'+targets.map(targetSummary).join(''):'<h2>Oyunculara göre dağıtım</h2>')+'<label>Plan adı<input data-plan-name maxlength="80" value="'+esc(planName)+'"></label>'+(personal?'':playerCards().map((card,i)=>`<article><h3>${esc(card.player)}</h3><div style="white-space:pre-line">${esc(card.body)}</div><div class="row">${button('text','Metni kopyala',i)}${button('image','Görseli kopyala',i)}</div></article>`).join(''))+(button('return','← Dağıtıma dön')+button('publish','Kurguyu savunma listesine aktar'));
       updatePlannedDeadlines();
     }
     const composition=q=>Object.entries(q).filter(([,n])=>n>0).map(([k,n])=>fmt(n)+' '+k).join(', ');
+    function targetSummary(target){
+      let infantry=0,cavalry=0,defInfantry=0,defCavalry=0;
+      for(const [id,quantities] of target.orders){
+        const army=armies.find(a=>a.id===id);if(!army)continue;
+        for(const unit of combatUnits(army)){
+          const n=Number(quantities[unit.name])||0;
+          if(unit.type==='infantry')infantry+=n;
+          if(unit.type==='cavalry')cavalry+=n;
+          defInfantry+=n*(Number(unit.di)||0);defCavalry+=n*(Number(unit.dc)||0);
+        }
+      }
+      const metrics=[['Toplam asker',infantry+cavalry],['Yaya asker',infantry],['Atlı asker',cavalry],['Yayaya karşı savunma',defInfantry],['Atlıya karşı savunma',defCavalry]];
+      return '<article><h3>'+labelTarget(target)+'</h3><p>'+target.orders.size+' ordu · Saldırı varışı: '+time(target.arrival)+'</p><div class="dp-tiles">'+metrics.map(([label,value])=>'<div class="dp-tile"><span>'+label+'</span><strong>'+fmt(value)+'</strong></div>').join('')+'</div></article>';
+    }
     panel.oninput=e=>{
       const el=e.target;
       if(el.hasAttribute('data-plan-name'))planName=el.value;
