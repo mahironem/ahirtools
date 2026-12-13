@@ -1148,3 +1148,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## 2026-12-13 — Bireysel arşiv ordu kartları sadeleştirildi
 
 - Güncel ordu kartlarında asker adları yerine ikonlar gösteriliyor; adlar erişilebilir etiket ve ipucunda korunuyor. Kart ve asker tablosu küçültüldü. Canlı dağıtım yapılmadı.
+
+## 2026-12-13 — Bireysel arşiv satırı asker görünümü
+
+- Geçmiş kayıtların açılan asker detayı güncel ordu kartıyla aynı ikonlu ve kompakt görünüme geçirildi; eski asker adı eşleştirmeleri ortak göstericide kullanılıyor. Canlı dağıtım yapılmadı.
