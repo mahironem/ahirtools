@@ -1122,3 +1122,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Bireysel Ordular ekranına Ekip Ruhu Ordular görünümündeki filtre çubuğu, birleşik tablo düzeni ve aynı ordu ekleme penceresi bağlandı.
 - Saldırı/savunma gücü asker bileşiminden hesaplanıyor; otomatik tür filtresi ekip rol sınıflandırmasıyla aynı güç karşılaştırmasını kullanıyor (eşit güçte iki tür). Bireysel ekranda yönetici rolü seçimi bulunmuyor.
 - Yalnız ilgili iki Ordular sayfasının uygulama önbellek anahtarı yenilendi. `node --check` ve `git diff --check` başarılı. Uygulama içi tarayıcıda rota açıldı; bu oturum girişli olmadığı için kayıt tablosu görsel olarak doğrulanamadı. Canlı deploy yapılmadı.
+## 2026-12-13 — Bireysel ordu türü seçimi
+
+- Bireysel Ordular satırında otomatik tür sınıflandırması yanında kullanıcı seçimi eklendi: otomatik, saldırı, savunma ve hibrit. Seçim ikonlu ve ekran okuyucu etiketli; kişisel filtreden seçili türe göre listeleme sürüyor.
+- Tercih `ordular.bireysel_ordu_turu` alanında saklanıyor. Yeni `027_27_bireysel_ordu_turu.sql` migration'ı yalnız grup dışı kayıtlarda bu alanı kabul edecek şekilde sınırlandırıyor; Ekip Ruhu rol alanları ve RPC'leri değiştirilmedi.
+- `node --check` ve `git diff --check` başarılı. Bu ortamda doğrulanmış Supabase DB bağlantısı olmadığından migration uygulanmadı; arayüzde seçimin kalıcı olması için test DB'ye uygulanması gerekiyor. Canlı deploy yapılmadı.
