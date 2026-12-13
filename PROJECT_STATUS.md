@@ -1152,3 +1152,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## 2026-12-13 — Bireysel arşiv satırı asker görünümü
 
 - Geçmiş kayıtların açılan asker detayı güncel ordu kartıyla aynı ikonlu ve kompakt görünüme geçirildi; eski asker adı eşleştirmeleri ortak göstericide kullanılıyor. Canlı dağıtım yapılmadı.
+
+## 2026-12-13 — Birlik menüleri geri getirildi
+
+- İki savunma sayfasının kaldırılması sırasında yanlışlıkla boşaltılan Bireysel Yönetim ve Ekip Ruhu menüleri geri yüklendi; yalnız istenen iki sayfa kaldırılmış durumda. Menü önbellek anahtarı yenilendi.
