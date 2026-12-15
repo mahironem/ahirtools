@@ -1196,3 +1196,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - Ordu Ekle formu kayıtlı koordinatta en güncel kişisel orduyu askerleri, TY, KP, pabuç ve sancakla doldurur. Kaydetme mevcut kaydı günceller; kişisel geçmiş tetikleyicisi güncellemeyi kaydeder. Yeni koordinatlarda form sıfırlanır.
 - Uygulama içi tarayıcıda kayıtlı Roma köyünde koordinat, TY ve asker sayılarının dolması kontrol edildi; veritabanına güncelleme gönderilmedi. Canlı dağıtım yapılmadı.
+
+## 2026-12-15 — Bireysel ordu geçmişi gerçek kayıtları gösteriyor
+
+- Bireysel arşiv, kişisel ve seçili dünyadaki ordu_gecmisi anlık görüntülerini ayrı ayrı okur; güncel ordular üstteki oyuncu özetinde kalır. Geçmiş satırları işlem türü ve saniyeli kayıt zamanı ile sunulur; eski snapshot içinde olmayan TY bilinmiyor olarak gösterilir. Geçmiş satırındaki eski ordu düzenleme/silme düğmeleri, yanlışlıkla güncel kaydı değiştirmemek için kaldırıldı.
+- Yerel uygulama içi tarayıcıda aynı köyün 15 Aralık günündeki iki güncellemesi ayrı satırda; detaylarda sırasıyla 60.000 ve 50.000 Pretoryan olarak doğrulandı. Veritabanı değişikliği ve canlı dağıtım yapılmadı.

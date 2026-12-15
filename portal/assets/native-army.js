@@ -8,7 +8,7 @@ window.AhirNativeArmy={mount(root,db,AKTIF_DUNYA,tab,options={}){
  const groupCanEdit=options.canEdit||(()=>true),teamMode=options.teamMode===true,combinedArmyView=options.combinedArmyView===true;
  const TEAM_TRIBES={1:{name:'Roma',id:'romans'},2:{name:'Cermen',id:'teutons'},3:{name:'Galya',id:'gauls'},6:{name:'Mısır',id:'egyptians'},7:{name:'Hun',id:'huns'}};
  const HARITA_CACHE_KEY='ahir_harita_supabase_'+AKTIF_DUNYA.id+'_v1';
-  const state={HARITA_BELLEGI:Object.create(null),HARITA_KAYDI:null,acikDetayId:null,acikArsivDetayId:null,tumArsivKayitlari:[],arsivSayfa:1,sayfaBasiKayit:50,aktifSortKolon:'guc_puani',aktifSortYon:'desc',durumFiltresi:'Tümü',teamRoleFilter:'Tümü',arsivFilterKoord:'',arsivFilterOyuncu:'Tümü',arsivFilterKoy:'',arsivFilterBirlik:'Tümü',arsivFilterIrk:'Tümü',arsivFilterKP:'Tümü',arsivSortKolon:'son_guncelleme',arsivSortYon:'desc'};
+  const state={HARITA_BELLEGI:Object.create(null),HARITA_KAYDI:null,acikDetayId:null,acikArsivDetayId:null,tumArsivKayitlari:[],gecmisKayitlari:[],arsivSayfa:1,sayfaBasiKayit:50,aktifSortKolon:'guc_puani',aktifSortYon:'desc',durumFiltresi:'Tümü',teamRoleFilter:'Tümü',arsivFilterKoord:'',arsivFilterOyuncu:'Tümü',arsivFilterKoy:'',arsivFilterBirlik:'Tümü',arsivFilterIrk:'Tümü',arsivFilterKP:'Tümü',arsivSortKolon:'son_guncelleme',arsivSortYon:'desc'};
  root.innerHTML='<div id="portal-native-army"><p id="map-status-text" class="army-map-label" aria-live="polite">Harita yükleniyor...</p><span id="map-status-dot" class="army-map-dot"></span>'+markup+'</div>';
  if(!teamMode){
   const equipment=(prefix)=>`<div class="personal-equipment"><label>Pabuç <select id="${prefix}-boots"><option value="0">%0</option><option value="25">%25</option><option value="50">%50</option><option value="75">%75</option></select></label><label>Sancak <select id="${prefix}-standard"><option value="0">%0</option><option value="15">%15</option><option value="20">%20</option><option value="25">%25</option></select></label></div>`;
@@ -907,7 +907,7 @@ function orduTablosunuCiz() {
             if (state.arsivSayfa > toplamSayfa) state.arsivSayfa = toplamSayfa;
             if (state.arsivSayfa < 1) state.arsivSayfa = 1;
 
-            if (sayfaBilgi) sayfaBilgi.innerText = `Sayfa ${state.arsivSayfa} / ${toplamSayfa} (${liste.length} / ${state.tumArsivKayitlari.length} Kayıt)`;
+            if (sayfaBilgi) sayfaBilgi.innerText = `Sayfa ${state.arsivSayfa} / ${toplamSayfa} (${liste.length} / ${(teamMode?state.tumArsivKayitlari:state.gecmisKayitlari).length} Kayıt)`;
             if (btnPrev) btnPrev.disabled = (state.arsivSayfa <= 1);
             if (btnNext) btnNext.disabled = (state.arsivSayfa >= toplamSayfa);
 
@@ -925,7 +925,7 @@ function orduTablosunuCiz() {
                     const durum = o.durum || 'Aktif';
                     const tarihDegeri = new Date(o.son_guncelleme);
                     const tarih = o.son_guncelleme && Number.isFinite(tarihDegeri.getTime()) ? tarihDegeri.toLocaleDateString('tr-TR', {day:'2-digit',month:'2-digit',year:'numeric'}) : '-';
-                    const saat = tarih === '-' ? '' : tarihDegeri.toLocaleTimeString('tr-TR', {hour:'2-digit',minute:'2-digit'});
+                    const saat = tarih === '-' ? '' : tarihDegeri.toLocaleTimeString('tr-TR', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
 
                     const detayAskerler = Object.entries(d)
                         .filter(([k]) => !k.startsWith('_') && !['Koç', 'Koçbaşı', 'Manco', 'Mancınık', 'Trebüşe', 'Ateş Mancınığı', 'Reis', 'Senatör', 'Kabile Reisi'].includes(k))
@@ -939,7 +939,7 @@ function orduTablosunuCiz() {
                             <td class="p-2.5 text-slate-300">${guvenliMetin(o.koy_adi)}</td>
                             <td class="p-2.5 text-slate-400">${guvenliMetin(birlik)}</td>
                             <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] bg-slate-800 border border-slate-700">${guvenliMetin(o.irk)}</span></td>
-                            <td class="p-2.5 font-bold text-amber-400">TY ${o.turnuva_yeri}</td>
+                            <td class="p-2.5 font-bold text-amber-400">${o.turnuva_yeri == null?'—':'TY '+guvenliMetin(o.turnuva_yeri)}</td>
                             <td class="p-2.5 font-mono font-bold text-slate-100">${(o.guc_puani || 0).toLocaleString('tr-TR')}</td>
                             <td class="p-2.5 text-center font-mono">${koc.toLocaleString('tr-TR')}</td>
                             <td class="p-2.5 text-center font-mono">${manco.toLocaleString('tr-TR')}</td>
@@ -950,7 +950,7 @@ function orduTablosunuCiz() {
                             <td class="p-2.5 text-slate-400 text-xs"><span class="archive-date">${tarih}</span><span class="archive-time">${saat}</span></td>
                             <td class="p-2.5 text-center">
                                 <div class="flex items-center justify-center gap-1.5" onclick="event.stopPropagation()">
-                                    ${groupCanEdit(o)?`<button onclick="orduDuzenleModalAc(${o.id}, event)" title="Düzenle" class="p-1.5 text-amber-400 hover:bg-amber-500/10 rounded-lg border border-slate-700 transition">
+                                    ${!teamMode?'<span class="text-slate-500">'+guvenliMetin(({baseline:'İlk kayıt',insert:'Eklendi',update:'Güncellendi',delete:'Ordu silindi'})[o.event_type]||'Geçmiş')+'</span>':groupCanEdit(o)?`<button onclick="orduDuzenleModalAc(${o.id}, event)" title="Düzenle" class="p-1.5 text-amber-400 hover:bg-amber-500/10 rounded-lg border border-slate-700 transition">
                                         <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                                     </button>
                                     ${(options.canDelete?options.canDelete(o):groupCanEdit(o))?`<button onclick="orduSil(${o.id}, event)" title="Sil" class="p-1.5 text-rose-400 hover:bg-rose-500/10 rounded-lg border border-slate-700 transition">
@@ -1097,7 +1097,7 @@ function guvenliMetin(metin) {
  function unitIcon(a){
    return '<img src="/portal/assets/troop-icons-v2/'+a.art+'-'+a.idx+'.webp'+(a.art==='teutons'?'?v=correct-teutons-v4':'')+'" width="30" height="30" alt="" loading="lazy">';
  }
- function playerNames(){return [...new Set(state.tumArsivKayitlari.map(o=>o.kullanici_adi).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));}
+ function playerNames(){return [...new Set([...state.tumArsivKayitlari,...state.gecmisKayitlari].map(o=>o.kullanici_adi).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));}
  function replaceOptions(el,items,value,placeholder='Tümü'){
    if(!el)return;
    el.replaceChildren(new Option(placeholder,''));
@@ -1114,7 +1114,7 @@ function guvenliMetin(metin) {
    suggestions.hidden=q.length<2||!names.length;
  }
  function archivePlayerRows(){
-   const all=state.tumArsivKayitlari;
+   const all=teamMode?state.tumArsivKayitlari:state.gecmisKayitlari;
    if(!trackedPlayer)return all;
    return all.filter(o=>o.kullanici_adi===trackedPlayer);
  }
@@ -1236,6 +1236,24 @@ async function verileriYukle(){
   if(!alive||seq!==readSeq)return false;
   if(error)throw Error(error.message);
   state.tumArsivKayitlari=(data||[]).filter(o=>Number.isSafeInteger(o.id)).map(o=>({...o, durum:o.durum==='Pasif'?'Pasif':'Aktif',asker_verileri:o.asker_verileri&&typeof o.asker_verileri==='object'?o.asker_verileri:{}}));
+  if(tab==='arsiv'&&!teamMode){
+    const history=[];let cursor=null;
+    do{
+      let query=db.from('ordu_gecmisi').select('id,army_id,player_name,event_type,recorded_at,snapshot').eq('world_id',AKTIF_DUNYA.id).is('group_id',null).order('id',{ascending:false}).limit(1000);
+      if(cursor!==null)query=query.lt('id',cursor);
+      const page=await query;
+      if(!alive||seq!==readSeq)return false;
+      if(page.error)throw page.error;
+      const rows=page.data||[];
+      for(const row of rows){
+        if(!Number.isSafeInteger(row.id))continue;
+        const snap=row.snapshot&&typeof row.snapshot==='object'?row.snapshot:{};
+        history.push({id:row.id,army_id:row.army_id,event_type:row.event_type,kullanici_adi:row.player_name,koy_adi:snap.koy_adi||'',x_koordinat:snap.x_koordinat,y_koordinat:snap.y_koordinat,irk:snap.irk||'',guc_puani:Number(snap.guc_puani)||0,turnuva_yeri:snap.turnuva_yeri??null,durum:snap.durum||'—',asker_verileri:snap.asker_verileri&&typeof snap.asker_verileri==='object'?snap.asker_verileri:{},son_guncelleme:row.recorded_at});
+      }
+      cursor=rows.length===1000?rows[rows.length-1].id:null;
+    }while(cursor!==null);
+    state.gecmisKayitlari=history;
+  }
   for(const [id,key,values] of [['arsiv-filter-oyuncu','arsivFilterOyuncu',state.tumArsivKayitlari.map(o=>o.kullanici_adi)],['arsiv-filter-birlik','arsivFilterBirlik',state.tumArsivKayitlari.map(o=>o.asker_verileri._birlik||'-')]]){
     const select=document.getElementById(id);
     if(select){select.replaceChildren(new Option('Tümü','Tümü'));for(const v of [...new Set(values.filter(Boolean))])select.add(new Option(v,v));select.value=state[key];}
