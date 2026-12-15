@@ -1201,3 +1201,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - Bireysel arşiv, kişisel ve seçili dünyadaki ordu_gecmisi anlık görüntülerini ayrı ayrı okur; güncel ordular üstteki oyuncu özetinde kalır. Geçmiş satırları işlem türü ve saniyeli kayıt zamanı ile sunulur; eski snapshot içinde olmayan TY bilinmiyor olarak gösterilir. Geçmiş satırındaki eski ordu düzenleme/silme düğmeleri, yanlışlıkla güncel kaydı değiştirmemek için kaldırıldı.
 - Yerel uygulama içi tarayıcıda aynı köyün 15 Aralık günündeki iki güncellemesi ayrı satırda; detaylarda sırasıyla 60.000 ve 50.000 Pretoryan olarak doğrulandı. Veritabanı değişikliği ve canlı dağıtım yapılmadı.
+
+## 2026-12-15 — Bireysel geçmişte Turnuva Yeri
+
+- `sql/027_28_bireysel_gecmis_turnuva.sql`, doğrulanmış `ahirtools-test` projesindeki mevcut geçmiş fonksiyonuna uygulandı. Yeni bireysel snapshot içinde turnuva_yeri saklanır; grup snapshot yapısı ve eski kayıtlar değiştirilmez. Tetikleyicinin etkinliği ve fonksiyon koşulu salt okunur sorguyla doğrulandı.
+- Arşiv tablosunun mevcut gösterimi snapshot içindeki turnuva_yeri değerini zaten kullanıyor; önceki snapshot’larda olmayan değer — görünür. Yeni ordu güncellemesi göndererek uçtan uca test bu turda yapılmadı. Canlı deploy yapılmadı.
