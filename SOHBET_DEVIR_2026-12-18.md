@@ -4,11 +4,7 @@ Bu not yerel çalışma alanındaki son durumu aktarır. Asıl çalışma klasö
 
 ## Git durumu
 
-18 Aralık kontrolünde yerel test dalı GitHub'daki test dalından 37 commit ilerideydi (yerel HEAD 3dec57b, uzak test 55cbf76). Ayrıca aşağıdaki değişiklikler yerelde commitlenmemişti:
-- `CODEX_HANDOFF.md`, `PROJECT_STATUS.md`, `portal/assets/app.js`, `native-army.js`, `native-team-archive.js`, `native-team-defense.js`, `native-team.js`
-- `sql/027_29_bireysel_ordu_gecmisi_islemleri.sql` ile `sql/027_33_grup_ordu_gecmisi_islemleri.sql` arasındaki yeni SQL dosyaları.
-
-Bu GitHub devir dosyası ayrı bir dalda yer alır. Yukarıdaki 37 commit ve çalışma dosyaları GitHub test dalına henüz aktarılmamıştır. Yeni sohbette aynı yerel klasörde git status ile yeniden kontrol et, yerel değişiklikleri koru. Bu GitHub dosyası kodun yedeği değildir.
+18 Aralık'ta yerel test dalındaki 37 eski commit ve bekleyen dosyalar GitHub test dalına aktarıldı. Doğrulanan son commit `86e30b14d4c82c1e514865acd13bd1e59be372f0`. Çalışma klasöründe `git status` ile sonraki değişiklikleri kontrol et. Güncel kod ve `CODEX_HANDOFF.md` GitHub `test` dalındadır. Bu belge ayrı devir dalında tutulur.
 
 ## Son iş ve önceki çalışmalar
 
