@@ -1312,3 +1312,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## 2026-12-18 — Uçtan uca test görevi temizlendi
 
 - Kullanıcının açık onayıyla `UÇTAN UCA TEST 18-12-2026` planına ait tek savunma görevi, test grubunda adı, notu ve koordinatları doğrulanarak transaction içinde silindi. Yenilenen Test Üye Görevlerim ekranı 0 görev gösterdi. Önceden geçici değiştirilen ordu rolü saldırıya geri alınmıştı.
+
+## 2026-12-18 — Savunmada köy adlandırması
+
+- Bireysel Yönetim ve Ekip Ruhu Savunma Organize ekranlarının ortak metinlerinde hedef ifadeleri bağlama göre savunulacak köy veya köy olarak değiştirildi; ekleme, seçim, dağıtım, özet ve uyarı metinleri güncellendi. Alan adları ve mevcut görev kayıtları korunuyor.
+- JavaScript sözdizimi, `git diff --check` ve mevcut Node testleri (9/9) başarılı. Bu turda girişli görsel doğrulama yapılmadı; veritabanı değişikliği ve canlı dağıtım yapılmadı.

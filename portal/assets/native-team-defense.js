@@ -55,7 +55,7 @@
         (total, t) => total + (t.orders.get(a.id)?.[u.name] || 0), 0))]));
     }
     const coord=t=>t.x+'|'+t.y;
-    const name=t=>map[coord(t)]?.slice(0,2).join(' · ')||'Hedef';
+    const name=t=>map[coord(t)]?.slice(0,2).join(' · ')||'Savunulacak köy';
     function journey(t,a,q,override=null){
       const speeds=combatUnits(a).filter(u=>q[u.name]>0).map(u=>u.v);
       if(!speeds.length)return null;
@@ -70,7 +70,7 @@
     const panel=root.querySelector('.dp'),status=root.querySelector('[role=status]');
     const labelTarget=t=>esc(name(t))+' ('+esc(coord(t))+')';
     function targetForm(t){
-      return `<fieldset data-target="${t.id}"><legend>Hedef ${targets.indexOf(t)+1}</legend><div class="row">${['x','y'].map(k=>`<label>${k.toUpperCase()}<input required type="number" min="-200" max="200" data-field="${k}" value="${esc(t[k])}"></label>`).join('')}<label>Saldırı varış zamanı (yerel saat)<input required type="datetime-local" step="1" data-field="arrival" value="${esc(t.arrival)}"></label><label>Kaç dakika önce varsın?<input required type="number" min="1" step="1" data-field="margin" value="${esc(t.margin)}"></label><label>Not<input maxlength="300" data-field="note" value="${esc(t.note)}"></label>${targets.length>1?button('remove','Kaldır',t.id):''}</div><div class="dp-map-name">${esc(map[coord(t)]?.slice(0,2).join(' · ')||'')}</div><div class="dp-remaining"></div></fieldset>`;
+      return `<fieldset data-target="${t.id}"><legend>Savunulacak köy ${targets.indexOf(t)+1}</legend><div class="row">${['x','y'].map(k=>`<label>${k.toUpperCase()}<input required type="number" min="-200" max="200" data-field="${k}" value="${esc(t[k])}"></label>`).join('')}<label>Saldırı varış zamanı (yerel saat)<input required type="datetime-local" step="1" data-field="arrival" value="${esc(t.arrival)}"></label><label>Kaç dakika önce varsın?<input required type="number" min="1" step="1" data-field="margin" value="${esc(t.margin)}"></label><label>Not<input maxlength="300" data-field="note" value="${esc(t.note)}"></label>${targets.length>1?button('remove','Kaldır',t.id):''}</div><div class="dp-map-name">${esc(map[coord(t)]?.slice(0,2).join(' · ')||'')}</div><div class="dp-remaining"></div></fieldset>`;
     }
     function timing(t,a,q){
       const j=journey(t,a,q);
@@ -93,11 +93,11 @@
     }
     function transfer(entries) {
       const from = targetById(source), to = targetById(destination);
-      if (source === destination || (!to && destination !== reserve)) throw Error('Bir varış hedefi seç.');
+      if (source === destination || (!to && destination !== reserve)) throw Error('Savunulacak köyü seç.');
       const heroPlayers=new Set();
       const settingsByArmy=new Map();
       for (const [a, q] of entries) {
-        if(to&&to.orders.has(a.id))throw Error('Bu köy için hedefe ayrılmış bir gönderi var. Önce geri alıp yeniden seç.');
+        if(to&&to.orders.has(a.id))throw Error('Bu ordu için savunulacak köye ayrılmış bir gönderi var. Önce geri alıp yeniden seç.');
         const config=modifiers.get(a.id)||{};
         if(to&&config.hero){const key=heroKey(a);if(publishedHeroUsed(a))throw Error(a.kullanici_adi+' kahramanı kayıtlı bir savunma planında kullanılıyor.');if(heroPlayers.has(key))throw Error(a.kullanici_adi+' kahramanı aynı anda iki gönderiye ayrılamaz.');heroPlayers.add(key);for(const t of targets)for(const [id,existing] of t.settings){const other=armies.find(row=>row.id===id);if(existing.hero&&heroKey(other)===key)throw Error(a.kullanici_adi+' kahramanı başka bir gönderiye ayrılmış. Önce onu geri al.');}}
         const stock = quantity(a, source);
@@ -156,7 +156,7 @@
         return `<tr data-army-row="${esc(a.id)}" data-hero-used="${used}"><td><input class="dp-check" type="checkbox" data-pick="${esc(a.id)}" ${selected.has(a.id)?'checked':''} aria-label="Ordunu seç"></td><td class="dp-player-village"><strong>${esc(a.kullanici_adi)}</strong><div><small class="dp-coord">(${a.x_koordinat}|${a.y_koordinat})</small> <span class="dp-village">🏠 ${esc(a.koy_adi)}</span></div></td><td><div class="dp-units">${troopCounts||'—'}${!used?`<span class="dp-unit"><label title="Kahraman"><input type="checkbox" data-hero="${esc(a.id)}" aria-label="Kahraman seç" ${modifiers.get(a.id)?.hero?'checked':''}><span aria-hidden="true">🦸</span><b>1</b></label></span>`:''}</div>${chosenTrip?`<small class="${chosenTrip.depart>Date.now()?'dp-ontime':'dp-late'}" style="display:block;margin-top:6px;font-weight:700">Birlikte gönderim süresi: ${core.duration(chosenTrip.trip.out)}</small>`:''}</td><td><input class="dp-ty" type="number" min="0" max="20" value="${Number(modifiers.get(a.id)?.ty??a.turnuva_yeri)||0}" data-mod="ty" data-army="${esc(a.id)}" aria-label="Bu plan için Turnuva Yeri"></td><td>${options('artefact',[[1,'1×'],[1.5,'1,5×'],[2,'2×']],a)}</td>${`<td colspan="2">${used?'<strong style="color:#fb7185">Kahraman kullanıldı</strong>':'<small>Kahraman asker listesinden seçilir</small>'}<div class="dp-hero-equipment"><label>Pabuç ${options('boots',[[0,'Yok'],[1,'%25'],[2,'%50'],[3,'%75']],a)}</label><label>Flama ${options('left',[[0,'Yok'],[4,'Birlik %15'],[5,'Birlik %20'],[6,'Birlik %25'],[1,'Kendi %30'],[2,'Kendi %40'],[3,'Kendi %50']],a)}</label></div></td>`}<td>${trip?.trip?.d?.toFixed(1)||'—'}</td></tr>`;
       }).join('');
       const assigned=[...target.orders].map(([id,q])=>{const a=roster.find(o=>o.id===id);const detail=Object.entries(q).filter(([,n])=>n>0).map(([unit,n])=>`<span class="dp-assigned-unit"><b>${fmt(n)}</b> ${esc(unit)}</span>`).join('');return `<div class="dp-assigned dp-assigned-detail"><div><strong>${esc(a?.kullanici_adi||'Oyuncu')}</strong><span class="dp-assigned-village"> · ${esc(a?.koy_adi||'Köy')} ${a?`<span class="dp-coord">(${esc(a.x_koordinat)}|${esc(a.y_koordinat)})</span>`:''}</span><div class="dp-assigned-units">${detail}</div></div>${button('unassign','Geri al',id)}</div>`}).join('');
-      return `<div class="dp-heading"><div><span class="dp-eyebrow">SAVUNMA ORGANİZASYONU</span><h2>Ordu seçimi</h2><p>Hedefi seç ve göndermek istediğin orduları ekle.</p></div><span class="dp-count">${fmt(totalFor(target))+' asker ayrıldı'}</span></div><div class="dp-tiles">${choices}</div><div class="dp-table-scroll"><table class="defense-grid"><thead><tr><th>Seç</th><th>Oyuncu / Köy</th><th>Birlik · Varış süresi</th><th>TY</th><th>Tılsım</th><th colspan="2">Kahraman · Pabuç · Flama</th><th><button type="button" data-action="distance-sort" class="dp-distance-heading">Mesafe <span aria-hidden="true">${distanceAscending?'↑':'↓'}</span></button></th></tr></thead><tbody>${body||'<tr><td colspan="9" class="dp-empty">Yedekte kullanılabilir savunma ordusu kalmadı. Seçili hedefe ayrılan ordular aşağıda görünüyor.</td></tr>'}</tbody></table></div>${assigned?'<section class="dp-assigned-list"><h3>Bu hedefe ayrılan ordular</h3>'+assigned+'</section>':''}<div class="row dp-actions">${button('assign','Seçilenleri hedefe ekle ('+selectionCount()+')')}${button('back','← Hedefler')}${button('review','İleri →')}</div>`;
+      return `<div class="dp-heading"><div><span class="dp-eyebrow">SAVUNMA ORGANİZASYONU</span><h2>Ordu seçimi</h2><p>Savunulacak köyü seç ve göndermek istediğin orduları ekle.</p></div><span class="dp-count">${fmt(totalFor(target))+' asker ayrıldı'}</span></div><div class="dp-tiles">${choices}</div><div class="dp-table-scroll"><table class="defense-grid"><thead><tr><th>Seç</th><th>Oyuncu / Köy</th><th>Birlik · Varış süresi</th><th>TY</th><th>Tılsım</th><th colspan="2">Kahraman · Pabuç · Flama</th><th><button type="button" data-action="distance-sort" class="dp-distance-heading">Mesafe <span aria-hidden="true">${distanceAscending?'↑':'↓'}</span></button></th></tr></thead><tbody>${body||'<tr><td colspan="9" class="dp-empty">Yedekte kullanılabilir savunma ordusu kalmadı. Seçili köye ayrılan ordular aşağıda görünüyor.</td></tr>'}</tbody></table></div>${assigned?'<section class="dp-assigned-list"><h3>Bu köye ayrılan ordular</h3>'+assigned+'</section>':''}<div class="row dp-actions">${button('assign','Seçilenleri savunulacak köye ekle ('+selectionCount()+')')}${button('back','← Savunulacak köyler')}${button('review','İleri →')}</div>`;
     }
     async function loadPlanned(){
       if(personal){const result=await db.from('operasyonlar').select('*').eq('world_id',world.id).eq('owner_id',userId).is('group_id',null).eq('saldiri_turu','Savunma').order('cikis_saati',{ascending:true});if(result.error)throw result.error;planned=result.data||[];}else planned=await call('grup_gorevleri_yetkili',{p_grup:group});
@@ -230,12 +230,12 @@
       return '<tr>'+('<td><input type="checkbox" class="dp-check" data-planned-select="'+esc(item.id)+'" aria-label="'+esc(item.saldiran_oyuncu)+' savunma görevini seç" '+(selectedPlanned.has(String(item.id))?'checked':'')+(busy?' disabled':'')+'></td>')+'<td>'+sender+'</td><td>'+destination+'</td><td><span class="team-own-task-speed">'+esc(item.sure||'-')+'</span></td><td><div class="team-own-task-times"><span class="team-own-task-depart">'+time(item.cikis_saati)+'</span><small data-plan-deadline="'+new Date(item.cikis_saati).getTime()+'"></small></div></td><td><span class="team-own-task-arrive">'+time(item.varis_saati)+'</span></td><td>'+effects+'</td><td><div class="team-own-defense-units">'+(troops||'<span class="team-own-task-note">Birlik bilgisi bulunmuyor.</span>')+'</div>'+(cleanNote?'<small class="team-own-defense-note">'+esc(cleanNote)+'</small>':'')+'</td><td><div class="dp-plan-actions"><span class="team-own-task-status"'+(Number.isFinite(arrival)?' data-plan-arrival="'+arrival+'"'+(!personal?' data-plan-prefix="'+esc(item.atanan_uye_id==null?'Atama yok':'Atandı')+'"':''):'')+'>'+status+'</span>'+button('delete-plan','Sil',item.id)+'</div></td></tr>';
     }
     function draw(){
-      if(step===1)panel.innerHTML='<h2>Savunulacak köyler</h2>'+targets.map(targetForm).join('')+'<div class="row">'+button('add','＋ Hedef ekle')+button('next','Savunmaları eşleştir →')+'</div>';
+      if(step===1)panel.innerHTML='<h2>Savunulacak köyler</h2>'+targets.map(targetForm).join('')+'<div class="row">'+button('add','＋ Savunulacak köy ekle')+button('next','Savunmaları eşleştir →')+'</div>';
       const plans=new Map(planned.filter(p=>p.plan_id).map(p=>[p.plan_id,p.plan_adi]));
       if(!plans.has(planFilter))planFilter='';
       if(step===1&&planned.length) panel.innerHTML+='<section class="dp-planned-panel"><header class="team-own-task-head"><strong>Planlanan savunma kurgusu</strong><div><select aria-label="Plan seç" data-plan-filter><option value="">Tüm planlar</option>'+[...plans].map(([id,name])=>`<option value="${esc(id)}" ${id===planFilter?'selected':''}>${esc(name)}</option>`).join('')+'</select> '+(planFilter?button('cancel-plan','Seçili planı iptal et',planFilter):'')+'</div></header>'+('<div class="row" style="padding:10px 16px;align-items:center">'+button('planned-select-all','Tümünü seç')+button('planned-clear','Seçimi temizle')+'<span aria-live="polite">'+selectedPlanned.size+' görev seçildi</span>'+button('planned-delete-selected','Seçilenleri sil')+'</div>')+'<div class="team-own-task-scroll"><table class="team-own-task-table"><thead><tr>'+'<th>Seç</th>'+ '<th>Savunma gönderen</th><th>Savunulan</th><th>Yol süresi</th><th>Son çıkış saati</th><th>Destek varış saati</th><th>Bonuslar / etkiler</th><th>Birlikler / not</th><th>Durum</th></tr></thead><tbody>'+planned.filter(p=>!planFilter||p.plan_id===planFilter).map(plannedDefenseRow).join('')+'</tbody></table></div></section>';
       if(step===2)panel.innerHTML=board();
-      if(step===3)panel.innerHTML=('<h2>Hedeflere göre savunma özeti</h2><p>Her köye ayrılan askerlerin toplamı ve temel savunma gücü.</p>'+targets.map(targetSummary).join(''))+'<label>Plan adı<input data-plan-name maxlength="80" value="'+esc(planName)+'"></label>'+(personal?'':playerCards().map((card,i)=>`<article><h3>${esc(card.player)}</h3><div style="white-space:pre-line">${esc(card.body)}</div><div class="row">${button('text','Metni kopyala',i)}${button('image','Görseli kopyala',i)}</div></article>`).join(''))+(button('return','← Dağıtıma dön')+button('publish','Kurguyu savunma listesine aktar'));
+      if(step===3)panel.innerHTML=('<h2>Köylere göre savunma özeti</h2><p>Her köye ayrılan askerlerin toplamı ve temel savunma gücü.</p>'+targets.map(targetSummary).join(''))+'<label>Plan adı<input data-plan-name maxlength="80" value="'+esc(planName)+'"></label>'+(personal?'':playerCards().map((card,i)=>`<article><h3>${esc(card.player)}</h3><div style="white-space:pre-line">${esc(card.body)}</div><div class="row">${button('text','Metni kopyala',i)}${button('image','Görseli kopyala',i)}</div></article>`).join(''))+(button('return','← Dağıtıma dön')+button('publish','Kurguyu savunma listesine aktar'));
       updatePlannedDeadlines();
     }
     const composition=q=>Object.entries(q).filter(([,n])=>n>0).map(([k,n])=>fmt(n)+' '+k).join(', ');
@@ -295,11 +295,11 @@
     };
     function checkTargets(){
       for(const el of panel.querySelectorAll('input[required]'))if(!el.reportValidity())return false;
-      if(targets.some(t=>!(new Date(t.arrival)>new Date())))throw Error('Her hedef için gelecekteki saldırı saatini gir.');
+      if(targets.some(t=>!(new Date(t.arrival)>new Date())))throw Error('Her savunulacak köy için gelecekteki saldırı saatini gir.');
       return true;
     }
     function tasks(validateDeadline=true){
-      if (!targets.some(t=>t.orders.size)) throw Error('En az bir hedefe savunma ayır.');
+      if (!targets.some(t=>t.orders.size)) throw Error('En az bir köye savunma ayır.');
       return targets.filter(t=>t.orders.size).flatMap(t=>{
         return [...t.orders].map(([id,q])=>{
           const a=armies.find(o=>o.id===id),j=journey(t,a,q);

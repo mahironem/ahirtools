@@ -313,7 +313,7 @@
         rows=await call(listRpc,{p_grup:group});if(!active||current!==version)return;
         if(page==='p-ekip-ruhu-savunma-organize'){
           const target=document.createElement('div');content.replaceChildren(target);
-          if(!window.AhirNativeDefensePlan)await loadModule('/portal/assets/native-team-defense.js?v=20');if(!active||current!==version)return;
+          if(!window.AhirNativeDefensePlan)await loadModule('/portal/assets/native-team-defense.js?v=21');if(!active||current!==version)return;
           operationCleanup=window.AhirNativeDefensePlan.mount(target,rows,{group,call,world});return;
         }
         if(page==='p-ekip-ruhu-ordular'||isOwnArmyPage||page==='p-ekip-ruhu-ordu-arsivi'||page==='p-ekip-ruhu-rakipler'||page==='p-ekip-ruhu-operasyon-kurgu'){
