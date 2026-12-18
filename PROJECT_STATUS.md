@@ -1291,3 +1291,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - `027_34_grup_gecmisi_turnuva.sql`, mevcut tetikleyici/fonksiyon önkoşulları doğrulanarak yalnız ahirtools-test projesine uygulandı. Yeni grup geçmişi TY değerini saklar; yalnız TY güncellemesi de geçmiş kaydı oluşturur. Mevcut eski snapshot'lar değiştirilmedi. Tetikleyici kişisel kayıtlarda da yalnız TY değişimini kaydeder.
 - Migration önce işlem içinde test edilip geri alındı; yalnız TY güncellemesinin seviyeyi geçmişe yazdığı doğrulandı. Uygulama sonrası fonksiyon ve tetikleyici doğrulandı. Rollback işlemlerinde sequence artmış olabilir.
 - `027_14_grup_gecmis_yetki_turnuva.sql` SQL JWT/rol simülasyonuyla geri alınarak çalıştırıldı: farklı üyenin kendi geçmişini görmesi, düzenlemesi ve silmesi, başkasının kaydını görememesi/düzenleyememesi, karma toplu silmede kısmi silme olmaması ve güncel ordunun korunması doğrulandı. İlk testte fixture alanları eksikti; düzeltilip başarıyla tekrarlandı. Gerçek üye oturumunda tarayıcı testi ayrıca bekliyor. Canlı dağıtım yapılmadı.
+
+## 2026-12-18 — Üye oturumunda arşiv kontrolü
+
+- Test Üye hesabının gerçek yerel tarayıcı oturumunda yalnız kendisine ait iki geçmiş kaydı ve oyuncu seçeneği göründü. Oyuncu takibi, toplu seçim ve temizleme, düzenleme penceresi ve iptal edilen toplu silme onayı kontrol edildi. Kullanıcıya ait geçmiş değiştirilmedi veya silinmedi; düzenleme/silme RPC işlemleri önceki geri alınan SQL rol simülasyonunda sınandı.
