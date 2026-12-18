@@ -1274,3 +1274,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - Paylaşılan ordu geçmişine asker ve turnuva seviyesi düzenleme, tekli seçim ve filtre kapsamındaki kayıtları toplu silme eklendi. Tümü seçimi yalnız görüntülenen grup kayıtlarının kimliklerini gönderir. Silme onay ister ve düzenleme geçmiş snapshot ile sınırlıdır.
 - `027_33_grup_ordu_gecmisi_islemleri.sql` yalnız ahirtools-test veritabanına uygulandı. Geri alınan veritabanı testinde üyenin başkasına erişememesi, kendi kaydını düzenlemesi, toplu silmede kısmi işlemin engellenmesi ve güncel ordunun korunması doğrulandı. Tarayıcıda seçim, düzenleme formu ve iptal edilen silme uyarısı kontrol edildi. Canlı dağıtım yapılmadı. Mevcut arşiv yalnız halen paylaşılan orduları kapsar.
+
+## 2026-12-18 — Ekip Ruhu arşiv kontrolleri sadeleştirildi
+
+- Ordu gelişimi başlığındaki gruptaki görünen geçmişi sil düğmesi ile köy geçmişindeki başlangıç ve bitiş tarihi filtreleri kaldırıldı. Köy seçimi, geçmiş kayıtlarını düzenleme ve seçili kayıtları onayla silme korunuyor.
+- JavaScript sözdizimi, `git diff --check` ve mevcut Node testleri (9/9) başarılı. Girişli tarayıcıda görsel doğrulama yapılmadı; veritabanı değişikliği ve canlı dağıtım yapılmadı.

@@ -41,7 +41,7 @@
       .archive-unit-strip{display:grid;grid-template-columns:repeat(10,minmax(52px,1fr));width:min(100%,720px);border:1px solid var(--line);border-radius:8px;overflow:hidden}.archive-unit{text-align:center;min-width:0;border-right:1px solid var(--line)}.archive-unit:last-child{border-right:0}.archive-unit-icon{height:36px;display:grid;place-items:center;background:var(--bg)}.archive-unit-icon img{width:26px;height:26px;object-fit:contain}.archive-unit strong{display:block;padding:5px 2px;font-size:12px;font-variant-numeric:tabular-nums}.archive-unit-wrap{overflow-x:auto}.archive-unit-wrap .archive-unit-strip{min-width:520px}.archive-unit-row td{text-align:left!important;padding:8px 12px 12px!important}.archive-unit-row td:empty{display:none}
       .team-progress-table .archive-entry{background:var(--panel2);border-bottom:8px solid var(--bg)}.team-progress-table .archive-entry:last-child{border-bottom:0}.team-progress-table .archive-entry>tr:first-child td{border-top:1px solid var(--line);font-weight:700}.team-progress-table .archive-entry .archive-unit-row td{border-top:0;padding-top:2px!important;padding-bottom:16px!important}
       @media(max-width:760px){.team-progress-head{align-items:stretch;flex-direction:column}.team-progress-controls{align-items:stretch;flex-direction:column}.team-progress-picker select{width:100%;min-width:0}.team-progress-kpis{grid-template-columns:1fr}.team-progress-charts{grid-template-columns:1fr}.team-progress-body{padding:12px}}
-    </style><section class="team-progress"><header class="team-progress-head"><div><h2>Ordu gelişimi</h2><p>Yalnızca üyelerin paylaşıma açtığı orduların geçmiş özeti.</p><p class="team-progress-status" data-archive-status aria-live="polite">${esc(options.notice||'')}</p></div><div class="team-progress-controls"><label class="team-progress-picker">${canPlan?'Oyuncu seç':'Gelişimim'}<select data-progress-player aria-label="Ordu gelişimi için oyuncu seç"><option value="">${canPlan?'Bir oyuncu seçin':'Geçmiş kaydı aranıyor…'}</option>${people.map(person=>{const aliases=[...person.names],title=person.profile||aliases[0]||'Üye',suffix=aliases.length?' · '+aliases.join(', '):'';return `<option value="${esc(person.id)}">${esc(title+suffix)}</option>`;}).join('')}</select></label>${records.length?`<button class="team-progress-delete" type="button" data-delete-all>${canPlan?'Gruptaki görünen geçmişi':'Geçmiş kayıtlarımı'} sil (${records.length})</button>`:''}</div></header><div class="team-progress-body" data-progress-body></div></section>`;
+    </style><section class="team-progress"><header class="team-progress-head"><div><h2>Ordu gelişimi</h2><p>Yalnızca üyelerin paylaşıma açtığı orduların geçmiş özeti.</p><p class="team-progress-status" data-archive-status aria-live="polite">${esc(options.notice||'')}</p></div><div class="team-progress-controls"><label class="team-progress-picker">${canPlan?'Oyuncu seç':'Gelişimim'}<select data-progress-player aria-label="Ordu gelişimi için oyuncu seç"><option value="">${canPlan?'Bir oyuncu seçin':'Geçmiş kaydı aranıyor…'}</option>${people.map(person=>{const aliases=[...person.names],title=person.profile||aliases[0]||'Üye',suffix=aliases.length?' · '+aliases.join(', '):'';return `<option value="${esc(person.id)}">${esc(title+suffix)}</option>`;}).join('')}</select></label></div></header><div class="team-progress-body" data-progress-body></div></section>`;
     const select=target.querySelector('[data-progress-player]'),body=target.querySelector('[data-progress-body]');
     function chart(points,key,color,label){
       if(!points.length)return '<div class="team-progress-empty">Henüz gelişim kaydı yok.</div>';
@@ -55,16 +55,12 @@
       const recordsForPerson=(byPerson.get(String(id))||[]).slice().sort((a,b)=>new Date(b.recorded_at)-new Date(a.recorded_at));
       const villageName=a=>`${a.koy_adi||'Köy'} (${a.x_koordinat ?? '?'}|${a.y_koordinat ?? '?'})`;
       const troopTotal=s=>Object.entries(s?.asker_verileri||{}).reduce((sum,[key,value])=>sum+(key.startsWith('_')?0:Number(value)||0),0);
-      body.innerHTML=`<h3>Güncel paylaşılan ordular</h3><div class="team-progress-table-wrap"><table class="team-progress-table"><thead><tr><th>Köy / koordinat</th><th>Toplam asker</th><th>Ordu gücü</th><th>Son güncelleme</th></tr></thead>${villages.map(a=>`<tbody class="archive-entry"><tr><td>${esc(villageName(a))}</td><td>${fmt(troopTotal(a))}</td><td>${fmt(a.guc_puani)}</td><td>${esc(a.son_guncelleme?new Date(a.son_guncelleme).toLocaleString('tr-TR'):'—')}</td></tr><tr class="archive-unit-row"><td colspan="4"><div class="archive-unit-wrap">${unitStrip(a)}</div></td></tr></tbody>`).join('')}</table></div><h3 style="margin-top:24px">Köylerin ordu geçmişi</h3><label>Köy seç <select data-village-filter><option value="">Tüm köyler</option>${villages.map(a=>`<option value="${esc(a.id)}">${esc(villageName(a))}</option>`).join('')}</select></label><label>Başlangıç <input type="date" data-from></label> <label>Bitiş <input type="date" data-to></label><div data-village-history></div>`;
+      body.innerHTML=`<h3>Güncel paylaşılan ordular</h3><div class="team-progress-table-wrap"><table class="team-progress-table"><thead><tr><th>Köy / koordinat</th><th>Toplam asker</th><th>Ordu gücü</th><th>Son güncelleme</th></tr></thead>${villages.map(a=>`<tbody class="archive-entry"><tr><td>${esc(villageName(a))}</td><td>${fmt(troopTotal(a))}</td><td>${fmt(a.guc_puani)}</td><td>${esc(a.son_guncelleme?new Date(a.son_guncelleme).toLocaleString('tr-TR'):'—')}</td></tr><tr class="archive-unit-row"><td colspan="4"><div class="archive-unit-wrap">${unitStrip(a)}</div></td></tr></tbody>`).join('')}</table></div><h3 style="margin-top:24px">Köylerin ordu geçmişi</h3><label>Köy seç <select data-village-filter><option value="">Tüm köyler</option>${villages.map(a=>`<option value="${esc(a.id)}">${esc(villageName(a))}</option>`).join('')}</select></label><div data-village-history></div>`;
       const filter=body.querySelector('[data-village-filter]'), historyBody=body.querySelector('[data-village-history]');
       let page=0;
       const selectedIds=new Set();
-      const from=body.querySelector("[data-from]"),to=body.querySelector("[data-to]");
       function drawHistory(){
-        const selected=recordsForPerson.filter(r=>{
-          const date=new Date(r.recorded_at), day=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
-          return (!filter.value||String(r.army_id)===filter.value)&&(!from.value||day>=from.value)&&(!to.value||day<=to.value);
-        });
+        const selected=recordsForPerson.filter(r=>!filter.value||String(r.army_id)===filter.value);
         if(!selected.length){historyBody.innerHTML='<div class="team-progress-empty">Bu seçim için geçmiş kaydı bulunamadı.</div>';return;}
         historyBody.innerHTML=`<div class="team-progress-controls"><button type="button" data-select-all>Tümünü seç</button><button type="button" data-clear-selection>Seçimi temizle</button><span data-selection-count>0 kayıt seçildi</span><button class="team-progress-delete" type="button" data-delete-selected>Seçilenleri sil</button></div><div class="team-progress-table-wrap"><table class="team-progress-table"><thead><tr><th>Seç</th><th>Tarih</th><th>Köy / koordinat</th><th>Toplam asker</th><th>Ordu gücü</th><th>İşlem</th></tr></thead>${selected.slice(page*20,page*20+20).map(r=>{const s=r.snapshot||{};return `<tbody class="archive-entry"><tr><td><input type="checkbox" data-history-select="${esc(r.id)}" ${selectedIds.has(String(r.id))?'checked':''} aria-label="Geçmiş kaydını seç"></td><td>${esc(new Date(r.recorded_at).toLocaleString('tr-TR'))}</td><td>${esc(villageName(s))}</td><td>${fmt(troopTotal(s))}</td><td>${fmt(s.guc_puani)}</td><td><button type="button" data-edit-history="${esc(r.id)}">Düzenle</button> <button class="team-progress-delete" type="button" data-delete-history="${esc(r.id)}" aria-label="${esc(villageName(s))} ${esc(new Date(r.recorded_at).toLocaleString('tr-TR'))} geçmiş kaydını sil">Sil</button></td></tr><tr class="archive-unit-row"><td colspan="6"><div class="archive-unit-wrap">${unitStrip(s)}</div></td></tr></tbody>`;}).join('')}</table></div>`;
 
@@ -124,22 +120,9 @@
           historyBody.querySelector('[data-next]').onclick=()=>{page++;drawHistory();};
         }
       }
-      for(const el of [filter,from,to])el.onchange=()=>{page=0;selectedIds.clear();drawHistory();};
+      filter.onchange=()=>{page=0;selectedIds.clear();drawHistory();};
       drawHistory();
     }
-    const bulkButton=target.querySelector('[data-delete-all]');
-    if(bulkButton)bulkButton.onclick=async()=>{
-      if(!options.call||!options.group)return;
-      const count=records.length;
-      const scope=canPlan?'Bu grupta ekranda görünen paylaşımlı ordu geçmişi':'Kendi paylaşımlı ordu geçmişin';
-      if(!count||!window.confirm(`${scope} içindeki ${count} kayıt kalıcı olarak silinecek. Güncel ordu kayıtları etkilenmez. Bu işlem geri alınamaz. Emin misiniz?`))return;
-      bulkButton.disabled=true;
-      try{
-        const deleted=await options.call('grup_ordu_gecmisi_toplu_sil',{p_grup:options.group,p_ids:records.map(record=>record.id)});
-        const nextHistory=await options.call('grup_ordu_gecmisi',{p_grup:options.group});
-        mount(target,nextHistory,armies,canPlan,{...options,notice:`${fmt(deleted)} geçmiş kaydı silindi.`,selectedPlayer:canPlan?'':String(people[0]?.id||'')});
-      }catch(err){bulkButton.disabled=false;const status=target.querySelector('[data-archive-status]');if(status)status.textContent='Kayıtlar silinemedi: '+(err.message||'Bir hata oluştu.');}
-    };
     select.addEventListener('change',()=>select.value?drawPerson(select.value):body.innerHTML='<div class="team-progress-empty">Gelişimini görmek istediğin oyuncuyu seç.</div>');
     const selectedPlayer=options.selectedPlayer||autoSelect;
     if(selectedPlayer&&peopleMap.has(String(selectedPlayer))){select.value=String(selectedPlayer);drawPerson(selectedPlayer);}else if(!people.length)body.innerHTML='<div class="team-progress-empty">Paylaşıma açılmış ordu kaydı bulunamadı.</div>';else body.innerHTML='<div class="team-progress-empty">Gelişimini görmek istediğin oyuncuyu seç.</div>';
