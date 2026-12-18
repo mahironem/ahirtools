@@ -398,7 +398,7 @@
           case 'delete-plan':if(personal){if(!confirm('Bu savunma görevi silinsin mi?'))return;const result=await db.from('operasyonlar').delete().eq('world_id',world.id).eq('owner_id',userId).is('group_id',null).eq('id',Number(id)).eq('saldiri_turu','Savunma');if(result.error)throw result.error;}else await call('grup_gorevi_sil',{p_grup:group,p_gorev_id:Number(id)});await loadPlanned();status.textContent='Savunma görevi silindi.';break;
         }
         draw();
-      }catch(err){status.textContent=err.message;}finally{busy=false;b.disabled=false;if(b.dataset.action==='planned-delete-selected')draw();}
+      }catch(err){status.textContent=err.message;}finally{busy=false;b.disabled=false;if(step===1&&['publish','planned-delete-selected','cancel-plan','delete-plan'].includes(b.dataset.action))draw();}
     };
     const controller=new AbortController();
     fetch('/api/map-read?world_id='+encodeURIComponent(world.id),{signal:controller.signal}).then(r=>r.ok?r.json():null).then(d=>{if(d?.harita){map=d.harita;panel.querySelectorAll('[data-target]').forEach(card=>{const t=targets.find(v=>v.id===card.dataset.target);const mapName=card.querySelector('.dp-map-name');if(mapName)mapName.textContent=map[coord(t)]?.slice(0,2).join(' · ')||'';});}}).catch(()=>{});

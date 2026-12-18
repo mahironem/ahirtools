@@ -1302,3 +1302,9 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - `027_35` yalnız doğrulanmış ahirtools-test projesine uygulandı. Grup kapsamındaki kahraman çakışması ve geçmiş çıkış sunucuda reddedilir; seçili savunma görevleri yalnız grup planlama yetkisiyle atomik silinir. Mevcut stok koruması sürer. Üye ataması ve kişisel/grup ayrımı korunur.
 - Migration öncesi ve sonrası geri alınan SQL testlerinde görev ataması/üye görünümü, kahraman çakışması ve varış sonrası kullanımı, stok aşımı, geçmiş çıkış, yetkisiz üye silmesi ve hatalı seçimde kısmi silmeme doğrulandı. İlk testte silme sonrası sorgu değerlendirme sırası düzeltildi ve test tekrar geçti. Rollback işlemleri sequence artırmış olabilir.
 - İzole örnek verili yerel tarayıcıda hedef girişi, kahramanlı/kahramansız süre, dağıtım, özet ve yetişemeyen gönderinin reddi görüldü. Gerçek grup planı oluşturulmadı; eşzamanlı istek ve gerçek yönetici/üye arayüz akışı bu turda uçtan uca sınanmadı. JS sözdizimi, diff kontrolü ve Node testleri (9/9) başarılı; canlı deploy yapılmadı.
+
+## 2026-12-18 — Gerçek hesaplarla savunma görevi uçtan uca
+
+- Ekip Ruhu Deneme grubunda gerçek Yönetici oturumuyla `UÇTAN UCA TEST 18-12-2026` isimli plan oluşturuldu; Test Üye ordusundan 1 Kılıçlı, kahraman, %25 pabuç ve TY 16 içeren görev atandı. Üyenin saldırı rolü test için geçici hibrit yapılıp kayıttan hemen sonra saldırıya geri döndürüldü.
+- Gerçek Test Üye oturumunda Görevlerim > Savunma görevlerim tablosunda görev, oyuncu/köy, hedef, çıkış ve varış saatleri, 1 Kılıçlı, kahraman, pabuç ve test notuyla görüldü. Üyenin planlama ekranına yetkisiz erişimi engellendi.
+- Kayıt sonrası seçim kutusunun yeniden çizilene kadar devre dışı kalması sorunu giderildi; JS sözdizimi ve diff kontrolü başarılı. Test planı bu kayıtta silinmedi; kullanıcı onayı bekleniyor. Canlı dağıtım yapılmadı.
