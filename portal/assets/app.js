@@ -240,7 +240,7 @@
     const kind=operation?"operation":rivals?"rivals":"army";
     if(!moduleLoads.has(kind))moduleLoads.set(kind,new Promise((resolve,reject)=>{
       const script=document.createElement("script");
-      script.src=operation?"/portal/assets/native-operation.js?v=7":rivals?"/portal/assets/native-rivals.js?v=1":"/portal/assets/native-army.js?v=53";
+      script.src=operation?"/portal/assets/native-operation.js?v=7":rivals?"/portal/assets/native-rivals.js?v=1":"/portal/assets/native-army.js?v=60";
       script.onload=()=>{const engine=operation?window.AhirNativeOperation:rivals?window.AhirNativeRivals:window.AhirNativeArmy;engine?resolve(engine):reject(Error("Modül yüklenemedi."));};
       script.onerror=()=>reject(Error("Modül yüklenemedi."));
       document.head.appendChild(script);
@@ -260,7 +260,7 @@
           const load=src=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
           if(!window.AHIR_TROOPS)await load('/portal/assets/troops-data.js');
           if(!window.AHIR_DISTANCE)await load('/portal/assets/distance-core.js?v=2');
-          if(!window.AhirNativeDefensePlan)await load('/portal/assets/native-team-defense.js?v=26');
+          if(!window.AhirNativeDefensePlan)await load('/portal/assets/native-team-defense.js?v=32');
           const {data,error}=await client.from('ordular').select('*').eq('world_id',world.id).is('group_id',null).eq('owner_id',account.id).order('id',{ascending:false});
           if(error)throw error;
           if(revision!==armyRevision||armyScope!==key||!armyModule.isConnected)return;

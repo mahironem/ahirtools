@@ -2,6 +2,50 @@
 
 Son güncelleme: 2026-12-06 (Türkiye saati)
 
+## 2026-12-16 — Bireysel savunma planı inceleme düzeltmeleri
+
+- Kayıtlı bireysel savunma görevlerinde “Kahraman: Var” bilgisi bulunan oyuncunun kahramanı, görev planda kaldığı sürece tekrar seçilmez; ordu seçimine geçerken ve kaydetmeden önce kayıtlı planlar yenilenir. Eski görevlerde kahraman bilgisi yoksa geriye dönük olarak çıkarılamaz.
+- Bireysel görev listesinin asker ayrıştırması ve kullanıcı/köy eşleşmesi düzeltildi; bireysel göreve ekip atama ibaresi uygulanmaz. Seçili askerlerin birlikte hareket süresi seçim ekranında ayrıca gösterilir.
+- Uygulama içi tarayıcıda kahramanlı/kahramansız karma gönderi süresi, hedefe atama ve özet plan kaydedilmeden denendi. Kayıtlı görev ayrıştırması, köy ve kahraman kontrolü örnek verilerle test edildi; gerçek kayıtlar değiştirilmedi, DB migration yapılmadı. Kahraman kontrolü istemci tarafında, eş zamanlı bağımsız oturumlarda atomik rezervasyon değildir.
+
+## 2026-12-16 — Bireysel savunmada orduyla kahraman seçimi
+
+- Ordu satırındaki seçim, kahraman henüz başka gönderiye ayrılmamışsa onu da seçer; seçim kaldırıldığında kahraman da kaldırılır. Aynı oyuncunun kahramanı birden fazla seçime atanmaz. Ekip Ruhu davranışı korunur.
+- Uygulama içi tarayıcıda seçme/kaldırma, kahramanlı süre ve hedefe ayırma planı kaydetmeden doğrulandı. Aynı oyuncunun farklı ordularına ilişkin kahraman tekilliği simüle edildi. DB değişmedi.
+
+## 2026-12-16 — Bireysel arşiv silme sırasında seçim güvenliği
+
+- Tekil silme tamamlandığında toplu seçim düğmeleri yeniden hesaplanır; silme işlemleri ve ardından liste yenileme boyunca seçim kutuları devre dışı tutulur.
+- Gerçek kayıt silmeden simüle edilmiş gecikme, tekil silme başarısı, toplu silme hatası ve başarısı kontrol edildi. Filtreli toplu seçim ve tekli seçim kaldırma uygulama içi tarayıcıda doğrulandı; DB şemasında değişiklik yapılmadı.
+
+## 2026-12-16 — Bireysel arşiv toplu silme
+
+- Bireysel Oyuncu Takibi'nde özet kutuları kaldırıldı; oyuncu seçimi, güncel ordular ve notlar korunuyor. Geçmişte tek tek veya filtrelenen tüm kayıtları seçip sayıyı gösteren onayla silme eklendi. Filtre veya oyuncu değiştiğinde seçim temizlenir.
+- `sql/027_30_bireysel_arsiv_toplu_sil.sql` `ahirtools-test` projesine uygulandı. RPC yalnızca yetkili kullanıcının seçili dünyadaki bireysel arşiv kayıtlarını atomik siler; seçimin tamamı erişilebilir değilse hiçbirini silmez. Güncel ordulara dokunmaz.
+- Test DB'de rollback ile toplu silme, bulunmayan kayıtla kısmi silmenin engellenmesi, farklı dünya ve yetkisiz kullanıcı reddi ve güncel ordunun korunması doğrulandı. Uygulama içi tarayıcıda filtreli seçim, onayı iptal etme ve seçim sıfırlama kontrol edildi; kalıcı test kaydı silinmedi. Canlı dağıtım yapılmadı.
+
+## 2026-12-16 — Bireysel arşiv inceleme düzeltmeleri
+
+- Koç, mancınık ve reis sayılarının görünümü ve sıralaması ortak eski/yeni asker adı eşleşmelerini kullanır. Bilinmeyen TY seviyesi sıfırla karıştırılmaz, iki sıralama yönünde de en sonda kalır.
+- İlk aktarım (`baseline`) kayıtlarında, arşive aktarım zamanı yerine kayıtlı son ordu güncelleme zamanı gösterilir; aktarım zamanı tarih üzerinde açıklamada korunur. Orijinal tarih bilinmiyorsa uydurulmaz. Sonraki arşiv olayları kendi kayıt tarihini kullanır.
+- Bireysel oyuncu takibi özetindeki toplamlar aktif ordularla sınırlandırıldı. Ekip Ruhu kapsamı değiştirilmedi. Sentetik asker adı/sıralama ve aktif-pasif özet testleri ile yerel tarayıcıda tarih ve oyuncu özeti kontrol edildi; DB değiştirilmedi.
+
+## 2026-12-16 — Bireysel arşiv güç doğrulaması ve kısa gösterim
+
+- Eski ve yeni örnek asker kayıtları ile beş kabilenin tüm asker adları ve eski ad alternatifleri için saldırı/savunma hesapları kontrol edildi. Savunma mevcut Ordular hesabındaki gibi yaya ve atlı savunmanın ortalamasıdır.
+- Arşivde güçler en fazla bir ondalık basamakla `k`/`m` biçiminde gösterilir; sütunda tam değer fareyle görülebilir, sıralama yuvarlanmamış değeri kullanır. Görünüm uygulama içi tarayıcıda doğrulandı.
+
+## 2026-12-16 — Bireysel arşiv saldırı ve savunma güçleri
+
+- Bireysel ordu arşivinde geçmiş asker sayılarından hesaplanan, ayrı ayrı sıralanabilir saldırı ve savunma gücü sütunları eklendi. Oyuncu takip özetinde ve ordu kartlarında da güçler ayrıldı; savunma, Ordular sayfasındaki gibi yaya ve atlı savunma değerlerinin ortalamasını kullanır.
+- Yerel uygulama içi tarayıcıda örnek geçmiş değerleri, sütun düzeni ve savunma sıralaması doğrulandı. Veritabanı değişikliği veya canlı dağıtım yapılmadı.
+
+## 2026-12-16 — Bireysel ordu geçmişini düzenleme ve silme
+
+- Bireysel arşivde asker sayıları ve Turnuva Yeri geçmiş satırı üzerinde düzenlenebilir; tekil silme geri alınamaz işlem onayı gerektirir. Güncel ordu kayıtları değiştirilmez.
+- `sql/027_29_bireysel_ordu_gecmisi_islemleri.sql` yalnızca sahibinin, seçili dünyadaki bireysel geçmiş kaydına erişen ve Pro yetkisini denetleyen RPC'leri tanımlar; `ahirtools-test` ortamına uygulandı.
+- Test veritabanında geri alınan işlemle düzenleme, silme, yetkisiz erişimin engellenmesi ve güncel ordunun değişmemesi doğrulandı. Arayüz ve silme onayı uygulama içi tarayıcıda kontrol edildi. Canlı ortama dağıtılmadı.
+
 ## 2026-12-12 — Ekip Ruhu ordu paylaşım filtresi test DB'de uygulandı
 
 - `ahirtools-test` projesinde (`uugkawqalmdjovzgyrkn`) `grup_ordulari(uuid)` RPC'si `sql/027_24_ekip_ordu_gorunurlugu.sql` ile güncellendi. Her üye kendi ordularını; planlama yetkilisi ayrıca yalnızca paylaşılmış ve asker içeren grup ordularını görebilir.
@@ -1206,3 +1250,27 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - `sql/027_28_bireysel_gecmis_turnuva.sql`, doğrulanmış `ahirtools-test` projesindeki mevcut geçmiş fonksiyonuna uygulandı. Yeni bireysel snapshot içinde turnuva_yeri saklanır; grup snapshot yapısı ve eski kayıtlar değiştirilmez. Tetikleyicinin etkinliği ve fonksiyon koşulu salt okunur sorguyla doğrulandı.
 - Arşiv tablosunun mevcut gösterimi snapshot içindeki turnuva_yeri değerini zaten kullanıyor; önceki snapshot’larda olmayan değer — görünür. Yeni ordu güncellemesi göndererek uçtan uca test bu turda yapılmadı. Canlı deploy yapılmadı.
+
+## 2026-12-16 — Bireysel savunma görevleri
+
+- Planlanan savunmalarda filtre kapsamındaki görevler tek tek veya tümü seçilip onayla topluca silinebilir. Toplu silme sadece kullanıcının seçili dünyadaki kişisel savunma görevlerini etkiler ve işlem atomiktir.
+- Kaydedilmiş görevlerde kahraman bilgisi gösterilir; kahraman destek varışına kadar kullanılmış sayılır. Eski görevde bilgi yoksa bilinmiyor gösterilir. Asker stokları mevcut davranışta görev silinene kadar ayrılmış kalır.
+- `027_31` ve `027_32` yalnızca ahirtools-test veritabanına uygulandı. Yeni plan kaydında kişisel asker stoku ve kahraman çakışması veritabanında seri şekilde doğrulanır. Geri alınan işlem testlerinde kayıt, kahraman çakışması, varış sonrası kullanım, başarılı toplu silme ve hatalı seçimde kısmi silmenin engellenmesi doğrulandı. Uygulama içi tarayıcıda seçimler ve iptal edilen silme onayı kontrol edildi; gerçek kayıtlar silinmedi. Canlı dağıtım yapılmadı.
+
+## 2026-12-17 — Savunma görevlerinde zaman güncellemeleri
+
+- Bireysel planlarda varış zamanı geçen görevler "Varış zamanı geçti" olarak gösterilir; saat geçişinde etiket sayfa yenilemeden değişir. Bu etiket oyunda gerçek varışın doğrulandığını iddia etmez.
+- Ordu seçiminde kayıtlı kahramanın varışa bağlı uygunluğu sadece etkilenen satırda güncellenir; satırda aktif giriş varsa güncelleme odak ayrılana kadar ertelenir. Asker ayrımları ve grup ekranı değiştirilmedi.
+- Zaman sınırı ve aktif giriş koruması simüle edilerek, seçim ekranının açılması ve kahramanın seçime dahil olması uygulama içi tarayıcıda kontrol edildi. Mevcut kayıtlı görev olmadığı için gerçek zamanlı geçiş kayıtlı görevle uçtan uca sınanmadı. Veritabanı değişikliği ve canlı dağıtım yapılmadı.
+
+## 2026-12-17 — Bireysel savunmada hedef dağılımı
+
+- Hedef kartı ve üst sayaç, seçili hedefe ayrılan askerlerin toplamını gösterir. Hedef kartındaki saldırıya kalan süre saniyelik ve saat/dakika/saniye biçiminde güncellenir. Hedefe ayrılan listesinde oyuncu, köy ve koordinatla birlikte her asker türü ve miktarı gösterilir.
+- Uygulama içi tarayıcıda üç türden toplam 75.000 asker hedefe eklenerek ayrıntılar ve sayaç doğrulandı; geri alma sonrasında toplam sıfırlandı. Geri sayımın değiştiği görüldü. Kurgu kaydedilmedi; veritabanı değişikliği ve canlı dağıtım yapılmadı.
+
+- Bireysel savunmada seçilen birliklerin son çıkış saati hedefe eklenmeden önce denetlenir. Kontrol gönderinin en yavaş askerini, varış payını ve seçili bonusları hesaba katar. Seçimde geç kalan bir gönderi varsa ekleme işlemi uygulanmaz. İleri ve kayıt aşamalarındaki zaman kontrolleri sürer. Mesafe testi ve kontrollü saatle karma birlik, hızlı birlik, kahraman bonusu ve sonradan süre aşımı senaryoları doğrulandı.
+
+## 2026-12-18 — Ekip Ruhu arşiv işlemleri
+
+- Paylaşılan ordu geçmişine asker ve turnuva seviyesi düzenleme, tekli seçim ve filtre kapsamındaki kayıtları toplu silme eklendi. Tümü seçimi yalnız görüntülenen grup kayıtlarının kimliklerini gönderir. Silme onay ister ve düzenleme geçmiş snapshot ile sınırlıdır.
+- `027_33_grup_ordu_gecmisi_islemleri.sql` yalnız ahirtools-test veritabanına uygulandı. Geri alınan veritabanı testinde üyenin başkasına erişememesi, kendi kaydını düzenlemesi, toplu silmede kısmi işlemin engellenmesi ve güncel ordunun korunması doğrulandı. Tarayıcıda seçim, düzenleme formu ve iptal edilen silme uyarısı kontrol edildi. Canlı dağıtım yapılmadı. Mevcut arşiv yalnız halen paylaşılan orduları kapsar.

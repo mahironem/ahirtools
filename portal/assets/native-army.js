@@ -9,7 +9,22 @@ window.AhirNativeArmy={mount(root,db,AKTIF_DUNYA,tab,options={}){
  const TEAM_TRIBES={1:{name:'Roma',id:'romans'},2:{name:'Cermen',id:'teutons'},3:{name:'Galya',id:'gauls'},6:{name:'Mısır',id:'egyptians'},7:{name:'Hun',id:'huns'}};
  const HARITA_CACHE_KEY='ahir_harita_supabase_'+AKTIF_DUNYA.id+'_v1';
   const state={HARITA_BELLEGI:Object.create(null),HARITA_KAYDI:null,acikDetayId:null,acikArsivDetayId:null,tumArsivKayitlari:[],gecmisKayitlari:[],arsivSayfa:1,sayfaBasiKayit:50,aktifSortKolon:'guc_puani',aktifSortYon:'desc',durumFiltresi:'Tümü',teamRoleFilter:'Tümü',arsivFilterKoord:'',arsivFilterOyuncu:'Tümü',arsivFilterKoy:'',arsivFilterBirlik:'Tümü',arsivFilterIrk:'Tümü',arsivFilterKP:'Tümü',arsivSortKolon:'son_guncelleme',arsivSortYon:'desc'};
+ const selectedHistory=new Set();let filteredHistory=[];
  root.innerHTML='<div id="portal-native-army"><p id="map-status-text" class="army-map-label" aria-live="polite">Harita yükleniyor...</p><span id="map-status-dot" class="army-map-dot"></span>'+markup+'</div>';
+ if(tab==='arsiv'&&!teamMode){
+  root.querySelector('#pt-name')?.remove();root.querySelector('#pt-stats')?.remove();
+  const table=root.querySelector('#arsiv-kayit-tablosu'),attack=table?.querySelector('#arsiv-sort-guc_puani')?.closest('th');
+  if(attack){
+   table.classList.add('personal-archive-powers');
+   attack.querySelector('span').innerHTML='SALDIRI<br>GÜCÜ <span id="arsiv-sort-guc_puani"></span>';
+   const defense=document.createElement('th');defense.className=attack.className;defense.innerHTML='<span class="block pt-1">SAVUNMA<br>GÜCÜ <span id="arsiv-sort-defense_power"></span></span>';defense.onclick=()=>arsivKolonSirala('defense_power');attack.after(defense);
+   table.querySelector('colgroup')?.remove();
+   const selectHead=document.createElement('th');selectHead.textContent='SEÇ';selectHead.className='p-2.5 text-center';table.querySelector('thead tr').prepend(selectHead);
+   const bulk=document.createElement('div');bulk.className='history-bulk-actions';bulk.innerHTML='<button type="button" id="history-select-filtered" title="Geçerli filtrelere uyan tüm kayıtları seç">Tümünü seç</button><button type="button" id="history-clear-selection" disabled>Seçimi temizle</button><span id="history-selection-count" aria-live="polite">0 kayıt seçildi</span><button type="button" id="history-delete-selected" disabled>Seçilenleri sil</button><span id="history-selection-message" role="status"></span>';root.querySelector('.pt-archive-heading').after(bulk);
+   const bulkStyle=document.createElement('style');bulkStyle.textContent='#portal-native-army .history-bulk-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:16px 0;color:var(--muted);font-size:13px}#portal-native-army .history-bulk-actions button{padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:inherit;cursor:pointer}#portal-native-army .history-bulk-actions button:disabled{opacity:.45;cursor:not-allowed}#portal-native-army .history-bulk-actions #history-delete-selected:not(:disabled){color:#fb7185;border-color:#9f3451}#portal-native-army .history-bulk-actions #history-selection-message{color:#fb7185}#portal-native-army .history-select-cell input{width:17px;height:17px;accent-color:#10b981;cursor:pointer}';root.append(bulkStyle);
+   const style=document.createElement('style');style.textContent='#portal-native-army #arsiv-kayit-tablosu.personal-archive-powers{min-width:1250px;table-layout:auto}#portal-native-army #arsiv-kayit-tablosu.personal-archive-powers th:nth-child(8),#portal-native-army #arsiv-kayit-tablosu.personal-archive-powers th:nth-child(9){min-width:105px}#portal-native-army #arsiv-kayit-tablosu.personal-archive-powers td:nth-child(8){color:#fb923c}#portal-native-army #arsiv-kayit-tablosu.personal-archive-powers td:nth-child(9){color:#60a5fa}#portal-native-army #arsiv-kayit-tablosu.personal-archive-powers td:nth-child(14){font-size:12px;line-height:1.4;white-space:nowrap}#portal-native-army #arsiv-kayit-tablosu.personal-archive-powers td:nth-child(15)>div{display:flex;gap:4px;justify-content:center;flex-wrap:nowrap}#portal-native-army #arsiv-kayit-tablosu.personal-archive-powers td:nth-child(15) button{padding:4px;min-height:29px;min-width:28px}';root.append(style);
+  }
+ }
  if(!teamMode){
   const equipment=(prefix)=>`<div class="personal-equipment"><label>Pabuç <select id="${prefix}-boots"><option value="0">%0</option><option value="25">%25</option><option value="50">%50</option><option value="75">%75</option></select></label><label>Sancak <select id="${prefix}-standard"><option value="0">%0</option><option value="15">%15</option><option value="20">%20</option><option value="25">%25</option></select></label></div>`;
   for(const [modal,prefix,anchor] of [['modal-ordu','m-ordu','asker-baslik-etiket'],['modal-ordu-duzenle','edit-ordu','edit-asker-baslik']]){const el=root.querySelector('#'+modal+' #'+anchor);if(el)el.parentElement.insertAdjacentHTML('beforebegin',equipment(prefix));}
@@ -803,6 +818,7 @@ function orduTablosunuCiz() {
         // ORDU ARŞİVİ: FİLTRELEME, SIRALAMA & SAYFALAMA
         // ==========================================
         function arsivFiltrele(tur, val) {
+            if(!teamMode)selectedHistory.clear();
             if (tur === 'koord') state.arsivFilterKoord = val.trim();
             if (tur === 'oyuncu') state.arsivFilterOyuncu = val;
             if (tur === 'koy') state.arsivFilterKoy = val.trim();
@@ -872,21 +888,24 @@ function orduTablosunuCiz() {
                 let valB = b[state.arsivSortKolon];
 
                 if (state.arsivSortKolon === 'turnuva_yeri') {
-                    valA = a.turnuva_yeri || 0;
-                    valB = b.turnuva_yeri || 0;
-                } else if (state.arsivSortKolon === 'guc_puani') {
-                    valA = a.guc_puani || 0;
-                    valB = b.guc_puani || 0;
+                    if(!teamMode){const missingA=a.turnuva_yeri==null,missingB=b.turnuva_yeri==null;if(missingA!==missingB)return missingA?1:-1;}
+                    valA = a.turnuva_yeri ?? 0;
+                    valB = b.turnuva_yeri ?? 0;
+                } else if (state.arsivSortKolon === 'guc_puani' || state.arsivSortKolon === 'defense_power') {
+                    const kind=state.arsivSortKolon==='guc_puani'?'attack':'defense';
+                    valA = teamMode?(a.guc_puani||0):(archivePower(a)?.[kind]??-1);
+                    valB = teamMode?(b.guc_puani||0):(archivePower(b)?.[kind]??-1);
                 } else if (state.arsivSortKolon === 'koc') {
-                    valA = dA._koc !== undefined ? dA._koc : (dA['Koç'] || 0);
-                    valB = dB._koc !== undefined ? dB._koc : (dB['Koç'] || 0);
+                    valA = teamMode?(dA._koc ?? dA['Koç'] ?? 0):archiveUnitCount(a,'koc');
+                    valB = teamMode?(dB._koc ?? dB['Koç'] ?? 0):archiveUnitCount(b,'koc');
                 } else if (state.arsivSortKolon === 'manco') {
-                    valA = dA._manco !== undefined ? dA._manco : (dA['Manco'] || 0);
-                    valB = dB._manco !== undefined ? dB._manco : (dB['Manco'] || 0);
+                    valA = teamMode?(dA._manco ?? dA['Manco'] ?? 0):archiveUnitCount(a,'manco');
+                    valB = teamMode?(dB._manco ?? dB['Manco'] ?? 0):archiveUnitCount(b,'manco');
                 } else if (state.arsivSortKolon === 'reis') {
-                    valA = dA._reis !== undefined ? dA._reis : (dA['Reis'] || 0);
-                    valB = dB._reis !== undefined ? dB._reis : (dB['Reis'] || 0);
+                    valA = teamMode?(dA._reis ?? dA['Reis'] ?? 0):archiveUnitCount(a,'reis');
+                    valB = teamMode?(dB._reis ?? dB['Reis'] ?? 0):archiveUnitCount(b,'reis');
                 } else if (state.arsivSortKolon === 'son_guncelleme') {
+                    if(!teamMode){const missingA=!a.son_guncelleme,missingB=!b.son_guncelleme;if(missingA!==missingB)return missingA?1:-1;}
                     valA = new Date(a.son_guncelleme).getTime() || 0;
                     valB = new Date(b.son_guncelleme).getTime() || 0;
                 }
@@ -894,7 +913,7 @@ function orduTablosunuCiz() {
                 return state.arsivSortYon === 'asc' ? valA - valB : valB - valA;
             });
 
-            ['turnuva_yeri', 'guc_puani', 'koc', 'manco', 'reis', 'son_guncelleme'].forEach(k => {
+            ['turnuva_yeri', 'guc_puani', 'defense_power', 'koc', 'manco', 'reis', 'son_guncelleme'].forEach(k => {
                 const el = document.getElementById(`arsiv-sort-${k}`);
                 if (el) el.innerHTML = '';
             });
@@ -913,15 +932,16 @@ function orduTablosunuCiz() {
 
             const baslangic = (state.arsivSayfa - 1) * state.sayfaBasiKayit;
             const sayfaKayitlari = liste.slice(baslangic, baslangic + state.sayfaBasiKayit);
+            if(!teamMode)filteredHistory=liste.map(o=>o.id);
 
             if (sayfaKayitlari.length > 0) {
                 arsivGovde.innerHTML = sayfaKayitlari.map(o => {
                     const d = o.asker_verileri || {};
                     const birlik = d._birlik || '-';
                     const kp = d._kp || 'YOK';
-                    const koc = d._koc !== undefined ? d._koc : (d['Koç'] || d['Koçbaşı'] || 0);
-                    const manco = d._manco !== undefined ? d._manco : (d['Manco'] || d['Mancınık'] || d['Trebüşe'] || d['Ateş Mancınığı'] || 0);
-                    const reis = d._reis !== undefined ? d._reis : (d['Reis'] || d['Senatör'] || d['Kabile Reisi'] || 0);
+                    const koc = teamMode?(d._koc ?? d['Koç'] ?? d['Koçbaşı'] ?? 0):archiveUnitCount(o,'koc');
+                    const manco = teamMode?(d._manco ?? d['Manco'] ?? d['Mancınık'] ?? d['Trebüşe'] ?? d['Ateş Mancınığı'] ?? 0):archiveUnitCount(o,'manco');
+                    const reis = teamMode?(d._reis ?? d['Reis'] ?? d['Senatör'] ?? d['Kabile Reisi'] ?? 0):archiveUnitCount(o,'reis');
                     const durum = o.durum || 'Aktif';
                     const tarihDegeri = new Date(o.son_guncelleme);
                     const tarih = o.son_guncelleme && Number.isFinite(tarihDegeri.getTime()) ? tarihDegeri.toLocaleDateString('tr-TR', {day:'2-digit',month:'2-digit',year:'numeric'}) : '-';
@@ -934,23 +954,25 @@ function orduTablosunuCiz() {
 
                     return `
                         <tr onclick="arsivDetayGoster(${o.id})" class="hover:bg-slate-800/60 cursor-pointer transition select-none">
+                            ${!teamMode?`<td class="p-2.5 text-center history-select-cell" onclick="event.stopPropagation()"><input type="checkbox" data-history-id="${o.id}" aria-label="${guvenliMetin(o.kullanici_adi)} ${guvenliMetin(o.koy_adi)} geçmiş kaydını seç" ${selectedHistory.has(o.id)?'checked':''}></td>`:''}
                             <td class="p-2.5 font-mono font-bold text-emerald-400">(${o.x_koordinat}|${o.y_koordinat})</td>
                             <td class="p-2.5 font-medium text-white">${guvenliMetin(o.kullanici_adi)}</td>
                             <td class="p-2.5 text-slate-300">${guvenliMetin(o.koy_adi)}</td>
                             <td class="p-2.5 text-slate-400">${guvenliMetin(birlik)}</td>
                             <td class="p-2.5"><span class="px-2 py-0.5 rounded text-[10px] bg-slate-800 border border-slate-700">${guvenliMetin(o.irk)}</span></td>
                             <td class="p-2.5 font-bold text-amber-400">${o.turnuva_yeri == null?'—':'TY '+guvenliMetin(o.turnuva_yeri)}</td>
-                            <td class="p-2.5 font-mono font-bold text-slate-100">${(o.guc_puani || 0).toLocaleString('tr-TR')}</td>
+                            <td class="p-2.5 font-mono font-bold text-slate-100" ${!teamMode?`title="${archivePowerExact(o,'attack')}"`:''}>${teamMode?(o.guc_puani || 0).toLocaleString('tr-TR'):archivePowerLabel(o,'attack')}</td>
+                            ${!teamMode?`<td class="p-2.5 font-mono font-bold" title="${archivePowerExact(o,'defense')}">${archivePowerLabel(o,'defense')}</td>`:''}
                             <td class="p-2.5 text-center font-mono">${koc.toLocaleString('tr-TR')}</td>
                             <td class="p-2.5 text-center font-mono">${manco.toLocaleString('tr-TR')}</td>
                             <td class="p-2.5 text-center font-mono">${reis.toLocaleString('tr-TR')}</td>
                             <td class="p-2.5 text-center">
                                 <span class="px-2 py-0.5 rounded text-[10px] font-bold ${kp === 'VAR' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-slate-800 text-slate-400'}">${guvenliMetin(kp)}</span>
                             </td>
-                            <td class="p-2.5 text-slate-400 text-xs"><span class="archive-date">${tarih}</span><span class="archive-time">${saat}</span></td>
+                            <td class="p-2.5 text-slate-400 text-xs" ${!teamMode&&o.event_type==='baseline'?`title="İlk aktarım öncesindeki son ordu güncellemesi${o.aktarim_tarihi?' · Arşive aktarım: '+guvenliMetin(dateLabel(o.aktarim_tarihi)):''}"`:''}><span class="archive-date">${tarih}</span><span class="archive-time">${saat}</span></td>
                             <td class="p-2.5 text-center">
                                 <div class="flex items-center justify-center gap-1.5" onclick="event.stopPropagation()">
-                                    ${!teamMode?'<span class="text-slate-500">'+guvenliMetin(({baseline:'İlk kayıt',insert:'Eklendi',update:'Güncellendi',delete:'Ordu silindi'})[o.event_type]||'Geçmiş')+'</span>':groupCanEdit(o)?`<button onclick="orduDuzenleModalAc(${o.id}, event)" title="Düzenle" class="p-1.5 text-amber-400 hover:bg-amber-500/10 rounded-lg border border-slate-700 transition">
+                                    ${!teamMode?`<button type="button" onclick="gecmisDuzenleAc(${o.id})" title="Geçmiş kaydını düzenle" aria-label="Geçmiş kaydını düzenle" class="p-1.5 text-amber-400 hover:bg-amber-500/10 rounded-lg border border-slate-700 transition"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button><button type="button" onclick="gecmisSil(${o.id})" title="Geçmiş kaydını sil" aria-label="Geçmiş kaydını sil" class="p-1.5 text-rose-400 hover:bg-rose-500/10 rounded-lg border border-slate-700 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>`:groupCanEdit(o)?`<button onclick="orduDuzenleModalAc(${o.id}, event)" title="Düzenle" class="p-1.5 text-amber-400 hover:bg-amber-500/10 rounded-lg border border-slate-700 transition">
                                         <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
                                     </button>
                                     ${(options.canDelete?options.canDelete(o):groupCanEdit(o))?`<button onclick="orduSil(${o.id}, event)" title="Sil" class="p-1.5 text-rose-400 hover:bg-rose-500/10 rounded-lg border border-slate-700 transition">
@@ -960,7 +982,7 @@ function orduTablosunuCiz() {
                             </td>
                         </tr>
                         <tr id="arsiv-detay-satir-${o.id}" class="hidden bg-slate-950/80 border-y border-slate-800">
-                            <td colspan="13" class="p-3 text-xs">
+                            <td colspan="${teamMode?13:15}" class="p-3 text-xs">
                                 ${!teamMode?`<div class="pt-archive-expanded">${renderArmyCard(o)}</div>`:`<div class="flex items-center gap-2 flex-wrap">
                                     <span class="text-emerald-400 font-bold flex items-center gap-1"><i data-lucide="info" class="w-3.5 h-3.5"></i> Taarruz Kadrosu:</span>
                                     ${detayAskerler || '<span class="text-slate-500">Piyade/Süvari detayı yok</span>'}
@@ -970,8 +992,9 @@ function orduTablosunuCiz() {
                     `;
                 }).join('');
             } else {
-                arsivGovde.innerHTML = `<tr><td colspan="13" class="p-8 text-center text-slate-500">Filtreye uygun arşiv kaydı bulunamadı.</td></tr>`;
+                arsivGovde.innerHTML = `<tr><td colspan="${teamMode?13:15}" class="p-8 text-center text-slate-500">Filtreye uygun arşiv kaydı bulunamadı.</td></tr>`;
             }
+            if(!teamMode)updateHistorySelection();
             lucide.createIcons();
         }
 
@@ -1093,7 +1116,18 @@ function guvenliMetin(metin) {
    for(const k of a.keys)if(Object.prototype.hasOwnProperty.call(d,k)&&d[k]!==undefined&&d[k]!==null)return safeNumber(d[k]);
    return 0;
  }
- const siege=(o,kind)=>unitCount(o,{keys:kind==='manco'?['_manco','Manco','Mancınık','Trebüşe','Ateş Mancınığı','Taş Mancınığı']:['_koc','Koç','Koçbaşı']});
+ function archivePower(o){
+   const units=fullUnitRosters[o?.irk];
+   if(!units)return null;
+   const normalized={...o.asker_verileri};
+   for(const unit of units)normalized[unit.name]=unitCount(o,unit);
+   return teamArmyPower({...o,asker_verileri:normalized});
+ }
+ function compactArchivePower(value){const n=Math.max(0,Math.round(Number(value)||0));if(n>=999950)return (n/1000000).toLocaleString('tr-TR',{maximumFractionDigits:1})+'m';if(n>=1000)return (n/1000).toLocaleString('tr-TR',{maximumFractionDigits:1})+'k';return n.toLocaleString('tr-TR');}
+ function archivePowerLabel(o,kind){const power=archivePower(o);return power?compactArchivePower(power[kind]):'—';}
+ function archivePowerExact(o,kind){const power=archivePower(o);return power?power[kind].toLocaleString('tr-TR'):'—';}
+ function archiveUnitCount(o,kind){const keys={koc:['_koc','Koç','Koçbaşı'],manco:['_manco','Manco','Mancınık','Trebüşe','Ateş Mancınığı','Taş Mancınığı'],reis:['_reis','Reis','Senatör','Kabile Reisi','Eyalet Başkanı','Logades']};return unitCount(o,{keys:keys[kind]||[]});}
+ const siege=(o,kind)=>archiveUnitCount(o,kind);
  function unitIcon(a){
    return '<img src="/portal/assets/troop-icons-v2/'+a.art+'-'+a.idx+'.webp'+(a.art==='teutons'?'?v=correct-teutons-v4':'')+'" width="30" height="30" alt="" loading="lazy">';
  }
@@ -1136,15 +1170,18 @@ function guvenliMetin(metin) {
  }
  function renderArmyCard(o){
    const units=Object.prototype.hasOwnProperty.call(fullUnitRosters,o.irk)?fullUnitRosters[o.irk]:[];
-      return '<article class="pt-army-card"><div class="pt-army-head"><strong>'+guvenliMetin(o.koy_adi)+' ('+guvenliMetin(coord(o))+')</strong><span class="pt-army-meta">'+guvenliMetin(o.irk)+' · '+guvenliMetin(o.durum)+' · Güç: '+fmt(o.guc_puani)+'</span></div><div class="pt-army-meta">Son güncelleme: '+guvenliMetin(dateLabel(o.son_guncelleme))+'</div>'+(units.length?'<div class="pt-scroll"><table class="pt-unit-table" style="--unit-count:'+units.length+'"><thead><tr>'+units.map(a=>'<th scope="col" aria-label="'+guvenliMetin(a.name)+'" title="'+guvenliMetin(a.name)+'">'+unitIcon(a)+(tab==='arsiv'?'':guvenliMetin(a.name))+'</th>').join('')+'</tr></thead><tbody><tr>'+units.map(a=>'<td>'+fmt(unitCount(o,a))+'</td>').join('')+'</tr></tbody></table></div>':'<p>Bu ırk için asker ikonları tanımlı değil.</p>')+'</article>';
+      return '<article class="pt-army-card"><div class="pt-army-head"><strong>'+guvenliMetin(o.koy_adi)+' ('+guvenliMetin(coord(o))+')</strong><span class="pt-army-meta">'+guvenliMetin(o.irk)+' · '+guvenliMetin(o.durum)+(teamMode?' · Güç: '+fmt(o.guc_puani):' · Saldırı: '+archivePowerLabel(o,'attack')+' · Savunma: '+archivePowerLabel(o,'defense'))+'</span></div><div class="pt-army-meta">Son güncelleme: '+guvenliMetin(dateLabel(o.son_guncelleme))+'</div>'+(units.length?'<div class="pt-scroll"><table class="pt-unit-table" style="--unit-count:'+units.length+'"><thead><tr>'+units.map(a=>'<th scope="col" aria-label="'+guvenliMetin(a.name)+'" title="'+guvenliMetin(a.name)+'">'+unitIcon(a)+(tab==='arsiv'?'':guvenliMetin(a.name))+'</th>').join('')+'</tr></thead><tbody><tr>'+units.map(a=>'<td>'+fmt(unitCount(o,a))+'</td>').join('')+'</tr></tbody></table></div>':'<p>Bu ırk için asker ikonları tanımlı değil.</p>')+'</article>';
  }
  function playerSummary(){
    if(!alive||!trackedPlayer)return;
    // A world coordinate represents one current army. Old owner names and rows remain in archive.
    const rows=latestArmies(state.tumArsivKayitlari).filter(o=>o.kullanici_adi===trackedPlayer);
    const active=rows.filter(o=>o.durum==='Aktif');
-   pt('pt-name').textContent=trackedPlayer;
-   pt('pt-stats').innerHTML=[['Aktif ordu',active.length],['Toplam güç',rows.reduce((n,o)=>n+safeNumber(o.guc_puani),0)],['Toplam koçbaşı',rows.reduce((n,o)=>n+siege(o,'koc'),0)],['Toplam mancınık',rows.reduce((n,o)=>n+siege(o,'manco'),0)]].map(([label,n])=>'<div class="pt-stat"><span>'+label+'</span><strong>'+fmt(n)+'</strong></div>').join('');
+   if(teamMode){pt('pt-name').textContent=trackedPlayer;
+   const summaryRows=teamMode?rows:active;
+   const totals=teamMode?[['Toplam güç',summaryRows.reduce((n,o)=>n+safeNumber(o.guc_puani),0)]]:[['Toplam saldırı gücü',summaryRows.reduce((n,o)=>n+(archivePower(o)?.attack||0),0)],['Toplam savunma gücü',summaryRows.reduce((n,o)=>n+(archivePower(o)?.defense||0),0)]];
+   pt('pt-stats').innerHTML=[['Aktif ordu',active.length],...totals,['Toplam koçbaşı',summaryRows.reduce((n,o)=>n+siege(o,'koc'),0)],['Toplam mancınık',summaryRows.reduce((n,o)=>n+siege(o,'manco'),0)]].map(([label,n])=>'<div class="pt-stat"><span>'+label+'</span><strong title="'+fmt(n)+'">'+(!teamMode&&label.includes('gücü')?compactArchivePower(n):fmt(n))+'</strong></div>').join('');
+   }
    pt('pt-armies').innerHTML=rows.length?rows.map(renderArmyCard).join(''):'<p class="pt-muted">Bu oyuncunun güncel ordu kaydı bulunamadı. Geçmiş kayıtları arşivde görebilirsin.</p>';
  }
  async function loadPlayerTracking(append=false){
@@ -1192,6 +1229,7 @@ function guvenliMetin(metin) {
    name=name?.trim()||null;
    if(name!==trackedPlayer&&(pt('pt-note').value.trim()||editingNote!==null)&&!confirm('Kaydedilmemiş not değişiklikleri iptal edilsin mi?'))return false;
    if(name!==trackedPlayer)resetNoteEditor();
+   if(!teamMode&&name!==trackedPlayer)selectedHistory.clear();
    trackedPlayer=name;trackingRevision++;notesCursor=null;noteLoading=false;visibleNotes.clear();
    pt('pt-detail').hidden=!name;pt('pt-message').textContent='';pt('pt-player').value=name||'';
    refreshPlayerList();refreshArchiveOptions(true);arsivTablosunuCiz();
@@ -1248,11 +1286,12 @@ async function verileriYukle(){
       for(const row of rows){
         if(!Number.isSafeInteger(row.id))continue;
         const snap=row.snapshot&&typeof row.snapshot==='object'?row.snapshot:{};
-        history.push({id:row.id,army_id:row.army_id,event_type:row.event_type,kullanici_adi:row.player_name,koy_adi:snap.koy_adi||'',x_koordinat:snap.x_koordinat,y_koordinat:snap.y_koordinat,irk:snap.irk||'',guc_puani:Number(snap.guc_puani)||0,turnuva_yeri:snap.turnuva_yeri??null,durum:snap.durum||'—',asker_verileri:snap.asker_verileri&&typeof snap.asker_verileri==='object'?snap.asker_verileri:{},son_guncelleme:row.recorded_at});
+        const historicalDate=row.event_type==='baseline'?(snap.son_guncelleme&&Number.isFinite(Date.parse(snap.son_guncelleme))?snap.son_guncelleme:null):row.recorded_at;
+        history.push({id:row.id,army_id:row.army_id,event_type:row.event_type,kullanici_adi:row.player_name,koy_adi:snap.koy_adi||'',x_koordinat:snap.x_koordinat,y_koordinat:snap.y_koordinat,irk:snap.irk||'',guc_puani:Number(snap.guc_puani)||0,turnuva_yeri:snap.turnuva_yeri??null,durum:snap.durum||'—',asker_verileri:snap.asker_verileri&&typeof snap.asker_verileri==='object'?snap.asker_verileri:{},son_guncelleme:historicalDate,aktarim_tarihi:row.event_type==='baseline'?row.recorded_at:null});
       }
       cursor=rows.length===1000?rows[rows.length-1].id:null;
     }while(cursor!==null);
-    state.gecmisKayitlari=history;
+    state.gecmisKayitlari=history;const ids=new Set(history.map(o=>o.id));for(const id of selectedHistory)if(!ids.has(id))selectedHistory.delete(id);
   }
   for(const [id,key,values] of [['arsiv-filter-oyuncu','arsivFilterOyuncu',state.tumArsivKayitlari.map(o=>o.kullanici_adi)],['arsiv-filter-birlik','arsivFilterBirlik',state.tumArsivKayitlari.map(o=>o.asker_verileri._birlik||'-')]]){
     const select=document.getElementById(id);
@@ -1262,7 +1301,72 @@ async function verileriYukle(){
  }catch(err){if(alive&&seq===readSeq){for(const id of ['ordu-tablo-govde','arsiv-tablo-govde']){const el=document.getElementById(id);if(el){el.innerHTML='<tr><td colspan="13" class="p-6 text-center">Kayıtlar alınamadı. Sayfayı yenile.</td></tr>';}}console.error('Ordular:',err.message);}return false;}
 }
 
- const handlers={modalAc,modalKapat,modalOrduAc,askerAlanlariniGuncelle,koordSorgula,orduKaydet,kolonSirala,durumFiltrele,detaySatiriGoster,arsivDetayGoster,durumDegistir,orduSil,orduDuzenleModalAc,orduGuncelle,arsivFiltrele,arsivKolonSirala,arsivSayfaDegistir};
+ let historyBusy=false;
+ function updateHistorySelection(){
+   const count=root.querySelector('#history-selection-count'),select=root.querySelector('#history-select-filtered'),clear=root.querySelector('#history-clear-selection'),remove=root.querySelector('#history-delete-selected');
+   if(!count)return;
+   count.textContent=selectedHistory.size+' kayıt seçildi';
+   select.disabled=historyBusy||!filteredHistory.length;clear.disabled=historyBusy||!selectedHistory.size;remove.disabled=historyBusy||!selectedHistory.size;
+   root.querySelectorAll('#arsiv-tablo-govde input[data-history-id]').forEach(input=>{input.disabled=historyBusy;});
+ }
+ if(tab==='arsiv'&&!teamMode){
+   root.querySelector('#arsiv-tablo-govde').addEventListener('change',e=>{const input=e.target.closest('[data-history-id]');if(!input||historyBusy)return;const id=Number(input.dataset.historyId);if(input.checked)selectedHistory.add(id);else selectedHistory.delete(id);root.querySelector('#history-selection-message').textContent='';updateHistorySelection();});
+   root.querySelector('#history-select-filtered').addEventListener('click',()=>{if(historyBusy)return;if(filteredHistory.length>10000){root.querySelector('#history-selection-message').textContent='Tek seferde en fazla 10.000 kayıt seçilebilir; filtreleri daraltın.';return;}selectedHistory.clear();filteredHistory.forEach(id=>selectedHistory.add(id));root.querySelector('#history-selection-message').textContent='';arsivTablosunuCiz();});
+   root.querySelector('#history-clear-selection').addEventListener('click',()=>{if(historyBusy)return;selectedHistory.clear();root.querySelector('#history-selection-message').textContent='';arsivTablosunuCiz();});
+   root.querySelector('#history-delete-selected').addEventListener('click',async()=>{
+     if(historyBusy||!selectedHistory.size)return;
+     const ids=[...selectedHistory];
+     if(!confirm(`Seçilen ${ids.length} geçmiş kaydı kalıcı olarak silinsin mi?\n\nBu işlem geri alınamaz; güncel ordular etkilenmez.`))return;
+     historyBusy=true;updateHistorySelection();const message=root.querySelector('#history-selection-message');message.textContent='';
+     try{
+       const result=await db.rpc('bireysel_ordu_gecmisi_toplu_sil',{p_world:AKTIF_DUNYA.id,p_ids:ids});
+       if(result.error)throw result.error;if(result.data!==ids.length)throw Error('Silinen kayıt sayısı doğrulanamadı.');
+       selectedHistory.clear();const loaded=await verileriYukle();if(alive&&loaded)message.textContent=ids.length+' geçmiş kaydı silindi.';
+     }catch(err){if(alive)message.textContent='Toplu silme tamamlanamadı: '+err.message;}
+     finally{historyBusy=false;if(alive)updateHistorySelection();}
+   });
+ }
+ function gecmisDuzenleAc(id){
+   if(teamMode||historyBusy)return;
+   const row=state.gecmisKayitlari.find(item=>item.id===id),units=fullUnitRosters[row?.irk];
+   if(!row||!units){alert('Bu kaydın asker türleri bulunamadı.');return;}
+   document.getElementById('history-edit-dialog')?.remove();
+   const dialog=document.createElement('dialog');
+   dialog.id='history-edit-dialog';
+   dialog.className='bg-slate-900 text-slate-100 border border-slate-700 rounded-2xl p-6 w-full max-w-2xl shadow-2xl';
+   dialog.innerHTML=`<form id="history-edit-form" class="space-y-5"><div class="flex justify-between items-center gap-3"><h3 class="text-xl font-bold">Geçmiş kaydını düzenle</h3><button type="button" id="history-close" aria-label="Kapat" class="text-slate-300 text-2xl">×</button></div><p class="text-sm text-slate-400">${guvenliMetin(row.kullanici_adi)} · ${guvenliMetin(row.koy_adi)} (${guvenliMetin(coord(row))}) · ${guvenliMetin(dateLabel(row.son_guncelleme))}</p><p class="text-sm text-slate-400">Değişiklikler yalnızca bu geçmiş kaydına uygulanır.</p><label class="block text-sm">Turnuva Yeri <input name="ty" type="number" min="0" max="20" step="1" placeholder="Bilinmiyor" value="${row.turnuva_yeri==null?'':guvenliMetin(row.turnuva_yeri)}" class="block mt-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 w-32 text-white"></label><div class="grid grid-cols-2 sm:grid-cols-5 gap-3">${units.map((u,i)=>`<label class="text-xs text-center text-slate-300 flex flex-col items-center gap-1">${unitIcon(u)}<span>${guvenliMetin(u.name)}</span><input aria-label="${guvenliMetin(u.name)} sayısı" type="number" name="unit${i}" min="0" max="1000000000" step="1" required value="${unitCount(row,u)}" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 w-full text-white"></label>`).join('')}</div><p id="history-error" role="alert" class="text-rose-400 text-sm"></p><div class="flex justify-end gap-2"><button type="button" id="history-cancel" class="px-4 py-2 rounded-lg border border-slate-600">Vazgeç</button><button type="submit" class="px-4 py-2 rounded-lg bg-emerald-500 text-slate-950 font-bold">Geçmişi kaydet</button></div></form>`;
+   const style=document.createElement('style');
+   style.textContent=`#history-edit-dialog{box-sizing:border-box;width:min(720px,calc(100vw - 32px));max-height:90vh;overflow:auto;padding:24px;background:var(--panel,#101c30);color:var(--text,#e6edf9);border:1px solid var(--line,#273b57);border-radius:18px;box-shadow:0 24px 80px #0009}#history-edit-dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}#history-edit-form>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px}#history-edit-form h3{margin:0;font-size:20px}#history-edit-form p{margin:12px 0;color:var(--muted,#a2b4ca)}#history-edit-form>label{display:block;margin:18px 0;font-size:13px}#history-edit-form input{box-sizing:border-box;display:block;margin-top:5px;width:100%;min-width:0;background:var(--bg,#08101f);color:var(--text,#e6edf9);border:1px solid var(--line,#273b57);border-radius:8px;padding:8px;font:inherit}#history-edit-form input[name=ty]{width:125px}#history-edit-form>div:nth-of-type(2){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}#history-edit-form>div:nth-of-type(2) label{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;text-align:center}#history-edit-form>div:nth-of-type(2) label span{min-height:28px}#history-edit-form>div:last-child{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}#history-edit-form button{cursor:pointer;border:1px solid var(--line,#273b57);border-radius:8px;padding:9px 14px;background:var(--panel,#101c30);color:var(--text,#e6edf9);font:inherit}#history-edit-form button[type=submit]{background:#10b981;color:#071e17;font-weight:700}#history-edit-form #history-close{padding:0 8px;font-size:24px;border:0;background:transparent}#history-edit-form #history-error{color:#fb7185}@media(max-width:550px){#history-edit-form>div:nth-of-type(2){grid-template-columns:repeat(2,minmax(0,1fr))}}`;
+   dialog.prepend(style);root.appendChild(dialog);
+   const close=()=>{if(!historyBusy){dialog.close();dialog.remove();}};
+   dialog.querySelector('#history-close').onclick=close;dialog.querySelector('#history-cancel').onclick=close;
+   dialog.addEventListener('cancel',e=>{if(historyBusy)e.preventDefault();else dialog.remove();});
+   dialog.querySelector('form').onsubmit=async e=>{
+     e.preventDefault();if(historyBusy)return;
+     const data={...row.asker_verileri}, form=e.currentTarget, tyValue=form.elements.ty.value;
+     for(const u of units)for(const key of u.keys)delete data[key];
+     units.forEach((u,i)=>{const count=Number(form.elements['unit'+i].value);data[u.name]=count;if(i===6)data._koc=count;if(i===7)data._manco=count;if(i===8)data._reis=count;});
+     const power=teamArmyPower({...row,asker_verileri:data}).attack;
+     historyBusy=true;form.querySelector('[type=submit]').disabled=true;
+     try{
+       const result=await db.rpc('bireysel_ordu_gecmisi_duzenle',{p_id:id,p_world:AKTIF_DUNYA.id,p_asker:data,p_ty:tyValue===''?null:Number(tyValue),p_guc:power});
+       if(result.error)throw result.error;
+       historyBusy=false;close();await verileriYukle();
+     }catch(err){if(alive){dialog.querySelector('#history-error').textContent='Kayıt güncellenemedi: '+err.message;form.querySelector('[type=submit]').disabled=false;}}
+     finally{historyBusy=false;}
+   };
+   dialog.showModal();
+ }
+ async function gecmisSil(id){
+   if(teamMode||historyBusy)return;
+   const row=state.gecmisKayitlari.find(item=>item.id===id);if(!row)return;
+   if(!confirm(`${row.kullanici_adi} · ${row.koy_adi} (${coord(row)}) geçmiş kaydı silinsin mi?\n\nBu işlem geri alınamaz; güncel orduyu etkilemez.`))return;
+   historyBusy=true;updateHistorySelection();
+   try{const result=await db.rpc('bireysel_ordu_gecmisi_sil',{p_id:id,p_world:AKTIF_DUNYA.id});if(result.error)throw result.error;await verileriYukle();}
+   catch(err){if(alive)alert('Geçmiş kaydı silinemedi: '+err.message);}
+   finally{historyBusy=false;if(alive)updateHistorySelection();}
+ }
+ const handlers={modalAc,modalKapat,modalOrduAc,askerAlanlariniGuncelle,koordSorgula,orduKaydet,kolonSirala,durumFiltrele,detaySatiriGoster,arsivDetayGoster,durumDegistir,orduSil,orduDuzenleModalAc,orduGuncelle,arsivFiltrele,arsivKolonSirala,arsivSayfaDegistir,gecmisDuzenleAc,gecmisSil};
  for(const [name,fn] of Object.entries(handlers))window[name]=(...args)=>{if(alive)return fn(...args);};
  document.getElementById('tab-ordular').classList.toggle('hidden',tab==='arsiv');
  document.getElementById('tab-arsiv').classList.toggle('hidden',tab!=='arsiv');

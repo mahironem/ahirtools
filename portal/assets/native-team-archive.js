@@ -58,6 +58,7 @@
       body.innerHTML=`<h3>Güncel paylaşılan ordular</h3><div class="team-progress-table-wrap"><table class="team-progress-table"><thead><tr><th>Köy / koordinat</th><th>Toplam asker</th><th>Ordu gücü</th><th>Son güncelleme</th></tr></thead>${villages.map(a=>`<tbody class="archive-entry"><tr><td>${esc(villageName(a))}</td><td>${fmt(troopTotal(a))}</td><td>${fmt(a.guc_puani)}</td><td>${esc(a.son_guncelleme?new Date(a.son_guncelleme).toLocaleString('tr-TR'):'—')}</td></tr><tr class="archive-unit-row"><td colspan="4"><div class="archive-unit-wrap">${unitStrip(a)}</div></td></tr></tbody>`).join('')}</table></div><h3 style="margin-top:24px">Köylerin ordu geçmişi</h3><label>Köy seç <select data-village-filter><option value="">Tüm köyler</option>${villages.map(a=>`<option value="${esc(a.id)}">${esc(villageName(a))}</option>`).join('')}</select></label><label>Başlangıç <input type="date" data-from></label> <label>Bitiş <input type="date" data-to></label><div data-village-history></div>`;
       const filter=body.querySelector('[data-village-filter]'), historyBody=body.querySelector('[data-village-history]');
       let page=0;
+      const selectedIds=new Set();
       const from=body.querySelector("[data-from]"),to=body.querySelector("[data-to]");
       function drawHistory(){
         const selected=recordsForPerson.filter(r=>{
@@ -65,7 +66,47 @@
           return (!filter.value||String(r.army_id)===filter.value)&&(!from.value||day>=from.value)&&(!to.value||day<=to.value);
         });
         if(!selected.length){historyBody.innerHTML='<div class="team-progress-empty">Bu seçim için geçmiş kaydı bulunamadı.</div>';return;}
-        historyBody.innerHTML=`<div class="team-progress-table-wrap"><table class="team-progress-table"><thead><tr><th>Tarih</th><th>Köy / koordinat</th><th>Toplam asker</th><th>Ordu gücü</th><th>İşlem</th></tr></thead>${selected.slice(page*20,page*20+20).map(r=>{const s=r.snapshot||{};return `<tbody class="archive-entry"><tr><td>${esc(new Date(r.recorded_at).toLocaleString('tr-TR'))}</td><td>${esc(villageName(s))}</td><td>${fmt(troopTotal(s))}</td><td>${fmt(s.guc_puani)}</td><td><button class="team-progress-delete" type="button" data-delete-history="${esc(r.id)}" aria-label="${esc(villageName(s))} ${esc(new Date(r.recorded_at).toLocaleString('tr-TR'))} geçmiş kaydını sil">Sil</button></td></tr><tr class="archive-unit-row"><td colspan="5"><div class="archive-unit-wrap">${unitStrip(s)}</div></td></tr></tbody>`;}).join('')}</table></div>`;
+        historyBody.innerHTML=`<div class="team-progress-controls"><button type="button" data-select-all>Tümünü seç</button><button type="button" data-clear-selection>Seçimi temizle</button><span data-selection-count>0 kayıt seçildi</span><button class="team-progress-delete" type="button" data-delete-selected>Seçilenleri sil</button></div><div class="team-progress-table-wrap"><table class="team-progress-table"><thead><tr><th>Seç</th><th>Tarih</th><th>Köy / koordinat</th><th>Toplam asker</th><th>Ordu gücü</th><th>İşlem</th></tr></thead>${selected.slice(page*20,page*20+20).map(r=>{const s=r.snapshot||{};return `<tbody class="archive-entry"><tr><td><input type="checkbox" data-history-select="${esc(r.id)}" ${selectedIds.has(String(r.id))?'checked':''} aria-label="Geçmiş kaydını seç"></td><td>${esc(new Date(r.recorded_at).toLocaleString('tr-TR'))}</td><td>${esc(villageName(s))}</td><td>${fmt(troopTotal(s))}</td><td>${fmt(s.guc_puani)}</td><td><button type="button" data-edit-history="${esc(r.id)}">Düzenle</button> <button class="team-progress-delete" type="button" data-delete-history="${esc(r.id)}" aria-label="${esc(villageName(s))} ${esc(new Date(r.recorded_at).toLocaleString('tr-TR'))} geçmiş kaydını sil">Sil</button></td></tr><tr class="archive-unit-row"><td colspan="6"><div class="archive-unit-wrap">${unitStrip(s)}</div></td></tr></tbody>`;}).join('')}</table></div>`;
+
+        const updateCount=()=>{historyBody.querySelector('[data-selection-count]').textContent=selectedIds.size+' kayıt seçildi';};
+        updateCount();
+        historyBody.querySelectorAll('[data-history-select]').forEach(input=>input.onchange=()=>{if(input.checked)selectedIds.add(input.dataset.historySelect);else selectedIds.delete(input.dataset.historySelect);updateCount();});
+        historyBody.querySelector('[data-select-all]').onclick=()=>{if(selected.length>10000){alert('En fazla 10.000 kayıt seçilebilir. Filtreleri daraltın.');return;}selectedIds.clear();selected.forEach(r=>selectedIds.add(String(r.id)));drawHistory();};
+        historyBody.querySelector('[data-clear-selection]').onclick=()=>{selectedIds.clear();drawHistory();};
+        historyBody.querySelector('[data-delete-selected]').onclick=async e=>{
+          if(!selectedIds.size)return;
+          const ids=[...selectedIds].map(Number);
+          if(!confirm(`Seçilen ${ids.length} geçmiş kaydı kalıcı olarak silinsin mi? Güncel ordular etkilenmez.`))return;
+          const deleteButton=e.currentTarget;
+          deleteButton.disabled=true;
+          try{await options.call('grup_ordu_gecmisi_toplu_sil',{p_grup:options.group,p_ids:ids});const next=await options.call('grup_ordu_gecmisi',{p_grup:options.group});mount(target,next,armies,canPlan,{...options,notice:ids.length+' geçmiş kaydı silindi.',selectedPlayer:String(id)});}
+          catch(err){deleteButton.disabled=false;target.querySelector('[data-archive-status]').textContent='Kayıtlar silinemedi: '+err.message;}
+        };
+        historyBody.querySelectorAll('[data-edit-history]').forEach(button=>button.onclick=()=>{
+          const record=selected.find(r=>String(r.id)===button.dataset.editHistory);
+          const snapshot=record?.snapshot||{}, units=fullUnitRosters[snapshot.irk];
+          if(!units){alert('Bu kaydın asker türleri bulunamadı.');return;}
+          const dialog=document.createElement('dialog');
+          dialog.style.cssText='width:min(720px,90vw);max-height:90vh;overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:20px';
+          const original=snapshot.asker_verileri||{};
+          dialog.innerHTML=`<form><h3>Geçmiş kaydını düzenle</h3><p>${esc(villageName(snapshot))} · ${esc(new Date(record.recorded_at).toLocaleString('tr-TR'))}</p><label>Turnuva Yeri <input name="ty" type="number" min="0" max="20" step="1" placeholder="Bilinmiyor" value="${snapshot.turnuva_yeri==null?'':esc(snapshot.turnuva_yeri)}"></label><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px;margin:16px 0">${units.map((u,i)=>{const key=u.keys.find(k=>original[k]!=null);return `<label style="display:grid;gap:4px;font-size:12px">${esc(u.name)}<input style="min-width:0;width:100%" name="unit${i}" type="number" min="0" max="1000000000" step="1" required value="${esc(key===undefined?0:original[key])}"></label>`;}).join('')}</div><p role="alert"></p><button type="button" data-cancel>Vazgeç</button> <button type="submit">Geçmişi kaydet</button></form>`;
+          target.append(dialog);
+          dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
+          dialog.addEventListener('close',()=>dialog.remove());
+          dialog.querySelector('form').onsubmit=async e=>{
+            e.preventDefault();const form=e.currentTarget, data={...original};
+            for(const unit of units)for(const key of unit.keys)delete data[key];
+            units.forEach((unit,i)=>{const value=Number(form.elements['unit'+i].value);data[unit.name]=value;if(i===6)data._koc=value;if(i===7)data._manco=value;if(i===8)data._reis=value;});
+            const tribeId={Roma:'romans',Galya:'gauls',Cermen:'teutons',Hun:'huns','Mısır':'egyptians'}[snapshot.irk];
+            const tribe=window.AHIR_TROOPS?.tribes?.find(t=>t.id===tribeId);
+            if(!tribe){dialog.querySelector('[role=alert]').textContent='Asker güçleri yüklenemedi.';return;}
+            const power=Math.round(tribe.units.filter(u=>!['scout','settler','hero'].includes(u.type)).reduce((n,u)=>n+(Number(data[u.name])||0)*(Number(u.a)||0),0));
+            const save=form.querySelector('[type=submit]');save.disabled=true;
+            try{await options.call('grup_ordu_gecmisi_duzenle',{p_grup:options.group,p_id:record.id,p_asker:data,p_ty:form.elements.ty.value===''?null:Number(form.elements.ty.value),p_guc:power});dialog.close();const next=await options.call('grup_ordu_gecmisi',{p_grup:options.group});mount(target,next,armies,canPlan,{...options,notice:'Geçmiş kaydı güncellendi.',selectedPlayer:String(id)});}
+            catch(err){save.disabled=false;dialog.querySelector('[role=alert]').textContent='Kayıt güncellenemedi: '+err.message;}
+          };
+          dialog.showModal();
+        });
         historyBody.querySelectorAll('[data-delete-history]').forEach(button=>button.onclick=async()=>{
           if(!options.call||!options.group)return;
           const record=selected.find(item=>String(item.id)===button.dataset.deleteHistory);
@@ -83,7 +124,7 @@
           historyBody.querySelector('[data-next]').onclick=()=>{page++;drawHistory();};
         }
       }
-      for(const el of [filter,from,to])el.onchange=()=>{page=0;drawHistory();};
+      for(const el of [filter,from,to])el.onchange=()=>{page=0;selectedIds.clear();drawHistory();};
       drawHistory();
     }
     const bulkButton=target.querySelector('[data-delete-all]');
@@ -94,7 +135,7 @@
       if(!count||!window.confirm(`${scope} içindeki ${count} kayıt kalıcı olarak silinecek. Güncel ordu kayıtları etkilenmez. Bu işlem geri alınamaz. Emin misiniz?`))return;
       bulkButton.disabled=true;
       try{
-        const deleted=await options.call('grup_ordu_gecmisi_sil',{p_grup:options.group,p_gecmis_id:null});
+        const deleted=await options.call('grup_ordu_gecmisi_toplu_sil',{p_grup:options.group,p_ids:records.map(record=>record.id)});
         const nextHistory=await options.call('grup_ordu_gecmisi',{p_grup:options.group});
         mount(target,nextHistory,armies,canPlan,{...options,notice:`${fmt(deleted)} geçmiş kaydı silindi.`,selectedPlayer:canPlan?'':String(people[0]?.id||'')});
       }catch(err){bulkButton.disabled=false;const status=target.querySelector('[data-archive-status]');if(status)status.textContent='Kayıtlar silinemedi: '+(err.message||'Bir hata oluştu.');}

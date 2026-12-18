@@ -1,5 +1,16 @@
 # AhirTools — Codex devir dosyası
 
+## 18 Aralık 2026 — Yeni sohbet için güncel devir
+
+- Bu dosyanın aşağısındaki eski öncelik listesi tarihsel bağlamdır. En güncel kullanıcı isteği ve `PROJECT_STATUS.md` sonundaki kayıtlar önce gelir. Türkçe iletişim kur. Tarayıcı gerektiğinde yalnız uygulama içi tarayıcıyı kullan, Google Chrome kullanma.
+- Çalışma klasörü `C:\Users\Mahirce\Desktop\CAhirTools-Git\ahirtools`, dal `test`. Bireysel Yönetim ve Ekip Ruhu ayrı veri ve yetki alanlarıdır. Üretime dağıtım için ayrı onay gerekir.
+- Bireysel ordu arşivinde geçmiş kayıtları ayrı ayrı saklanır, düzenleme ve onaylı seçili toplu silme vardır. Turnuva Yeri yeni geçmiş kayıtlarında saklanır. Eski kayıtlarda eksik bilgi bilinmiyor kalabilir.
+- Bireysel Savunma Organize'de hedefe asker türü ve miktarıyla dağıtım, kahraman/pabuç/flama, süre ve hedef özeti, planlanan görevlerin seçili toplu silinmesi bulunur. Kahraman varıştan sonra serbest sayılır. Asker rezervi görev silinene kadar kalır. Hedefe eklemede yetişemeyen gönderi reddedilir, İleri aşamasında süre tekrar denetlenir.
+- Son işlem Ekip Ruhu ordu arşivine geçmiş kaydı düzenleme ve filtre kapsamındaki seçili kayıtları onayla silme eklenmesidir. Üye kendi görünür kayıtlarını, grup planlama yetkilisi görünür grup kayıtlarını yönetir. Mevcut arşiv yalnız halen paylaşılan orduların geçmişini gösterir. İşlemler güncel orduyu değiştirmez.
+- `027_29`–`027_33` SQL dosyaları yerelde bulunur. 31, 32 ve 33'ün `ahirtools-test` projesine uygulandığı ve geri alınan testlerle temel davranışlarının sınandığı durum notlarında kayıtlıdır. 29 ve 30 için canlı şema ve uygulama durumunu tekrar doğrula. Migration'ları kontrol etmeden tekrar çalıştırma. 33 testinde üyeye ait kayıt için yetkisiz işlem reddi ve güncel ordunun korunması doğrulandı; diğer üye hesabıyla arayüzden uçtan uca işlem ayrı doğrulanmadı.
+- Son incelemede Savunma Organize'de ekranda beklerken bazı süre renklerinin eskimesi ve daha önce seçilen orduya sonradan serbest kalan kahramanın otomatik seçilmemesi raporlandı. Kullanıcı henüz bu iki bulgunun düzeltilmesini istemedi. Sonraki işi kullanıcı belirler.
+- Önce `git status` ile kayıt edilmemiş dosyaları ve uzak dal farkını kontrol et. Mevcut yerel değişiklikleri koru. `PROJECT_STATUS.md` sonundaki doğrulama ve kapsam notlarını oku. Önceki çalışma sırasında gerçek kullanıcı kayıtları silinmedi; test amaçlı veritabanı işlemleri geri alındı.
+
 Son doğrulanmış kaynak commit (devir öncesi): e4445196a85f9898a98fdd37fb7bdfced2de386a
 Son kullanıcı bildirimi: 26.2 migration Supabase SQL Editor'de "Success. No rows returned"; 26.3 testi henüz çalıştırılmadı. 26.3'ten devam et, önceki migration'ları yeniden uygulama.
 
