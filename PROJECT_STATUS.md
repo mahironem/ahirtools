@@ -1308,3 +1308,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Ekip Ruhu Deneme grubunda gerçek Yönetici oturumuyla `UÇTAN UCA TEST 18-12-2026` isimli plan oluşturuldu; Test Üye ordusundan 1 Kılıçlı, kahraman, %25 pabuç ve TY 16 içeren görev atandı. Üyenin saldırı rolü test için geçici hibrit yapılıp kayıttan hemen sonra saldırıya geri döndürüldü.
 - Gerçek Test Üye oturumunda Görevlerim > Savunma görevlerim tablosunda görev, oyuncu/köy, hedef, çıkış ve varış saatleri, 1 Kılıçlı, kahraman, pabuç ve test notuyla görüldü. Üyenin planlama ekranına yetkisiz erişimi engellendi.
 - Kayıt sonrası seçim kutusunun yeniden çizilene kadar devre dışı kalması sorunu giderildi; JS sözdizimi ve diff kontrolü başarılı. Test planı bu kayıtta silinmedi; kullanıcı onayı bekleniyor. Canlı dağıtım yapılmadı.
+
+## 2026-12-18 — Uçtan uca test görevi temizlendi
+
+- Kullanıcının açık onayıyla `UÇTAN UCA TEST 18-12-2026` planına ait tek savunma görevi, test grubunda adı, notu ve koordinatları doğrulanarak transaction içinde silindi. Yenilenen Test Üye Görevlerim ekranı 0 görev gösterdi. Önceden geçici değiştirilen ordu rolü saldırıya geri alınmıştı.
