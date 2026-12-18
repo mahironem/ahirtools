@@ -296,7 +296,7 @@
     try{
       if(!window.AHIR_DISTANCE)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/distance-core.js?v=2";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
       if(!window.AHIR_TROOPS)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/troops-data.js";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
-      if(!window.AhirNativeTeam)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/native-team.js?v=73";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
+      if(!window.AhirNativeTeam)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/native-team.js?v=74";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
       if(revision===teamRevision&&target.isConnected&&account&&world)teamCleanup=window.AhirNativeTeam.mount(target,client,world,page.id,account);
     }catch(_){target.textContent="Ekip ekranı yüklenemedi. Sayfayı yenile.";}
   }

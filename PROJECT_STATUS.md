@@ -1279,3 +1279,9 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - Ordu gelişimi başlığındaki gruptaki görünen geçmişi sil düğmesi ile köy geçmişindeki başlangıç ve bitiş tarihi filtreleri kaldırıldı. Köy seçimi, geçmiş kayıtlarını düzenleme ve seçili kayıtları onayla silme korunuyor.
 - JavaScript sözdizimi, `git diff --check` ve mevcut Node testleri (9/9) başarılı. Girişli tarayıcıda görsel doğrulama yapılmadı; veritabanı değişikliği ve canlı dağıtım yapılmadı.
+
+## 2026-12-18 — Ekip Ruhu arşivi bireysel düzene uyarlandı
+
+- Oyuncu seçimi ve yazıyla arama içeren takip alanı ile başlangıçta tüm görünür geçmiş kayıtlarını gösteren filtreli, sayfalı tablo eklendi. Oyuncu seçimi güncel paylaşılan orduları ve ilgili geçmişi gösterir; satırlar asker ikonlarıyla açılır. Not bölümü yoktur. Düzenleme ve seçili kayıtları onayla silme mevcut grup RPC'lerini kullanır.
+- Geçmişte saklanmamış alanlar bilinmiyor gösterilir; veri kapsamı yalnız halen paylaşılan ve rolün görmesine izin verilen ordulardır. Veritabanı veya yetki değişikliği yapılmadı.
+- Girişli yerel tarayıcıda tüm kayıtların ilk görünümü, oyuncu seçimi, güncel ordular ve geçmiş satırı detayı görüldü. Gerçek düzenleme/silme yapılmadı; diğer üye hesabı ayrıca denenmedi. JavaScript kontrolleri, `git diff --check` ve Node testleri (9/9) başarılı; canlı dağıtım yapılmadı.

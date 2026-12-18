@@ -11,75 +11,48 @@
     return `<div class="archive-unit-strip">${units.map(unit=>{const key=unit.keys.find(k=>data[k]!==undefined&&data[k]!==null);const count=key===undefined?0:data[key];return `<div class="archive-unit" title="${esc(unit.name)}"><div class="archive-unit-icon"><img src="/portal/assets/troop-icons-v2/${unit.art}-${unit.idx}.webp${unit.art==='teutons'?'?v=correct-teutons-v4':''}" alt="${esc(unit.name)}" loading="lazy"></div><strong>${fmt(count)}</strong></div>`;}).join('')}</div>`;
   }
   function mount(target, history, armies, canPlan, options={}) {
-    const sharedArmies=new Map(armies.filter(a=>a.ekip_paylasimi&&a.owner_id).map(a=>[String(a.id),a]));
-    const visibleIds=new Set(sharedArmies.keys());
-    // 027.20 arşiv RPC'si owner_id döndürmez; ordu id'si üzerinden güvenli şekilde tamamla.
-    // 027.21 sonrasında owner_id doğrudan gelir. İki RPC biçimi de desteklenir.
-    const records=history.filter(h=>visibleIds.has(String(h.army_id))).map(h=>({...h,owner_id:h.owner_id||sharedArmies.get(String(h.army_id))?.owner_id})).filter(h=>h.owner_id);
-    const peopleMap=new Map();
-    for(const army of armies){
-      if(!army.ekip_paylasimi||!army.owner_id)continue;
-      const id=String(army.owner_id);if(!peopleMap.has(id))peopleMap.set(id,{id,names:new Set(),profile:''});
-      if(army.kullanici_adi)peopleMap.get(id).names.add(army.kullanici_adi);
-    }
-    const byPerson=new Map();
-    for(const record of records){
-      const id=String(record.owner_id),person=peopleMap.get(id);if(person&&record.owner_name)person.profile=record.owner_name;
-      if(!byPerson.has(id))byPerson.set(id,[]);byPerson.get(id).push(record);
-    }
-    const people=[...peopleMap.values()].sort((a,b)=>(a.profile||[...a.names][0]||'').localeCompare(b.profile||[...b.names][0]||'','tr'));
-    const autoSelect=!canPlan&&people.length===1?people[0].id:'';
+    const shared=armies.filter(a=>a.ekip_paylasimi&&a.owner_id);
+    const sharedById=new Map(shared.map(a=>[String(a.id),a]));
+    const records=history.filter(h=>sharedById.has(String(h.army_id))).map(h=>({...h,snapshot:{...(h.snapshot||{}),kullanici_adi:h.player_name||h.snapshot?.kullanici_adi||''}})).sort((a,b)=>new Date(b.recorded_at)-new Date(a.recorded_at));
+    const names=[...new Set([...shared.map(a=>a.kullanici_adi),...records.map(r=>r.snapshot.kullanici_adi)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'));
+    let tracked=names.includes(options.selectedPlayer)?options.selectedPlayer:'',page=0, filters={},selectedIds=new Set(),expanded=new Set();
+    const coord=s=>s.x_koordinat==null||s.y_koordinat==null?'—':`${s.x_koordinat}|${s.y_koordinat}`;
+    const val=(s,k)=>({coord:coord(s),player:s.kullanici_adi||'—',village:s.koy_adi||'—',alliance:s.asker_verileri?._birlik||'—',tribe:s.irk||'—',kp:s.asker_verileri?._kp||'—'}[k]);
+    const unitCount=(s,unit)=>{const d=s.asker_verileri||{},key=unit?.keys.find(k=>d[k]!=null);return key===undefined?0:Number(d[key])||0;};
+    const power=s=>{const roster=fullUnitRosters[s.irk],tribeId={Roma:'romans',Galya:'gauls',Cermen:'teutons',Hun:'huns','Mısır':'egyptians'}[s.irk],tribe=window.AHIR_TROOPS?.tribes?.find(t=>t.id===tribeId);if(!roster||!tribe)return null;return tribe.units.filter(u=>!['scout','settler','hero'].includes(u.type)).reduce((p,u)=>{const n=unitCount(s,roster.find(x=>x.name===u.name));p.attack+=n*(Number(u.a)||0);p.defense+=n*((Number(u.di)||0)+(Number(u.dc)||0))/2;return p;},{attack:0,defense:0});};
+    const powerLabel=(s,key)=>{const p=power(s);if(!p)return '—';const n=Math.round(p[key]);return n>=999950?(n/1e6).toLocaleString('tr-TR',{maximumFractionDigits:1})+'m':n>=1000?(n/1000).toLocaleString('tr-TR',{maximumFractionDigits:1})+'k':fmt(n);};
+    const card=s=>`<article class="ta-card"><strong>${esc(s.koy_adi||'Köy')} (${esc(coord(s))})</strong><p>${esc(s.irk||'—')} · Saldırı: ${powerLabel(s,'attack')} · Savunma: ${powerLabel(s,'defense')}</p><div class="ta-units">${unitStrip(s)}</div></article>`;
     target.innerHTML=`<style>
-      .team-progress{overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:var(--shadow)}
-      .team-progress-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;background:var(--bg);border-bottom:1px solid var(--line)}.team-progress-head h2{margin:0;font-size:20px}.team-progress-head p{margin:6px 0 0;color:var(--muted);font-size:13px}
-      .team-progress-picker{min-width:min(340px,100%);display:grid;gap:6px;color:var(--muted);font-size:12px;font-weight:650}.team-progress-picker select{min-width:260px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);font:inherit}
-      .team-progress-body{padding:18px 20px}.team-progress-empty{padding:26px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center}
-      .team-progress-controls{display:flex;align-items:end;gap:10px}.team-progress-delete{min-height:39px;padding:8px 12px;border:1px solid #dc2626;border-radius:9px;background:color-mix(in srgb,#dc2626 9%,var(--panel));color:#dc2626;font:inherit;font-size:12px;font-weight:700;cursor:pointer}.team-progress-delete:hover{background:color-mix(in srgb,#dc2626 16%,var(--panel))}.team-progress-delete:disabled{opacity:.5;cursor:not-allowed}.team-progress-status{margin:6px 0 0;color:var(--muted);font-size:12px}
-      .team-progress-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.team-progress-kpi{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}.team-progress-kpi span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}.team-progress-kpi strong{display:block;margin-top:6px;color:var(--text);font-size:21px;font-variant-numeric:tabular-nums}.team-progress-kpi small{display:block;margin-top:4px;color:var(--muted);font-size:11px}
-      .team-progress-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.team-progress-chart{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);min-width:0}.team-progress-chart h3{margin:0 0 10px;font-size:13px}.team-progress-chart svg{display:block;width:100%;height:auto;overflow:visible}.team-progress-chart text{fill:var(--muted);font:10px system-ui,sans-serif}
-      .team-progress-table-wrap{overflow:auto;margin-top:16px;border:1px solid var(--line);border-radius:12px}.team-progress-table{width:100%;border-collapse:collapse;text-align:left;color:var(--text);font-size:12px}.team-progress-table th{padding:10px 12px;background:var(--bg);color:var(--muted);font-size:10px;text-transform:uppercase;white-space:nowrap;text-align:left}.team-progress-table td{padding:10px 12px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.team-progress-table td:nth-child(n+2){text-align:left}.team-progress-table thead th:nth-child(2),.team-progress-table thead th:nth-child(3),.team-progress-table thead th:nth-child(4),.team-progress-table .archive-entry>tr:first-child td:nth-child(2),.team-progress-table .archive-entry>tr:first-child td:nth-child(3),.team-progress-table .archive-entry>tr:first-child td:nth-child(4){text-align:center}.team-progress-delta.up{color:#10b981}.team-progress-delta.down{color:#f87171}
-      .archive-unit-strip{display:grid;grid-template-columns:repeat(10,minmax(52px,1fr));width:min(100%,720px);border:1px solid var(--line);border-radius:8px;overflow:hidden}.archive-unit{text-align:center;min-width:0;border-right:1px solid var(--line)}.archive-unit:last-child{border-right:0}.archive-unit-icon{height:36px;display:grid;place-items:center;background:var(--bg)}.archive-unit-icon img{width:26px;height:26px;object-fit:contain}.archive-unit strong{display:block;padding:5px 2px;font-size:12px;font-variant-numeric:tabular-nums}.archive-unit-wrap{overflow-x:auto}.archive-unit-wrap .archive-unit-strip{min-width:520px}.archive-unit-row td{text-align:left!important;padding:8px 12px 12px!important}.archive-unit-row td:empty{display:none}
-      .team-progress-table .archive-entry{background:var(--panel2);border-bottom:8px solid var(--bg)}.team-progress-table .archive-entry:last-child{border-bottom:0}.team-progress-table .archive-entry>tr:first-child td{border-top:1px solid var(--line);font-weight:700}.team-progress-table .archive-entry .archive-unit-row td{border-top:0;padding-top:2px!important;padding-bottom:16px!important}
-      @media(max-width:760px){.team-progress-head{align-items:stretch;flex-direction:column}.team-progress-controls{align-items:stretch;flex-direction:column}.team-progress-picker select{width:100%;min-width:0}.team-progress-kpis{grid-template-columns:1fr}.team-progress-charts{grid-template-columns:1fr}.team-progress-body{padding:12px}}
-    </style><section class="team-progress"><header class="team-progress-head"><div><h2>Ordu gelişimi</h2><p>Yalnızca üyelerin paylaşıma açtığı orduların geçmiş özeti.</p><p class="team-progress-status" data-archive-status aria-live="polite">${esc(options.notice||'')}</p></div><div class="team-progress-controls"><label class="team-progress-picker">${canPlan?'Oyuncu seç':'Gelişimim'}<select data-progress-player aria-label="Ordu gelişimi için oyuncu seç"><option value="">${canPlan?'Bir oyuncu seçin':'Geçmiş kaydı aranıyor…'}</option>${people.map(person=>{const aliases=[...person.names],title=person.profile||aliases[0]||'Üye',suffix=aliases.length?' · '+aliases.join(', '):'';return `<option value="${esc(person.id)}">${esc(title+suffix)}</option>`;}).join('')}</select></label></div></header><div class="team-progress-body" data-progress-body></div></section>`;
-    const select=target.querySelector('[data-progress-player]'),body=target.querySelector('[data-progress-body]');
-    function chart(points,key,color,label){
-      if(!points.length)return '<div class="team-progress-empty">Henüz gelişim kaydı yok.</div>';
-      const values=points.map(p=>Number(p[key])||0),min=Math.min(...values),max=Math.max(...values),span=max-min||Math.max(max,1),w=640,h=190,left=48,right=12,top=12,bottom=28;
-      const x=i=>left+(points.length===1?(w-left-right)/2:i*(w-left-right)/(points.length-1)),y=value=>top+(max-value)*(h-top-bottom)/span;
-      const path=values.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' '),first=points[0],last=points.at(-1);
-      return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)} zaman içindeki değişimi"><line x1="${left}" y1="${top}" x2="${left}" y2="${h-bottom}" stroke="var(--line)"/><line x1="${left}" y1="${h-bottom}" x2="${w-right}" y2="${h-bottom}" stroke="var(--line)"/><text x="2" y="${top+4}">${esc(fmt(max))}</text><text x="2" y="${h-bottom}">${esc(fmt(min))}</text><path d="${path}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${points.map((p,i)=>`<circle cx="${x(i)}" cy="${y(Number(p[key])||0)}" r="3.5" fill="${color}"><title>${esc(niceDay(p.day))}: ${esc(fmt(p[key]))}</title></circle>`).join('')}<text x="${left}" y="${h-5}">${esc(niceDay(first.day))}</text><text x="${w-right}" y="${h-5}" text-anchor="end">${esc(niceDay(last.day))}</text></svg>`;
-    }
-    function drawPerson(id){
-      const villages=[...sharedArmies.values()].filter(a=>String(a.owner_id)===String(id));
-      const recordsForPerson=(byPerson.get(String(id))||[]).slice().sort((a,b)=>new Date(b.recorded_at)-new Date(a.recorded_at));
-      const villageName=a=>`${a.koy_adi||'Köy'} (${a.x_koordinat ?? '?'}|${a.y_koordinat ?? '?'})`;
-      const troopTotal=s=>Object.entries(s?.asker_verileri||{}).reduce((sum,[key,value])=>sum+(key.startsWith('_')?0:Number(value)||0),0);
-      body.innerHTML=`<h3>Güncel paylaşılan ordular</h3><div class="team-progress-table-wrap"><table class="team-progress-table"><thead><tr><th>Köy / koordinat</th><th>Toplam asker</th><th>Ordu gücü</th><th>Son güncelleme</th></tr></thead>${villages.map(a=>`<tbody class="archive-entry"><tr><td>${esc(villageName(a))}</td><td>${fmt(troopTotal(a))}</td><td>${fmt(a.guc_puani)}</td><td>${esc(a.son_guncelleme?new Date(a.son_guncelleme).toLocaleString('tr-TR'):'—')}</td></tr><tr class="archive-unit-row"><td colspan="4"><div class="archive-unit-wrap">${unitStrip(a)}</div></td></tr></tbody>`).join('')}</table></div><h3 style="margin-top:24px">Köylerin ordu geçmişi</h3><label>Köy seç <select data-village-filter><option value="">Tüm köyler</option>${villages.map(a=>`<option value="${esc(a.id)}">${esc(villageName(a))}</option>`).join('')}</select></label><div data-village-history></div>`;
-      const filter=body.querySelector('[data-village-filter]'), historyBody=body.querySelector('[data-village-history]');
-      let page=0;
-      const selectedIds=new Set();
-      function drawHistory(){
-        const selected=recordsForPerson.filter(r=>!filter.value||String(r.army_id)===filter.value);
-        if(!selected.length){historyBody.innerHTML='<div class="team-progress-empty">Bu seçim için geçmiş kaydı bulunamadı.</div>';return;}
-        historyBody.innerHTML=`<div class="team-progress-controls"><button type="button" data-select-all>Tümünü seç</button><button type="button" data-clear-selection>Seçimi temizle</button><span data-selection-count>0 kayıt seçildi</span><button class="team-progress-delete" type="button" data-delete-selected>Seçilenleri sil</button></div><div class="team-progress-table-wrap"><table class="team-progress-table"><thead><tr><th>Seç</th><th>Tarih</th><th>Köy / koordinat</th><th>Toplam asker</th><th>Ordu gücü</th><th>İşlem</th></tr></thead>${selected.slice(page*20,page*20+20).map(r=>{const s=r.snapshot||{};return `<tbody class="archive-entry"><tr><td><input type="checkbox" data-history-select="${esc(r.id)}" ${selectedIds.has(String(r.id))?'checked':''} aria-label="Geçmiş kaydını seç"></td><td>${esc(new Date(r.recorded_at).toLocaleString('tr-TR'))}</td><td>${esc(villageName(s))}</td><td>${fmt(troopTotal(s))}</td><td>${fmt(s.guc_puani)}</td><td><button type="button" data-edit-history="${esc(r.id)}">Düzenle</button> <button class="team-progress-delete" type="button" data-delete-history="${esc(r.id)}" aria-label="${esc(villageName(s))} ${esc(new Date(r.recorded_at).toLocaleString('tr-TR'))} geçmiş kaydını sil">Sil</button></td></tr><tr class="archive-unit-row"><td colspan="6"><div class="archive-unit-wrap">${unitStrip(s)}</div></td></tr></tbody>`;}).join('')}</table></div>`;
-
-        const updateCount=()=>{historyBody.querySelector('[data-selection-count]').textContent=selectedIds.size+' kayıt seçildi';};
-        updateCount();
-        historyBody.querySelectorAll('[data-history-select]').forEach(input=>input.onchange=()=>{if(input.checked)selectedIds.add(input.dataset.historySelect);else selectedIds.delete(input.dataset.historySelect);updateCount();});
-        historyBody.querySelector('[data-select-all]').onclick=()=>{if(selected.length>10000){alert('En fazla 10.000 kayıt seçilebilir. Filtreleri daraltın.');return;}selectedIds.clear();selected.forEach(r=>selectedIds.add(String(r.id)));drawHistory();};
-        historyBody.querySelector('[data-clear-selection]').onclick=()=>{selectedIds.clear();drawHistory();};
-        historyBody.querySelector('[data-delete-selected]').onclick=async e=>{
-          if(!selectedIds.size)return;
-          const ids=[...selectedIds].map(Number);
-          if(!confirm(`Seçilen ${ids.length} geçmiş kaydı kalıcı olarak silinsin mi? Güncel ordular etkilenmez.`))return;
-          const deleteButton=e.currentTarget;
-          deleteButton.disabled=true;
-          try{await options.call('grup_ordu_gecmisi_toplu_sil',{p_grup:options.group,p_ids:ids});const next=await options.call('grup_ordu_gecmisi',{p_grup:options.group});mount(target,next,armies,canPlan,{...options,notice:ids.length+' geçmiş kaydı silindi.',selectedPlayer:String(id)});}
-          catch(err){deleteButton.disabled=false;target.querySelector('[data-archive-status]').textContent='Kayıtlar silinemedi: '+err.message;}
-        };
-        historyBody.querySelectorAll('[data-edit-history]').forEach(button=>button.onclick=()=>{
-          const record=selected.find(r=>String(r.id)===button.dataset.editHistory);
+      .ta-tracking{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}.ta-tracking h2,.ta-heading h2{margin:0 0 12px;font-size:24px}.ta-tracking p,.ta-heading p,.ta-help{color:var(--muted)}.ta-search{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin-top:32px}.ta-field{display:grid;gap:8px;flex:1 1 220px;position:relative;font-weight:700}.ta-field select,.ta-field input,.ta-table select{box-sizing:border-box;width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:12px;font:inherit}.ta-button,.ta-table button{border:1px solid var(--line);border-radius:9px;padding:11px 14px;background:var(--panel2);color:var(--text);font:inherit;font-weight:700;cursor:pointer}.ta-button:disabled{opacity:.45;cursor:not-allowed}.ta-button.primary{background:#10b981;color:#071e17}.ta-button.danger,.ta-table .danger{color:#fb7185}.ta-suggestions{position:absolute;top:100%;z-index:5;background:var(--panel2);border:1px solid var(--line);width:100%;max-height:220px;overflow:auto}.ta-suggestions button{display:block;width:100%;padding:9px;text-align:left;color:var(--text);background:transparent;border:0;cursor:pointer}.ta-heading{margin:34px 0 18px}.ta-actions,.ta-pagination{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0}.ta-pagination{justify-content:space-between}.ta-pages{display:flex;align-items:center;gap:12px}.ta-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:18px}.ta-table{width:100%;min-width:1250px;border-collapse:collapse;background:var(--panel);font-size:13px}.ta-table th{background:var(--bg);font-size:12px;vertical-align:top}.ta-table th,.ta-table td{padding:10px 7px;border-bottom:1px solid var(--line);text-align:center}.ta-table th select{display:block;margin-top:6px;padding:5px;font-size:12px}.ta-table td:nth-child(3),.ta-table td:nth-child(4),.ta-table td:nth-child(5){text-align:left}.ta-table td:nth-child(2){color:#10b981;font-weight:700}.ta-table td:nth-child(7){color:#fbbf24}.ta-table td:nth-child(8){color:#fb923c}.ta-table td:nth-child(9){color:#60a5fa}.ta-row{cursor:pointer}.ta-row:hover{background:var(--panel2)}.ta-table .ta-expanded td{text-align:left;padding:10px}.ta-table button{padding:6px}.ta-card{max-width:620px;padding:12px;margin:12px 0;background:var(--panel2);border:1px solid var(--line);border-radius:10px}.ta-card p{font-size:12px;margin:6px 0}.ta-units{overflow:auto}.archive-unit-strip{display:grid;grid-template-columns:repeat(10,minmax(50px,1fr));min-width:500px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.archive-unit{text-align:center;border-right:1px solid var(--line)}.archive-unit:last-child{border:0}.archive-unit-icon{height:36px;display:grid;place-items:center;background:var(--bg)}.archive-unit-icon img{width:26px;height:26px}.archive-unit strong{display:block;padding:5px}.ta-current[hidden],.ta-suggestions[hidden]{display:none}.ta-current h3{margin-top:24px}@media(max-width:760px){.ta-tracking{padding:16px}.ta-field{flex-basis:100%}}
+    </style><section class="ta-tracking"><h2>Oyuncu Takibi</h2><p>Oyuncunun güncel paylaşılan orduları.</p><form class="ta-search"><label class="ta-field">Oyuncu seç<select data-player><option value="">Oyuncu seçin…</option>${names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></label><label class="ta-field">Yazarak ara<input data-search placeholder="Oyuncu adını yaz…" autocomplete="off"><span class="ta-suggestions" data-suggestions hidden></span></label><button class="ta-button primary">Oyuncuyu göster</button><button type="button" class="ta-button" data-clear>Seçimi temizle</button></form><p data-message role="status">${esc(options.notice||'')}</p><div class="ta-current" data-current hidden></div></section><div class="ta-heading"><h2>Ordu arşivi kayıtları</h2><p data-scope></p></div><div class="ta-actions"><button class="ta-button" data-select-all>Tümünü seç</button><button class="ta-button" data-clear-selection>Seçimi temizle</button><span data-count></span><button class="ta-button danger" data-delete-selected>Seçilenleri sil</button></div><div class="ta-pagination"><span class="ta-help">Koordinat, köy ve diğer sütunlardan seçim yaparak geçmiş kayıtları karşılaştırabilirsin.</span><div class="ta-pages"><button class="ta-button" data-prev>← Önceki</button><span data-page></span><button class="ta-button" data-next>Sonraki →</button></div></div><div class="ta-wrap"><table class="ta-table"><thead data-head></thead><tbody data-body></tbody></table></div>`;
+    const q=sel=>target.querySelector(sel), player=q('[data-player]'),search=q('[data-search]'),suggest=q('[data-suggestions]'),current=q('[data-current]');
+    const cols=[['coord','KOORD'],['player','OYUNCU'],['village','KÖY'],['alliance','BİRLİK'],['tribe','IRK']];
+    function choose(name){tracked=name;page=0;filters={};selectedIds.clear();player.value=name;search.value=name;suggest.hidden=true;draw();}
+    player.onchange=()=>choose(player.value);
+    search.oninput=()=>{const term=search.value.trim().toLocaleLowerCase('tr'),matches=names.filter(n=>n.toLocaleLowerCase('tr').includes(term));suggest.innerHTML=term.length>=2?matches.slice(0,50).map(n=>`<button type="button" data-suggestion="${esc(n)}">${esc(n)}</button>`).join(''):'';suggest.hidden=!suggest.innerHTML;};
+    suggest.onclick=e=>{const b=e.target.closest('[data-suggestion]');if(b)choose(b.dataset.suggestion);};
+    q('.ta-search').onsubmit=e=>{e.preventDefault();const term=search.value.trim().toLocaleLowerCase('tr'),match=names.find(n=>n.toLocaleLowerCase('tr')===term);if(match)choose(match);else q('[data-message]').textContent='Oyuncuyu önerilerden seçin.';};
+    q('[data-clear]').onclick=()=>choose('');
+    function draw(){
+      const base=records.filter(r=>!tracked||r.snapshot.kullanici_adi===tracked);
+      const filtered=base.filter(r=>Object.entries(filters).every(([k,v])=>!v||val(r.snapshot,k)===v));
+      const pages=Math.max(1,Math.ceil(filtered.length/20));page=Math.min(page,pages-1);
+      q('[data-scope]').textContent=tracked?tracked+' · Tüm geçmiş ordu kayıtları':'Tüm oyuncuların geçmiş kayıtları';
+      current.hidden=!tracked;current.innerHTML=tracked?`<h3>${esc(tracked)}</h3><h3>Güncel orduları</h3>${shared.filter(a=>a.kullanici_adi===tracked).map(card).join('')||'<p>Bu oyuncunun güncel paylaşılan ordusu bulunamadı.</p>'}`:'';
+      const headerFilter=([key,label])=>{const values=[...new Set(base.map(r=>val(r.snapshot,key)))].sort((a,b)=>a.localeCompare(b,'tr'));return `<th>${label}<select data-filter="${key}" aria-label="${label} filtresi"><option value="">Tümü</option>${values.map(v=>`<option value="${esc(v)}" ${filters[key]===v?'selected':''}>${esc(v)}</option>`).join('')}</select></th>`;};
+      q('[data-head]').innerHTML=`<tr><th>SEÇ</th>${cols.map(headerFilter).join('')}<th>TY</th><th>SALDIRI<br>GÜCÜ</th><th>SAVUNMA<br>GÜCÜ</th><th>KOÇ</th><th>MANCO</th><th>REİS</th>${headerFilter(['kp','KP'])}<th>KAYIT<br>TARİHİ ↓</th><th>İŞLEM</th></tr>`;
+      q('[data-head]').querySelectorAll('[data-filter]').forEach(el=>el.onchange=()=>{filters[el.dataset.filter]=el.value;page=0;selectedIds.clear();draw();});
+      q('[data-body]').innerHTML=filtered.slice(page*20,page*20+20).map(r=>{const s=r.snapshot,roster=fullUnitRosters[s.irk]||[];return `<tr class="ta-row" data-row="${esc(r.id)}"><td><input type="checkbox" data-select="${esc(r.id)}" ${selectedIds.has(String(r.id))?'checked':''} aria-label="Geçmiş kaydını seç"></td><td>(${esc(coord(s))})</td><td>${esc(val(s,'player'))}</td><td>${esc(val(s,'village'))}</td><td>${esc(val(s,'alliance'))}</td><td>${esc(val(s,'tribe'))}</td><td>${s.turnuva_yeri==null?'—':'TY '+esc(s.turnuva_yeri)}</td><td>${powerLabel(s,'attack')}</td><td>${powerLabel(s,'defense')}</td><td>${fmt(unitCount(s,roster[6]))}</td><td>${fmt(unitCount(s,roster[7]))}</td><td>${fmt(unitCount(s,roster[8]))}</td><td>${esc(val(s,'kp'))}</td><td>${esc(new Date(r.recorded_at).toLocaleString('tr-TR'))}</td><td><button type="button" data-edit-history="${esc(r.id)}" aria-label="Geçmiş kaydını düzenle">✎</button> <button type="button" class="danger" data-delete-history="${esc(r.id)}" aria-label="Geçmiş kaydını sil">🗑</button></td></tr>${expanded.has(String(r.id))?`<tr class="ta-expanded"><td colspan="15">${card(s)}</td></tr>`:''}`;}).join('')||'<tr><td colspan="15">Filtreye uygun arşiv kaydı bulunamadı.</td></tr>';
+      q('[data-count]').textContent=selectedIds.size+' kayıt seçildi';q('[data-clear-selection]').disabled=!selectedIds.size;q('[data-delete-selected]').disabled=!selectedIds.size;q('[data-select-all]').disabled=!filtered.length;
+      q('[data-page]').textContent=`Sayfa ${page+1} / ${pages} (${filtered.length} / ${records.length} Kayıt)`;q('[data-prev]').disabled=page===0;q('[data-next]').disabled=page>=pages-1;
+      q('[data-prev]').onclick=()=>{page--;draw();};q('[data-next]').onclick=()=>{page++;draw();};
+      q('[data-select-all]').onclick=()=>{if(filtered.length>10000){alert('En fazla 10.000 kayıt seçilebilir. Filtreleri daraltın.');return;}selectedIds=new Set(filtered.map(r=>String(r.id)));draw();};q('[data-clear-selection]').onclick=()=>{selectedIds.clear();draw();};
+      q('[data-delete-selected]').onclick=async e=>{if(!selectedIds.size||!confirm(`Seçilen ${selectedIds.size} geçmiş kaydı kalıcı olarak silinsin mi? Güncel ordular etkilenmez.`))return;const ids=[...selectedIds].map(Number),button=e.currentTarget;button.disabled=true;try{await options.call('grup_ordu_gecmisi_toplu_sil',{p_grup:options.group,p_ids:ids});const next=await options.call('grup_ordu_gecmisi',{p_grup:options.group});mount(target,next,armies,canPlan,{...options,notice:ids.length+' geçmiş kaydı silindi.',selectedPlayer:tracked});}catch(err){button.disabled=false;q('[data-message]').textContent='Kayıtlar silinemedi: '+err.message;}};
+      q('[data-body]').querySelectorAll('[data-select]').forEach(el=>el.onchange=()=>{if(el.checked)selectedIds.add(el.dataset.select);else selectedIds.delete(el.dataset.select);draw();});
+      q('[data-body]').querySelectorAll('[data-row]').forEach(el=>el.onclick=e=>{if(e.target.closest('button,input'))return;const id=el.dataset.row;if(expanded.has(id))expanded.delete(id);else expanded.add(id);draw();});
+      const villageName=a=>`${a.koy_adi||'Köy'} (${coord(a)})`;
+        target.querySelectorAll('[data-edit-history]').forEach(button=>button.onclick=()=>{
+          const record=records.find(r=>String(r.id)===button.dataset.editHistory);
           const snapshot=record?.snapshot||{}, units=fullUnitRosters[snapshot.irk];
           if(!units){alert('Bu kaydın asker türleri bulunamadı.');return;}
           const dialog=document.createElement('dialog');
@@ -98,34 +71,24 @@
             if(!tribe){dialog.querySelector('[role=alert]').textContent='Asker güçleri yüklenemedi.';return;}
             const power=Math.round(tribe.units.filter(u=>!['scout','settler','hero'].includes(u.type)).reduce((n,u)=>n+(Number(data[u.name])||0)*(Number(u.a)||0),0));
             const save=form.querySelector('[type=submit]');save.disabled=true;
-            try{await options.call('grup_ordu_gecmisi_duzenle',{p_grup:options.group,p_id:record.id,p_asker:data,p_ty:form.elements.ty.value===''?null:Number(form.elements.ty.value),p_guc:power});dialog.close();const next=await options.call('grup_ordu_gecmisi',{p_grup:options.group});mount(target,next,armies,canPlan,{...options,notice:'Geçmiş kaydı güncellendi.',selectedPlayer:String(id)});}
+            try{await options.call('grup_ordu_gecmisi_duzenle',{p_grup:options.group,p_id:record.id,p_asker:data,p_ty:form.elements.ty.value===''?null:Number(form.elements.ty.value),p_guc:power});dialog.close();const next=await options.call('grup_ordu_gecmisi',{p_grup:options.group});mount(target,next,armies,canPlan,{...options,notice:'Geçmiş kaydı güncellendi.',selectedPlayer:tracked});}
             catch(err){save.disabled=false;dialog.querySelector('[role=alert]').textContent='Kayıt güncellenemedi: '+err.message;}
           };
           dialog.showModal();
         });
-        historyBody.querySelectorAll('[data-delete-history]').forEach(button=>button.onclick=async()=>{
+        target.querySelectorAll('[data-delete-history]').forEach(button=>button.onclick=async()=>{
           if(!options.call||!options.group)return;
-          const record=selected.find(item=>String(item.id)===button.dataset.deleteHistory);
+          const record=records.find(item=>String(item.id)===button.dataset.deleteHistory);
           if(!record||!window.confirm('Bu geçmiş kaydı kalıcı olarak silinecek. Güncel ordu kaydı korunur. Emin misiniz?'))return;
           button.disabled=true;
           try{
             await options.call('grup_ordu_gecmisi_sil',{p_grup:options.group,p_gecmis_id:record.id});
             const nextHistory=await options.call('grup_ordu_gecmisi',{p_grup:options.group});
-            mount(target,nextHistory,armies,canPlan,{...options,notice:'Geçmiş kaydı silindi.',selectedPlayer:String(id)});
-          }catch(err){button.disabled=false;const status=target.querySelector('[data-archive-status]');if(status)status.textContent='Kayıt silinemedi: '+(err.message||'Bir hata oluştu.');}
+            mount(target,nextHistory,armies,canPlan,{...options,notice:'Geçmiş kaydı silindi.',selectedPlayer:tracked});
+          }catch(err){button.disabled=false;const status=target.querySelector('[data-message]');if(status)status.textContent='Kayıt silinemedi: '+(err.message||'Bir hata oluştu.');}
         });
-        if(selected.length>20){
-          historyBody.insertAdjacentHTML('beforeend',`<button data-prev ${page===0?'disabled':''}>Önceki</button> ${page+1} / ${Math.ceil(selected.length/20)} <button data-next ${(page+1)*20>=selected.length?'disabled':''}>Sonraki</button>`);
-          historyBody.querySelector('[data-prev]').onclick=()=>{page--;drawHistory();};
-          historyBody.querySelector('[data-next]').onclick=()=>{page++;drawHistory();};
-        }
-      }
-      filter.onchange=()=>{page=0;selectedIds.clear();drawHistory();};
-      drawHistory();
     }
-    select.addEventListener('change',()=>select.value?drawPerson(select.value):body.innerHTML='<div class="team-progress-empty">Gelişimini görmek istediğin oyuncuyu seç.</div>');
-    const selectedPlayer=options.selectedPlayer||autoSelect;
-    if(selectedPlayer&&peopleMap.has(String(selectedPlayer))){select.value=String(selectedPlayer);drawPerson(selectedPlayer);}else if(!people.length)body.innerHTML='<div class="team-progress-empty">Paylaşıma açılmış ordu kaydı bulunamadı.</div>';else body.innerHTML='<div class="team-progress-empty">Gelişimini görmek istediğin oyuncuyu seç.</div>';
+    player.value=tracked;search.value=tracked;draw();
   }
   window.AhirNativeTeamArchive={mount};
 })();
