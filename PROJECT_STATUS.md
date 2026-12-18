@@ -1285,3 +1285,9 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Oyuncu seçimi ve yazıyla arama içeren takip alanı ile başlangıçta tüm görünür geçmiş kayıtlarını gösteren filtreli, sayfalı tablo eklendi. Oyuncu seçimi güncel paylaşılan orduları ve ilgili geçmişi gösterir; satırlar asker ikonlarıyla açılır. Not bölümü yoktur. Düzenleme ve seçili kayıtları onayla silme mevcut grup RPC'lerini kullanır.
 - Geçmişte saklanmamış alanlar bilinmiyor gösterilir; veri kapsamı yalnız halen paylaşılan ve rolün görmesine izin verilen ordulardır. Veritabanı veya yetki değişikliği yapılmadı.
 - Girişli yerel tarayıcıda tüm kayıtların ilk görünümü, oyuncu seçimi, güncel ordular ve geçmiş satırı detayı görüldü. Gerçek düzenleme/silme yapılmadı; diğer üye hesabı ayrıca denenmedi. JavaScript kontrolleri, `git diff --check` ve Node testleri (9/9) başarılı; canlı dağıtım yapılmadı.
+
+## 2026-12-18 — Ekip arşivi Turnuva Yeri ve üye yetkileri
+
+- `027_34_grup_gecmisi_turnuva.sql`, mevcut tetikleyici/fonksiyon önkoşulları doğrulanarak yalnız ahirtools-test projesine uygulandı. Yeni grup geçmişi TY değerini saklar; yalnız TY güncellemesi de geçmiş kaydı oluşturur. Mevcut eski snapshot'lar değiştirilmedi. Tetikleyici kişisel kayıtlarda da yalnız TY değişimini kaydeder.
+- Migration önce işlem içinde test edilip geri alındı; yalnız TY güncellemesinin seviyeyi geçmişe yazdığı doğrulandı. Uygulama sonrası fonksiyon ve tetikleyici doğrulandı. Rollback işlemlerinde sequence artmış olabilir.
+- `027_14_grup_gecmis_yetki_turnuva.sql` SQL JWT/rol simülasyonuyla geri alınarak çalıştırıldı: farklı üyenin kendi geçmişini görmesi, düzenlemesi ve silmesi, başkasının kaydını görememesi/düzenleyememesi, karma toplu silmede kısmi silme olmaması ve güncel ordunun korunması doğrulandı. İlk testte fixture alanları eksikti; düzeltilip başarıyla tekrarlandı. Gerçek üye oturumunda tarayıcı testi ayrıca bekliyor. Canlı dağıtım yapılmadı.
