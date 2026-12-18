@@ -124,7 +124,7 @@
         const coord=String(op.saldiran_koordinat||'').match(/\(?\s*(-?\d+)\s*\|\s*(-?\d+)\s*\)?/);
         const army=coord&&rows.find(r=>r.owner_id===op.atanan_uye_id&&Number(r.x_koordinat)===Number(coord[1])&&Number(r.y_koordinat)===Number(coord[2]));
         const note=String(op.oyuncu_notu||'');
-        const composition=note.split(' · Saldırı varışı ')[0].split(' · Flama:')[0].trim();
+        const composition=note.split(' · ')[0].trim();
         const tribe=army&&window.AHIR_TROOPS?.tribes?.find(t=>t.id===tribes[army.irk]);
         const troopEntries=composition.split(',').map(part=>{const match=part.trim().match(/^([\d.]+)\s+(.+)$/);if(!match)return null;const unit=tribe?.units?.find(u=>u.name===match[2])||window.AHIR_TROOPS?.tribes?.flatMap(t=>t.units).find(u=>u.name===match[2]);return unit?{unit,count:match[1]}:null;}).filter(Boolean);
         const troops=troopEntries.map(({unit,count})=>'<span class="team-own-defense-unit" title="'+esc(unit.name)+'"><img src="/portal/assets/troop-icons-v2/'+esc(unit.id)+'.webp" alt=""><span>'+esc(unit.name)+'</span><strong>'+esc(count)+'</strong></span>').join('');
@@ -133,7 +133,8 @@
         const boots=Number.parseInt(op.papuc,10)||0,bootsLabel=String(op.papuc||'').includes('%')?String(op.papuc):boots?`%${[0,25,50,75][boots]??0}`:'Yok';
         const flag=note.match(/(?:^| · )Flama:\s*([^·]+)/i)?.[1]?.trim()||'Kaydedilmemiş';
         const artefact=String(op.tilsim||'1x').replace('×','x');
-        const effects='<div class="team-own-task-effects"><span class="team-own-task-effect">👟 Pabuç '+esc(bootsLabel)+'</span><span class="team-own-task-effect">🚩 Flama '+esc(flag)+'</span><span class="team-own-task-effect speed">✨ Tılsım '+esc(artefact)+'</span></div>';
+        const hero=note.match(/(?:^| · )Kahraman:\s*(Var|Yok)(?: · |$)/i)?.[1]||'Bilinmiyor';
+        const effects='<div class="team-own-task-effects"><span class="team-own-task-effect">🦸 Kahraman '+esc(hero)+'</span><span class="team-own-task-effect">👟 Pabuç '+esc(bootsLabel)+'</span><span class="team-own-task-effect">🚩 Flama '+esc(flag)+'</span><span class="team-own-task-effect speed">✨ Tılsım '+esc(artefact)+'</span></div>';
         const sender='<strong class="team-own-task-primary">'+esc(op.saldiran_oyuncu)+' <small style="color:#fbbf24">(TY: '+(Number(op.turnuva_yeri)||0)+')</small></strong><div class="team-own-task-sub"><span class="team-own-task-coord">'+esc(op.saldiran_koordinat)+'</span><span class="team-own-task-village">🏠 '+esc(armyVillage(op))+'</span></div>';
         const destination='<strong class="team-own-task-primary">'+esc(player)+'</strong><div class="team-own-task-sub"><span style="color:#fb7185">'+esc(op.hedef_koordinat)+'</span>'+(village?'<span class="team-own-task-village">🏠 '+esc(village)+'</span>':'')+'</div>';
         return '<tr><td>'+sender+'</td><td>'+destination+'</td><td><span class="team-own-task-speed">'+esc(op.sure||'-')+'</span></td><td><div class="team-own-task-times"><span class="team-own-task-depart">'+time(op.cikis_saati)+'</span><small data-defense-deadline="'+new Date(op.cikis_saati).getTime()+'"></small></div></td><td><span class="team-own-task-arrive">'+time(op.varis_saati)+'</span></td><td>'+effects+'</td><td><div class="team-own-defense-units">'+(troops||'<span class="team-own-task-note">Birlik bilgisi bulunmuyor.</span>')+'</div>'+(cleanNote?'<small class="team-own-defense-note">'+esc(cleanNote)+'</small>':'')+'</td><td><span class="team-own-task-status">Atandı</span></td></tr>';
@@ -312,7 +313,7 @@
         rows=await call(listRpc,{p_grup:group});if(!active||current!==version)return;
         if(page==='p-ekip-ruhu-savunma-organize'){
           const target=document.createElement('div');content.replaceChildren(target);
-          if(!window.AhirNativeDefensePlan)await loadModule('/portal/assets/native-team-defense.js?v=18');if(!active||current!==version)return;
+          if(!window.AhirNativeDefensePlan)await loadModule('/portal/assets/native-team-defense.js?v=19');if(!active||current!==version)return;
           operationCleanup=window.AhirNativeDefensePlan.mount(target,rows,{group,call,world});return;
         }
         if(page==='p-ekip-ruhu-ordular'||isOwnArmyPage||page==='p-ekip-ruhu-ordu-arsivi'||page==='p-ekip-ruhu-rakipler'||page==='p-ekip-ruhu-operasyon-kurgu'){

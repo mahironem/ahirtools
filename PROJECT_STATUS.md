@@ -1295,3 +1295,10 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## 2026-12-18 — Üye oturumunda arşiv kontrolü
 
 - Test Üye hesabının gerçek yerel tarayıcı oturumunda yalnız kendisine ait iki geçmiş kaydı ve oyuncu seçeneği göründü. Oyuncu takibi, toplu seçim ve temizleme, düzenleme penceresi ve iptal edilen toplu silme onayı kontrol edildi. Kullanıcıya ait geçmiş değiştirilmedi veya silinmedi; düzenleme/silme RPC işlemleri önceki geri alınan SQL rol simülasyonunda sınandı.
+
+## 2026-12-18 — Ekip Ruhu savunma düzeni bireysel akışla eşitlendi
+
+- Grup savunma ekranında kahraman seçimi, pabuç/flama ve kahramanlı/kahramansız süreler, TY/tılsım ayarları, asker türü/miktarıyla dağıtım, hedef asker toplamı ve geri sayım, birlik ayrıntıları, hedef savunma özeti ve seçili görevlerin toplu silinmesi bireysel akışla eşitlendi. Grup görevleri üyeye atanır, Görevlerim görünümünde kahraman bilgisi de gösterilir. Eski görevlerin bilinmeyen kahraman bilgisi korunur.
+- `027_35` yalnız doğrulanmış ahirtools-test projesine uygulandı. Grup kapsamındaki kahraman çakışması ve geçmiş çıkış sunucuda reddedilir; seçili savunma görevleri yalnız grup planlama yetkisiyle atomik silinir. Mevcut stok koruması sürer. Üye ataması ve kişisel/grup ayrımı korunur.
+- Migration öncesi ve sonrası geri alınan SQL testlerinde görev ataması/üye görünümü, kahraman çakışması ve varış sonrası kullanımı, stok aşımı, geçmiş çıkış, yetkisiz üye silmesi ve hatalı seçimde kısmi silmeme doğrulandı. İlk testte silme sonrası sorgu değerlendirme sırası düzeltildi ve test tekrar geçti. Rollback işlemleri sequence artırmış olabilir.
+- İzole örnek verili yerel tarayıcıda hedef girişi, kahramanlı/kahramansız süre, dağıtım, özet ve yetişemeyen gönderinin reddi görüldü. Gerçek grup planı oluşturulmadı; eşzamanlı istek ve gerçek yönetici/üye arayüz akışı bu turda uçtan uca sınanmadı. JS sözdizimi, diff kontrolü ve Node testleri (9/9) başarılı; canlı deploy yapılmadı.
