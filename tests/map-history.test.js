@@ -18,3 +18,18 @@ test('history returns only verified records for the selected active world',async
  await assert.rejects(()=>readHistory(db,'bad'),/invalid_world_id/);
  await assert.rejects(()=>readHistory(db,'6e00bf4f-3c9a-47da-bda8-dd17646a9430'),/world_unavailable/);
 });
+test('history refuses an incomplete snapshot and returns only an explicitly requested date',async()=>{
+ const other='6e00bf4f-3c9a-47da-bda8-dd17646a942d';
+ const db=async path=>{
+  if(path.startsWith('game_worlds?'))return [world];
+  if(path.startsWith('map_snapshots?')&&!path.includes('&id=eq.'))return [{id,snapshot_date:'2026-12-19',village_count:1},{id:other,snapshot_date:'2026-12-18',village_count:1}];
+  if(path.startsWith('map_villages?select=village_id&'))return [];
+  if(path.startsWith('map_villages?'))return path.includes(id)?[{village_id:1,x:0,y:0,player_id:2,population:10}]:[];
+  if(path.startsWith('map_snapshots?'))return [{id,village_count:1}];
+  throw Error('unexpected');
+ };
+ const dates=await readHistory(db,world.id,undefined,true);assert.deepEqual(dates.dates,['2026-12-19','2026-12-18']);
+ const single=await readHistory(db,world.id,'2026-12-19');assert.equal(single.snapshots.length,1);
+ await assert.rejects(()=>readHistory(db,world.id,'2026-12-18'),/incomplete_snapshot/);
+ await assert.rejects(()=>readHistory(db,world.id,'2026-12-01'),/snapshot_unavailable/);
+});
