@@ -41,6 +41,11 @@ async function db(path) {
 }
 async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
+  // Local portal uses the same read-only public map data without exposing DB keys.
+  if (req.headers?.origin === 'http://127.0.0.1:8765') {
+    res.setHeader('Access-Control-Allow-Origin','http://127.0.0.1:8765');
+    res.setHeader('Vary','Origin');
+  }
   if (req.method !== 'GET') return res.status(405).json({error:'method_not_allowed'});
   if (process.env.SUPABASE_URL !== 'https://uugkawqalmdjovzgyrkn.supabase.co' || !process.env.SUPABASE_SECRET_KEY?.startsWith('sb_secret_')) return res.status(503).json({error:'test_database_configuration_required'});
   try {

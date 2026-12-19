@@ -59,7 +59,8 @@
     function frame(){el.innerHTML=`<div id="raid-message" class="raid-muted" role="status">Harita geçmişi yükleniyor…</div><div id="raid-body"></div><div class="raid-modal" id="raid-modal" hidden><div class="raid-dialog" role="dialog" aria-modal="true"><div id="raid-dialog-body"></div><button type="button" class="button subtle" id="raid-close">Kapat</button></div></div>`;$('#raid-close').onclick=()=>$('#raid-modal').hidden=true;$('#raid-modal').onclick=e=>{if(e.target.id==='raid-modal')e.target.hidden=true;};}
     async function load(){
       frame();try{
-        const base='/api/map-history?world_id='+encodeURIComponent(world.id);
+        const origin=location.origin==='http://127.0.0.1:8765'?'https://ahirtools-test.vercel.app':'';
+        const base=origin+'/api/map-history?world_id='+encodeURIComponent(world.id);
         const get=async url=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('Harita geçmişi servisine ulaşılamadı.');return r.json();};
         const meta=await get(base+'&list=1');if(!Array.isArray(meta.dates)||!meta.dates.length)throw Error('Bu dünyada kullanılabilir harita geçmişi yok.');
         const days=await Promise.all(meta.dates.map(date=>get(base+'&date='+encodeURIComponent(date))));
