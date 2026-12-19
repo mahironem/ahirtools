@@ -10,23 +10,28 @@ async function readHistory(db, worldId, requestedDate, listOnly = false) {
   const snapshots = await db(`map_snapshots?select=id,snapshot_date,village_count&world_id=eq.${encodeURIComponent(world.id)}&status=eq.ready&order=snapshot_date.desc&limit=8`);
   if (!Array.isArray(snapshots) || !snapshots.length) throw Error('snapshot_unavailable');
   if (requestedDate && (!/^\d{4}-\d{2}-\d{2}$/.test(requestedDate) || !snapshots.some(s => s.snapshot_date === requestedDate))) throw Error("snapshot_unavailable");
-  if (listOnly) return {world, dates: snapshots.map(s => s.snapshot_date)};
+  if (listOnly) return {world, dates: snapshots.map(s => s.snapshot_date), versions: snapshots.map(s => ({date:s.snapshot_date,id:s.id,count:s.village_count}))};
   const selected = requestedDate ? snapshots.filter(s => s.snapshot_date === requestedDate) : snapshots;
   const history = [];
   for (const snapshot of selected) {
     if (!UUID.test(snapshot.id) || !/^\d{4}-\d{2}-\d{2}$/.test(snapshot.snapshot_date) || !Number.isInteger(snapshot.village_count) || snapshot.village_count < 1 || snapshot.village_count > 100000) throw Error('invalid_snapshot');
     const villages = [];
-    let cursor = 0;
-    while (villages.length < snapshot.village_count) {
-      const rows = await db(`map_villages?select=village_id,x,y,tribe,village_name,player_id,player_name,alliance_id,alliance_tag,population,is_capital&snapshot_id=eq.${snapshot.id}&village_id=gt.${cursor}&order=village_id.asc&limit=1000`);
-      if (!Array.isArray(rows) || !rows.length || rows.length > snapshot.village_count - villages.length) throw Error('incomplete_snapshot');
-      for (const row of rows) {
-        if (!Number.isInteger(row.village_id) || row.village_id <= cursor || !Number.isInteger(row.player_id) || !Number.isInteger(row.population) || !Number.isInteger(row.x) || !Number.isInteger(row.y) || Math.abs(row.x)>world.map_radius || Math.abs(row.y)>world.map_radius) throw Error('invalid_snapshot');
-        cursor = row.village_id;
-        villages.push(row);
+    const chunkSize = 1000;
+    const base = `map_villages?select=village_id,x,y,tribe,village_name,player_id,player_name,alliance_id,alliance_tag,population,is_capital&snapshot_id=eq.${snapshot.id}&order=village_id.asc&limit=${chunkSize}`;
+    const pages = Math.ceil(snapshot.village_count / chunkSize);
+    for (let first = 0; first < pages; first += 4) {
+      const indexes = Array.from({length: Math.min(4,pages-first)},(_,i)=>first+i);
+      const batches = await Promise.all(indexes.map(i=>db(base+`&offset=${i*chunkSize}`)));
+      for (let j=0; j<batches.length; j++) {
+        const rows=batches[j], expected=Math.min(chunkSize,snapshot.village_count-indexes[j]*chunkSize);
+        if (!Array.isArray(rows) || rows.length !== expected) throw Error('incomplete_snapshot');
+        for (const row of rows) {
+          if (!Number.isInteger(row.village_id) || row.village_id <= (villages.at(-1)?.village_id || 0) || !Number.isInteger(row.player_id) || !Number.isInteger(row.population) || !Number.isInteger(row.x) || !Number.isInteger(row.y) || Math.abs(row.x)>world.map_radius || Math.abs(row.y)>world.map_radius) throw Error('invalid_snapshot');
+          villages.push(row);
+        }
       }
     }
-    const excess = await db(`map_villages?select=village_id&snapshot_id=eq.${snapshot.id}&village_id=gt.${cursor}&order=village_id.asc&limit=1`);
+    const excess = await db(`map_villages?select=village_id&snapshot_id=eq.${snapshot.id}&village_id=gt.${villages.at(-1).village_id}&order=village_id.asc&limit=1`);
     if (!Array.isArray(excess) || excess.length) throw Error('incomplete_snapshot');
     const verified = await db(`map_snapshots?select=id,village_count&id=eq.${snapshot.id}&world_id=eq.${world.id}&status=eq.ready`);
     if (!Array.isArray(verified) || verified.length !== 1 || verified[0].village_count !== villages.length) throw Error('snapshot_changed');

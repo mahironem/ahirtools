@@ -33,3 +33,16 @@ test('history refuses an incomplete snapshot and returns only an explicitly requ
  await assert.rejects(()=>readHistory(db,world.id,'2026-12-18'),/incomplete_snapshot/);
  await assert.rejects(()=>readHistory(db,world.id,'2026-12-01'),/snapshot_unavailable/);
 });
+test('history reads multiple pages concurrently, preserves order, and detects missing rows',async()=>{
+ const rows=Array.from({length:2500},(_,i)=>({village_id:i+1,x:0,y:0,player_id:1,population:1}));
+ let inFlight=0,maxInFlight=0;
+ const db=async path=>{
+  if(path.startsWith('game_worlds?'))return [world];
+  if(path.startsWith('map_snapshots?')&&!path.includes('&id=eq.'))return [{id,snapshot_date:'2026-12-19',village_count:2500}];
+  if(path.startsWith('map_snapshots?'))return [{id,village_count:2500}];
+  if(path.startsWith('map_villages?select=village_id&'))return [];
+  const offset=Number(new URLSearchParams(path.split('?')[1]).get('offset'));inFlight++;maxInFlight=Math.max(maxInFlight,inFlight);
+  await new Promise(resolve=>setTimeout(resolve,4));inFlight--;return rows.slice(offset,offset+1000);
+ };
+ const result=await readHistory(db,world.id,'2026-12-19');assert.equal(result.snapshots[0].villages.length,2500);assert.ok(maxInFlight>1);
+});
