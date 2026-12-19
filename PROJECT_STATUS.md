@@ -1327,3 +1327,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - Koordinat ve birebir köy adıyla eşleştirme için bir çekirdek hazırlandı. Aynı adlı köyler belirsiz olarak işaretlenir. Gerçek Travian CTRL+A/CTRL+C çıktısı ile bütün sayfa, liste ayrıştırma, vaha ve farklı dil biçimleri henüz doğrulanmamıştır.
 - Üç çekirdek testi başarılı. Pasif arama ve liste sayfaları, hesap bazlı saklama, tarihsel API ve uçtan uca entegrasyon henüz tamamlanmadı. DB veya canlı dağıtım değişikliği yok.
+
+## 2026-12-19 — Pasif arama veri erişimi hazırlığı
+
+- Aktif dünya kapsamındaki son sekiz snapshot için sayfalı okuma ve snapshot bütünlüğü kontrolü yapan `api/map-history.js` hazırlandı. Kullanıcı/dünya kapsamlı yağma listeleri için RLS içeren `027_36` SQL dosyası hazırlandı. İkisi henüz veritabanına veya yayınlanan API'ye uygulanmadı.
+- Yeni servis sahte veriyle sınandı, mevcut Node testleri başarılı. Gerçek veriyle yeni servis, tablo yetkileri, iki sayfanın arayüzleri ve Travian sayfa yapıştırması henüz doğrulanmadı. Yerel başlatıcı yeni API'yi çalıştırmıyor ve mevcut yayımlı API geçmiş kayıtları sunmuyor.

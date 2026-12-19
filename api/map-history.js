@@ -1,0 +1,45 @@
+'use strict';
+const {listWorlds} = require('./map-read');
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function readHistory(db, worldId) {
+  if (!UUID.test(worldId || '')) throw Error('invalid_world_id');
+  const worlds = await listWorlds(db);
+  const world = worlds.find(item => item.id.toLowerCase() === worldId.toLowerCase());
+  if (!world) throw Error('world_unavailable');
+  const snapshots = await db(`map_snapshots?select=id,snapshot_date,village_count&world_id=eq.${encodeURIComponent(world.id)}&status=eq.ready&order=snapshot_date.desc&limit=8`);
+  if (!Array.isArray(snapshots) || !snapshots.length) throw Error('snapshot_unavailable');
+  const history = [];
+  for (const snapshot of snapshots) {
+    if (!UUID.test(snapshot.id) || !/^\d{4}-\d{2}-\d{2}$/.test(snapshot.snapshot_date) || !Number.isInteger(snapshot.village_count) || snapshot.village_count < 1 || snapshot.village_count > 100000) throw Error('invalid_snapshot');
+    const villages = [];
+    let cursor = 0;
+    while (villages.length < snapshot.village_count) {
+      const rows = await db(`map_villages?select=village_id,x,y,tribe,village_name,player_id,player_name,alliance_id,alliance_tag,population,is_capital&snapshot_id=eq.${snapshot.id}&village_id=gt.${cursor}&order=village_id.asc&limit=1000`);
+      if (!Array.isArray(rows) || !rows.length || rows.length > snapshot.village_count - villages.length) throw Error('incomplete_snapshot');
+      for (const row of rows) {
+        if (!Number.isInteger(row.village_id) || row.village_id <= cursor || !Number.isInteger(row.player_id) || !Number.isInteger(row.population) || !Number.isInteger(row.x) || !Number.isInteger(row.y) || Math.abs(row.x)>world.map_radius || Math.abs(row.y)>world.map_radius) throw Error('invalid_snapshot');
+        cursor = row.village_id;
+        villages.push(row);
+      }
+    }
+    const verified = await db(`map_snapshots?select=id,village_count&id=eq.${snapshot.id}&world_id=eq.${world.id}&status=eq.ready`);
+    if (!Array.isArray(verified) || verified.length !== 1 || verified[0].village_count !== villages.length) throw Error('snapshot_changed');
+    history.push({date:snapshot.snapshot_date,villages});
+  }
+  return {world, snapshots:history};
+}
+async function db(path) {
+  const response = await fetch(process.env.SUPABASE_URL + '/rest/v1/' + path, {headers:{apikey:process.env.SUPABASE_SECRET_KEY},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)});
+  if (!response.ok) throw Error('database_read_failed');
+  return response.json();
+}
+async function handler(req,res) {
+  res.setHeader('Cache-Control','no-store');
+  if (req.method !== 'GET') return res.status(405).json({error:'method_not_allowed'});
+  if (process.env.SUPABASE_URL !== 'https://uugkawqalmdjovzgyrkn.supabase.co' || !process.env.SUPABASE_SECRET_KEY?.startsWith('sb_secret_')) return res.status(503).json({error:'test_database_configuration_required'});
+  try { return res.status(200).json(await readHistory(db,req.query?.world_id)); }
+  catch (error) { const message=error.message; console.error('map_history',message); return res.status(message==='invalid_world_id'?400:message==='world_unavailable'||message==='snapshot_unavailable'?404:502).json({error:message}); }
+}
+module.exports=handler;
+module.exports.readHistory=readHistory;
