@@ -1317,3 +1317,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - Bireysel Yönetim ve Ekip Ruhu Savunma Organize ekranlarının ortak metinlerinde hedef ifadeleri bağlama göre savunulacak köy veya köy olarak değiştirildi; ekleme, seçim, dağıtım, özet ve uyarı metinleri güncellendi. Alan adları ve mevcut görev kayıtları korunuyor.
 - JavaScript sözdizimi, `git diff --check` ve mevcut Node testleri (9/9) başarılı. Bu turda girişli görsel doğrulama yapılmadı; veritabanı değişikliği ve canlı dağıtım yapılmadı.
+
+## 2026-12-19 — Pasif oyuncu hesaplaması başlangıcı
+
+- Oyuncunun herhangi bir köyündeki nüfus artışını ayrı değerlendiren ve eksik gün, yeni köy veya sahip değişikliğinde pasiflik sonucu vermeyen karşılaştırma çekirdeği hazırlandı. İki Node testi başarılı.
+- Pasif Oyuncu Ara ve Yağma Listesi ekranları, tarihsel veri servisi, liste içe aktarma ve kullanıcıya özel saklama henüz geliştirilmedi. Veritabanı veya dağıtım değişikliği yapılmadı.
