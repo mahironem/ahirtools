@@ -8,6 +8,7 @@ test('history returns only verified records for the selected active world',async
  const db=async path=>{
   if(path.startsWith('game_worlds?'))return [world];
   if(path.startsWith('map_snapshots?')&&path.includes('world_id=eq.')&&!path.includes('&id=eq.'))return [{id,snapshot_date:'2026-12-19',village_count:1}];
+  if(path.startsWith('map_villages?select=village_id&'))return [];
   if(path.startsWith('map_villages?'))return [{village_id:1,x:1,y:2,player_id:9,population:10}];
   if(path.startsWith('map_snapshots?'))return [{id,village_count:1}];
   throw Error('unexpected request');

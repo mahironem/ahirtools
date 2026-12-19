@@ -111,6 +111,7 @@
       '<div class="tools-grid">'+items.map(it=>smallCard(byPath(it.path) || it)).join('')+'</div>';
   }
   function pageContent(){
+    if(["p-yagma-pasif-oyuncu-ara","p-yagma-yagma-listesi"].includes(page.id)) return '<div id="portal-raid-module"></div>';
     if(page.id === "p-tablolar-binalar") return '<div id="build-calculator"></div>';
     if(page.id === "p-tablolar-askerler") return '<div id="troops-calculator"></div>';
     if(page.id === "p-tablolar-saatlik-uretim") return '<div id="hourly-production"></div>';
@@ -300,9 +301,21 @@
       if(revision===teamRevision&&target.isConnected&&account&&world)teamCleanup=window.AhirNativeTeam.mount(target,client,world,page.id,account);
     }catch(_){target.textContent="Ekip ekranı yüklenemedi. Sayfayı yenile.";}
   }
+  let raidCleanup=null,raidRevision=0;
+  async function renderRaidModule(){
+    const target=$("portal-raid-module");if(!target)return;
+    const revision=++raidRevision;
+    if(raidCleanup){raidCleanup();raidCleanup=null;}
+    if(!ready||!world){target.textContent=!ready?"Oturum kontrol ediliyor.":"Oyun dünyası yükleniyor.";return;}
+    try{
+      if(!window.AhirNativeRaid)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/native-raid.js?v=1";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
+      if(revision===raidRevision&&target.isConnected)raidCleanup=window.AhirNativeRaid.mount(target,client,world,page.id,account);
+    }catch(_){target.textContent="Yağma modülü yüklenemedi. Sayfayı yenile.";}
+  }
   function renderWorlds(error){
     worldReady=true;
     renderTeamModule();
+    renderRaidModule();
     $("portal-world-label").textContent=world?world.name:"Sunucu alınamadı";
     $("server-picker").title=world?world.name:"Oyun dünyası seç";
     for(const el of [$("portal-world-options"),$("portal-world-content")]){
@@ -357,6 +370,7 @@
   function renderAccount(){
     renderArmyModule();
     renderTeamModule();
+    renderRaidModule();
     accountButton.disabled=!ready||busy;
     accountButton.querySelector("span").textContent=!ready?"Hesap":account?account.name:"Giriş yap";
     accountButton.title=account?"Hesap: "+account.name:"Giriş yap";
