@@ -1322,3 +1322,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - Oyuncunun herhangi bir köyündeki nüfus artışını ayrı değerlendiren ve eksik gün, yeni köy veya sahip değişikliğinde pasiflik sonucu vermeyen karşılaştırma çekirdeği hazırlandı. İki Node testi başarılı.
 - Pasif Oyuncu Ara ve Yağma Listesi ekranları, tarihsel veri servisi, liste içe aktarma ve kullanıcıya özel saklama henüz geliştirilmedi. Veritabanı veya dağıtım değişikliği yapılmadı.
+
+## 2026-12-19 — Yağma listesi eşleştirme hazırlığı
+
+- Koordinat ve birebir köy adıyla eşleştirme için bir çekirdek hazırlandı. Aynı adlı köyler belirsiz olarak işaretlenir. Gerçek Travian CTRL+A/CTRL+C çıktısı ile bütün sayfa, liste ayrıştırma, vaha ve farklı dil biçimleri henüz doğrulanmamıştır.
+- Üç çekirdek testi başarılı. Pasif arama ve liste sayfaları, hesap bazlı saklama, tarihsel API ve uçtan uca entegrasyon henüz tamamlanmadı. DB veya canlı dağıtım değişikliği yok.
