@@ -22,3 +22,14 @@ test('whole Travian page only imports expanded target rows, never sidebar coordi
  const copied='Birlik haberi (40|40)\n88/88 yağmalanıyor\nSon yağma\n\t\tHedef Köy\t288\t216.2\t\n2\n23:05:20\nKöylerin\nKendi Köyüm\n(40|40)';
  const r=matchText(copied,v);assert.equal(r.fullPage,true);assert.equal(r.targetRows,1);assert.equal(r.listCount,1);assert.deepEqual(r.matches.map(x=>x.village_id),[1]);
 });
+test('tribe helmets use the provided Roman, Teuton and Gaul assets with accessible labels',()=>{
+  const {helmet}=require('../portal/assets/native-raid');
+  const fs=require('node:fs');
+  for(const [id,file,label] of [[1,'roma','Romalılar'],[2,'cermen','Cermenler'],[3,'galya','Galyalılar']]){
+    const src='/portal/assets/tribes/'+file+'.png';
+    assert.ok(helmet(id).includes('src="'+src+'"'));
+    assert.ok(helmet(id).includes('alt="'+label+'"'));
+    assert.ok(fs.existsSync(__dirname+'/..'+src));
+  }
+  assert.match(helmet(5),/Natar/);
+});
