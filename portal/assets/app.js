@@ -301,14 +301,16 @@
       if(revision===teamRevision&&target.isConnected&&account&&world)teamCleanup=window.AhirNativeTeam.mount(target,client,world,page.id,account);
     }catch(_){target.textContent="Ekip ekranı yüklenemedi. Sayfayı yenile.";}
   }
-  let raidCleanup=null,raidRevision=0;
+  let raidCleanup=null,raidRevision=0,raidScope=null,raidTarget=null;
   async function renderRaidModule(){
     const target=$("portal-raid-module");if(!target)return;
-    const revision=++raidRevision;
+    const scope=[page.id,world?.id||'',account?.id||'',ready?'ready':'loading'].join('|');
+    if(raidTarget===target&&raidScope===scope)return;
+    const revision=++raidRevision;raidTarget=target;raidScope=scope;
     if(raidCleanup){raidCleanup();raidCleanup=null;}
     if(!ready||!world){target.textContent=!ready?"Oturum kontrol ediliyor.":"Oyun dünyası yükleniyor.";return;}
     try{
-      if(!window.AhirNativeRaid)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/native-raid.js?v=1";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
+      if(!window.AhirNativeRaid)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/native-raid.js?v=2";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
       if(revision===raidRevision&&target.isConnected)raidCleanup=window.AhirNativeRaid.mount(target,client,world,page.id,account);
     }catch(_){target.textContent="Yağma modülü yüklenemedi. Sayfayı yenile.";}
   }
