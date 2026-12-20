@@ -94,7 +94,7 @@
       frame();try{
         const origin=location.origin==='http://127.0.0.1:8765'?'https://ahirtools-test.vercel.app':'';
         const base=origin+'/api/map-history?world_id='+encodeURIComponent(world.id);
-        const get=async url=>{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('Harita geçmişi servisine ulaşılamadı.');return r.json();};
+        const get=async (url,cache='no-store')=>{const r=await fetch(url,{cache});if(!r.ok)throw Error('Harita geçmişi servisine ulaşılamadı.');return r.json();};
         const listPromise=account&&db ? Promise.resolve(db.from('yagma_listeleri').select('id,name,villages,updated_at').eq('world_id',world.id).order('name')) : Promise.resolve(null);
         listPromise.then(result=>{if(stopped)return;if(result&&!result.error){lists=result.data||[];listsReady=true;}if(isSearch){searchForm();$('#raid-search button[type=submit]').disabled=true;$('#raid-message').textContent=world.name+' · Harita geçmişi yükleniyor…';}else if(!result||!result.error){listForm();$('#raid-message').textContent=world.name+' · Kayıtlı listelerin hazır. Köy verileri yükleniyor…';}});
         const [meta,listResult,cache]=await Promise.all([
@@ -112,7 +112,7 @@
           const compact=isSearch&&date!==meta.dates[0];
           const saved=key&&await cacheRead(cache,key);
           if(saved?.date===date&&Array.isArray(saved.villages)&&saved.villages.length===version.count&&(compact||saved.villages.every(v=>Number.isInteger(v.x)&&typeof v.village_name==='string')))return {snapshots:[saved]};
-          const result=await get(base+'&date='+encodeURIComponent(date)+(compact?'&compact=1':''));
+          const result=await get(base+'&date='+encodeURIComponent(date)+(compact?'&compact=1':'')+(version?'&version='+encodeURIComponent(version.id):''),version?'default':'no-store');
           const snapshot=result.snapshots?.[0];
           if(snapshot?.compact===true&&Array.isArray(snapshot.villages)){snapshot.villages=snapshot.villages.map(v=>({village_id:v[0],player_id:v[1],population:v[2]}));delete snapshot.compact;}
           if(!snapshot||snapshot.date!==date||!Array.isArray(snapshot.villages)||version&&snapshot.villages.length!==version.count)throw Error('Harita kaydı doğrulanamadı.');

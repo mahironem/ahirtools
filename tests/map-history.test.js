@@ -57,3 +57,11 @@ test('compact history transports only identity and population while preserving c
  const out=await readHistory(db,world.id,'2026-12-19',false,true);
  assert.deepEqual(out.snapshots[0],{date:'2026-12-19',villages:[[1,9,20]],compact:true});
 });
+test('versioned history rejects stale snapshot identity before reading villages',async()=>{
+ const db=async path=>{
+  if(path.startsWith('game_worlds?'))return [world];
+  if(path.startsWith('map_snapshots?'))return [{id,snapshot_date:'2026-12-19',village_count:1}];
+  throw Error('village data must not be read');
+ };
+ await assert.rejects(()=>readHistory(db,world.id,'2026-12-19',false,true,'6e00bf4f-3c9a-47da-bda8-dd17646a942d'),/snapshot_changed/);
+});

@@ -2,7 +2,7 @@
 const {listWorlds} = require('./map-read');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function readHistory(db, worldId, requestedDate, listOnly = false, compact = false) {
+async function readHistory(db, worldId, requestedDate, listOnly = false, compact = false, version) {
   if (!UUID.test(worldId || '')) throw Error('invalid_world_id');
   const worlds = await listWorlds(db);
   const world = worlds.find(item => item.id.toLowerCase() === worldId.toLowerCase());
@@ -12,6 +12,7 @@ async function readHistory(db, worldId, requestedDate, listOnly = false, compact
   if (requestedDate && (!/^\d{4}-\d{2}-\d{2}$/.test(requestedDate) || !snapshots.some(s => s.snapshot_date === requestedDate))) throw Error("snapshot_unavailable");
   if (listOnly) return {world, dates: snapshots.map(s => s.snapshot_date), versions: snapshots.map(s => ({date:s.snapshot_date,id:s.id,count:s.village_count}))};
   const selected = requestedDate ? snapshots.filter(s => s.snapshot_date === requestedDate) : snapshots;
+  if (version !== undefined && (!UUID.test(version) || selected.length !== 1 || selected[0].id !== version)) throw Error('snapshot_changed');
   const history = [];
   for (const snapshot of selected) {
     if (!UUID.test(snapshot.id) || !/^\d{4}-\d{2}-\d{2}$/.test(snapshot.snapshot_date) || !Number.isInteger(snapshot.village_count) || snapshot.village_count < 1 || snapshot.village_count > 100000) throw Error('invalid_snapshot');
@@ -47,20 +48,22 @@ async function db(path) {
 }
 async function handler(req,res) {
   res.setHeader('Cache-Control','no-store');
+  res.setHeader('Vary','Origin');
   // Local portal uses the same read-only public map data without exposing DB keys.
   if (req.headers?.origin === 'http://127.0.0.1:8765') {
     res.setHeader('Access-Control-Allow-Origin','http://127.0.0.1:8765');
-    res.setHeader('Vary','Origin');
   }
   if (req.method !== 'GET') return res.status(405).json({error:'method_not_allowed'});
   if (process.env.SUPABASE_URL !== 'https://uugkawqalmdjovzgyrkn.supabase.co' || !process.env.SUPABASE_SECRET_KEY?.startsWith('sb_secret_')) return res.status(503).json({error:'test_database_configuration_required'});
   try {
     if (req.query?.list !== '1' && !req.query?.date) return res.status(400).json({error:'date_required'});
+    if (req.query?.version !== undefined && (typeof req.query.version !== 'string' || !req.query.date || req.query.list === '1')) return res.status(400).json({error:'invalid_version'});
     if (req.query?.compact !== undefined && req.query.compact !== '1') return res.status(400).json({error:'invalid_compact'});
-    const result = await readHistory(db,req.query?.world_id,req.query?.date,req.query?.list === '1',req.query?.compact === '1');
+    const result = await readHistory(db,req.query?.world_id,req.query?.date,req.query?.list === '1',req.query?.compact === '1',req.query?.version);
     const payload = JSON.stringify(result);
     if (Buffer.byteLength(payload) > 4*1024*1024) throw Error('response_too_large');
     res.setHeader('Content-Type','application/json; charset=utf-8');
+    if (req.query?.version) res.setHeader('Cache-Control','public, max-age=0, s-maxage=3600');
     return res.status(200).send(payload);
   } catch (error) {
     const message=/^(invalid_world_id|world_unavailable|snapshot_unavailable|invalid_snapshot|incomplete_snapshot|snapshot_changed|response_too_large|database_read_failed)$/.test(error.message)?error.message:'map_history_failed';
