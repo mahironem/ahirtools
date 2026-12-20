@@ -1362,3 +1362,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Arama ve liste kartları, başlıklar, boş durum, sonuç sayısı, filtreler ve sonuç tablosu portal temasıyla yeniden düzenlendi. Yerel gerçek Europe 11 verisiyle 20 Aralık araması (1.348 sonuç), liste önizlemesi ve hesap penceresi sonrası sonucun korunması görüldü. Bir tarayıcı denemesinde form yaklaşık 1–2 saniyede göründü; bu bütün ağlar için garanti değildir.
 - 20 Node testi, JS sözdizimi ve diff kontrolü başarılı. Arayüz/test düzeltmeleri yerelde; test Vercel dağıtım durumu ayrıca kaydedilmeli. Kullanıcının 743 köylük listesi değiştirilmedi.
 - `421b7ed` yalnız ahirtools-test Vercel projesine dağıtıldı; gerçek Yönetici oturumunda mevcut 743 köylük liste görüldü. İlk bağlantıda oturum/dünya servisleri bekletebilir; tek bir yerel gözlem tüm koşullar için hız garantisi değildir.
+
+## 2026-12-20 — İlk açılış ölçümü ve geçmiş veri boyutu
+
+- Yerel tarayıcıda gerçek Europe 11 verileriyle geçici zaman ölçümü yapıldı: önbelleksiz bir denemede form kabuğu yaklaşık 1 saniyede, geçmiş metadata 1,8 saniyede, 8 harita ve hesaplama 6,9 saniyede hazır oldu; yaklaşık 5,1 saniye harita istekleri/aktarımı içindi. Ölçüm kodu uygulamadan kaldırıldı.
+- Geçmiş günler için isteğe bağlı kompakt API biçimi hazırlandı: yalnız köy kimliği, oyuncu kimliği ve nüfus taşınır; güncel harita tam alanlarla kalır. Önbellekteki eski tam kayıtlar kullanılabilir; geçmişte kompakt saklanan gün güncel hâle gelirse tam kayıt yeniden alınır. 21 Node testi ve JS kontrolleri geçti. Test ortamına dağıtım ve gerçek veriyle yeni süre/sonuç karşılaştırması bekleniyor.

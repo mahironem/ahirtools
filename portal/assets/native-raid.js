@@ -109,10 +109,12 @@
         const dates=isSearch?meta.dates:meta.dates.slice(0,1);
         const days=await Promise.all(dates.map(async date=>{
           const version=versions.find(v=>v.date===date),key=version&&world.id+'|'+version.id;
+          const compact=isSearch&&date!==meta.dates[0];
           const saved=key&&await cacheRead(cache,key);
-          if(saved?.date===date&&Array.isArray(saved.villages)&&saved.villages.length===version.count)return {snapshots:[saved]};
-          const result=await get(base+'&date='+encodeURIComponent(date));
+          if(saved?.date===date&&Array.isArray(saved.villages)&&saved.villages.length===version.count&&(compact||saved.villages.every(v=>Number.isInteger(v.x)&&typeof v.village_name==='string')))return {snapshots:[saved]};
+          const result=await get(base+'&date='+encodeURIComponent(date)+(compact?'&compact=1':''));
           const snapshot=result.snapshots?.[0];
+          if(snapshot?.compact===true&&Array.isArray(snapshot.villages)){snapshot.villages=snapshot.villages.map(v=>({village_id:v[0],player_id:v[1],population:v[2]}));delete snapshot.compact;}
           if(!snapshot||snapshot.date!==date||!Array.isArray(snapshot.villages)||version&&snapshot.villages.length!==version.count)throw Error('Harita kaydı doğrulanamadı.');
           if(key)cacheWrite(cache,key,snapshot);
           return result;

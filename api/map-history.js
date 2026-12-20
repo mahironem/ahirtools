@@ -2,7 +2,7 @@
 const {listWorlds} = require('./map-read');
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function readHistory(db, worldId, requestedDate, listOnly = false) {
+async function readHistory(db, worldId, requestedDate, listOnly = false, compact = false) {
   if (!UUID.test(worldId || '')) throw Error('invalid_world_id');
   const worlds = await listWorlds(db);
   const world = worlds.find(item => item.id.toLowerCase() === worldId.toLowerCase());
@@ -17,7 +17,8 @@ async function readHistory(db, worldId, requestedDate, listOnly = false) {
     if (!UUID.test(snapshot.id) || !/^\d{4}-\d{2}-\d{2}$/.test(snapshot.snapshot_date) || !Number.isInteger(snapshot.village_count) || snapshot.village_count < 1 || snapshot.village_count > 100000) throw Error('invalid_snapshot');
     const villages = [];
     const chunkSize = 1000;
-    const base = `map_villages?select=village_id,x,y,tribe,village_name,player_id,player_name,alliance_id,alliance_tag,population,is_capital&snapshot_id=eq.${snapshot.id}&order=village_id.asc&limit=${chunkSize}`;
+    const fields=compact?'village_id,player_id,population':'village_id,x,y,tribe,village_name,player_id,player_name,alliance_id,alliance_tag,population,is_capital';
+    const base = `map_villages?select=${fields}&snapshot_id=eq.${snapshot.id}&order=village_id.asc&limit=${chunkSize}`;
     const pages = Math.ceil(snapshot.village_count / chunkSize);
     for (let first = 0; first < pages; first += 4) {
       const indexes = Array.from({length: Math.min(4,pages-first)},(_,i)=>first+i);
@@ -26,7 +27,7 @@ async function readHistory(db, worldId, requestedDate, listOnly = false) {
         const rows=batches[j], expected=Math.min(chunkSize,snapshot.village_count-indexes[j]*chunkSize);
         if (!Array.isArray(rows) || rows.length !== expected) throw Error('incomplete_snapshot');
         for (const row of rows) {
-          if (!Number.isInteger(row.village_id) || row.village_id <= (villages.at(-1)?.village_id || 0) || !Number.isInteger(row.player_id) || !Number.isInteger(row.population) || !Number.isInteger(row.x) || !Number.isInteger(row.y) || Math.abs(row.x)>world.map_radius || Math.abs(row.y)>world.map_radius) throw Error('invalid_snapshot');
+          if (!Number.isInteger(row.village_id) || row.village_id <= (villages.at(-1)?.village_id || 0) || !Number.isInteger(row.player_id) || !Number.isInteger(row.population) || (!compact && (!Number.isInteger(row.x) || !Number.isInteger(row.y) || Math.abs(row.x)>world.map_radius || Math.abs(row.y)>world.map_radius))) throw Error('invalid_snapshot');
           villages.push(row);
         }
       }
@@ -35,7 +36,7 @@ async function readHistory(db, worldId, requestedDate, listOnly = false) {
     if (!Array.isArray(excess) || excess.length) throw Error('incomplete_snapshot');
     const verified = await db(`map_snapshots?select=id,village_count&id=eq.${snapshot.id}&world_id=eq.${world.id}&status=eq.ready`);
     if (!Array.isArray(verified) || verified.length !== 1 || verified[0].village_count !== villages.length) throw Error('snapshot_changed');
-    history.push({date:snapshot.snapshot_date,villages});
+    history.push({date:snapshot.snapshot_date,villages:compact?villages.map(v=>[v.village_id,v.player_id,v.population]):villages, ...(compact?{compact:true}:{})});
   }
   return {world, snapshots:history};
 }
@@ -55,7 +56,8 @@ async function handler(req,res) {
   if (process.env.SUPABASE_URL !== 'https://uugkawqalmdjovzgyrkn.supabase.co' || !process.env.SUPABASE_SECRET_KEY?.startsWith('sb_secret_')) return res.status(503).json({error:'test_database_configuration_required'});
   try {
     if (req.query?.list !== '1' && !req.query?.date) return res.status(400).json({error:'date_required'});
-    const result = await readHistory(db,req.query?.world_id,req.query?.date,req.query?.list === '1');
+    if (req.query?.compact !== undefined && req.query.compact !== '1') return res.status(400).json({error:'invalid_compact'});
+    const result = await readHistory(db,req.query?.world_id,req.query?.date,req.query?.list === '1',req.query?.compact === '1');
     const payload = JSON.stringify(result);
     if (Buffer.byteLength(payload) > 4*1024*1024) throw Error('response_too_large');
     res.setHeader('Content-Type','application/json; charset=utf-8');

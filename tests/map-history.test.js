@@ -46,3 +46,14 @@ test('history reads multiple pages concurrently, preserves order, and detects mi
  };
  const result=await readHistory(db,world.id,'2026-12-19');assert.equal(result.snapshots[0].villages.length,2500);assert.ok(maxInFlight>1);
 });
+test('compact history transports only identity and population while preserving comparison data',async()=>{
+ const db=async path=>{
+  if(path.startsWith('game_worlds?'))return [world];
+  if(path.startsWith('map_snapshots?')&&!path.includes('&id=eq.'))return [{id,snapshot_date:'2026-12-19',village_count:1}];
+  if(path.startsWith('map_snapshots?'))return [{id,village_count:1}];
+  if(path.startsWith('map_villages?select=village_id&'))return [];
+  assert.match(path,/select=village_id,player_id,population/);return [{village_id:1,player_id:9,population:20}];
+ };
+ const out=await readHistory(db,world.id,'2026-12-19',false,true);
+ assert.deepEqual(out.snapshots[0],{date:'2026-12-19',villages:[[1,9,20]],compact:true});
+});
