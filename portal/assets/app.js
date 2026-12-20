@@ -310,7 +310,7 @@
     if(raidCleanup){raidCleanup();raidCleanup=null;}
     if(!ready||!world){target.textContent=!ready?"Oturum kontrol ediliyor.":"Oyun dünyası yükleniyor.";return;}
     try{
-      if(!window.AhirNativeRaid)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/native-raid.js?v=3";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
+      if(!window.AhirNativeRaid)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/native-raid.js?v=4";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
       if(revision===raidRevision&&target.isConnected)raidCleanup=window.AhirNativeRaid.mount(target,client,world,page.id,account);
     }catch(_){target.textContent="Yağma modülü yüklenemedi. Sayfayı yenile.";}
   }
