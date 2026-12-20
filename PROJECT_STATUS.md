@@ -1376,3 +1376,4 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 - 35ae800 yalnız ahirtools-test Vercel projesine dağıtıldı. Node ile sekiz günün tüm kayıtları eski yanıtlarla aynı. Metadata dahil yeni 8 MISS 2,68 sn, 8 HIT 1,47 sn, eski 8 MISS 3,28 sn (ayrı denemeler).
 - Portalda açık harita okumaları oturum ve özel liste yüklemeleriyle paralel başladı. Yerel uygulama içi tarayıcıda IndexedDB okumadan ve benzersiz günlük URL ile Europe 11 arama hazır 2,84 / 2,52 sn, liste haritası hazır 2,01 sn. (85|28) 2 gün filtresiz 1.348 sonuç. Geçici ölçüm kodu kaldırıldı.
+- 6c556fd ahirtools-test üzerinde Ready. Son dağıtımda 8 CDN MISS ile Node metadata + veri + indeks 2,95 sn, 1.348 sonuç. Test tarayıcısında Yönetici 743 köy ile varsayılan liste dışı 666 sonuç; yeniden gezinmede harita hazır işaretine kadar iki sayfa yaklaşık 1,04 sn. Bunlar tekil ölçümlerdir, DB ve işlem belleğinin tamamen boş olduğu doğrulanmadı. Kullanıcı listelerinde değişiklik yok.
