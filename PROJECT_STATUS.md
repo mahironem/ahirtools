@@ -1382,3 +1382,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Üç kullanıcı miğferi için küçük PNG varlıkları, nüfus/köy simgeleri, harita bağlantısı, sayfa seçimi ve sabit seçim çubuğu eklendi. Liste içe aktarma ve kayıtlı liste araması yenilendi. SQL ve kayıt biçimi değişmedi.
 - Yerelde Europe 11 arama, 50 seçim ve temizleme, oyuncu penceresi, açık/koyu tema ve liste kartları görüldü. Node 25/25. Kayıtlı liste denemesi test dağıtımında yapılacak.
 - f1f9eaa yalnız ahirtools-test projesine dağıtıldı. Yerel iki koordinat önizlemede eşleşti. Testte 743 köylük listenin ilk 50 ve 100 satırı, köy adı ile tek eşleşme ve varsayılan liste dışı 666 sonuç doğrulandı. Liste değiştirilmedi.
+
+## 2026-12-20 — Pasif oyuncu gelişmiş filtreleri
+- Aralıklar yan yana, oyuncu ve birlik seçimleri haritadan önerili ve kaldırılabilir etiketli. Kabile hariç tutma kutuları, ayrı Natar anahtarı ve etkin filtre sayacı eklendi. Harici kaynak çalıştırılmadı, yeni veri isteği yok.
+- Yerelde Europe 11 açık/koyu temada iki oyuncu + 10 mesafede 4 köy, Cermen hariç 3 köy, sıfırlamada 1.348 sonuç. Node 25/25. DB değişmedi.

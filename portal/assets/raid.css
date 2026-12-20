@@ -66,7 +66,6 @@
 .raid-tools a:hover,.raid-table button.raid-link:hover,.raid-village:hover{text-decoration:underline}
 .raid-tools .primary{min-width:110px;justify-content:center}
 #raid-search details{border-top:1px solid var(--line);padding-top:12px}
-#raid-search details[open] .raid-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));align-items:start}
 .raid-card input[type=checkbox]{min-height:0;cursor:pointer;accent-color:var(--accent)}
 .raid-toolbar label{font-size:13px;color:var(--muted)}
 #raid-size{width:auto;min-height:34px;padding:6px 10px}
@@ -113,3 +112,48 @@ html[data-theme=light] .raid-card .button.primary{color:white;background:var(--a
 .raid-table td:has(.raid-person),.raid-data td:nth-child(4){white-space:normal;min-width:170px;overflow-wrap:anywhere}
 .raid-village span{white-space:nowrap}
 #raid-matches .button{margin:12px auto}
+
+/* Advanced search */
+#raid-search{display:flex;flex-direction:column}
+#raid-search #raid-advanced{margin-top:18px;padding:12px 0;border-block:1px solid var(--line)}
+#raid-advanced summary{display:flex;align-items:center;gap:8px;list-style:none;font-size:14px}
+#raid-advanced summary::-webkit-details-marker{display:none}
+#raid-advanced summary:after{content:"";height:7px;width:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px 4px auto}
+#raid-advanced[open] summary:after{transform:rotate(225deg);margin-bottom:-4px}
+#raid-active:not(:empty){padding:3px 9px;font-size:12px;border-radius:16px;background:var(--accentbg)}
+.raid-options{display:grid;gap:20px;padding:16px 0 6px;font-size:13px;font-weight:600;min-width:0}
+.raid-options fieldset,.raid-options legend{border:none;padding:0;margin:0;min-width:0}
+.raid-options legend,.raid-names label{display:block;margin-bottom:8px}
+.raid-options small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:7px}
+.raid-ranges,.raid-people,.raid-rules{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.raid-people,.raid-rules{grid-template-columns:repeat(4,minmax(0,1fr))}
+.raid-options input,.raid-options select{line-height:1.4;font-family:inherit;font-size:14px;font-weight:400}
+.raid-options input::placeholder{color:var(--muted2)}
+.raid-range,.raid-tokens{display:flex;align-items:center;gap:5px;border-radius:9px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.raid-options :is(.raid-range,.raid-tokens) input{background:transparent;border:none;box-shadow:none;min-height:40px}
+.raid-range:focus-within,.raid-tokens:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accentbg)}
+.raid-range span{padding:0 6px;background:var(--panel2);border-radius:4px}
+.raid-names,.raid-rules label{min-width:0}
+.raid-tokens{flex-wrap:wrap;padding:4px 6px}
+.raid-options .raid-tokens input{flex:1 1 94px;min-height:32px;padding:4px}
+.raid-tokens span{max-width:100%}
+.raid-tokens button{border:none;cursor:pointer;border-radius:6px;background:var(--accentbg);color:var(--accent);font:inherit;padding:6px 8px;overflow-wrap:anywhere;max-width:100%}
+.raid-tribes,.raid-tribes label,.raid-switch{display:flex;align-items:center;gap:8px}
+.raid-tribes{flex-wrap:wrap}
+.raid-tribes label{background:var(--bg);border:1px solid var(--line);color:var(--muted);padding:5px 12px;min-height:40px;border-radius:9px;cursor:pointer}
+.raid-tribes label:hover,.raid-tribes label:has(:checked){border-color:var(--accent);color:var(--text);background:var(--accentbg)}
+.raid-tribes .raid-helmet{width:26px;height:26px}
+.raid-tribes input[type=checkbox]{width:15px;height:15px;margin:0}
+.raid-rules{align-items:end}
+.raid-rules label:not(.raid-switch){display:grid;gap:8px}
+.raid-switch{min-height:42px;cursor:pointer}
+.raid-switch input[type=checkbox]{appearance:none;width:38px;height:22px;flex:none;background:var(--muted2);border-radius:14px;padding:3px;border:0;margin:0}
+.raid-switch input:before{display:block;content:"";width:16px;height:16px;border-radius:50%;background:white}
+.raid-switch input:checked{background:var(--accent)}
+.raid-switch input:checked:before{transform:translateX(16px)}
+.raid-options input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@container (max-width:950px){
+ .raid-people,.raid-rules{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (max-width:700px){.raid-ranges{grid-template-columns:100%}}
+@container (max-width:480px){.raid-people,.raid-rules{grid-template-columns:100%}}

@@ -134,19 +134,99 @@
         if(isSearch){if(!$('#raid-search'))searchForm();$('#raid-search button[type=submit]').disabled=false;}else if(!$('#raid-import')&&account)listForm();
       }catch(e){if(!stopped)$('#raid-message').innerHTML=`<span class="raid-error">${esc(e.message||'Veriler yüklenemedi.')}</span>`;}
     }
+    function advancedPanel(){
+      const range=(key,label)=>`<fieldset><legend>${label}</legend><div class="raid-range">
+        <input name="min${key}" aria-label="${label} alt sınırı" type="number" min="0" step="${key==='Distance'?'any':1}" placeholder="En az">
+        <span aria-hidden="true">–</span>
+        <input name="max${key}" aria-label="${label} üst sınırı" type="number" min="0" step="${key==='Distance'?'any':1}" placeholder="En çok">
+      </div></fieldset>`;
+      const names=(key,label,kind)=>`<div class="raid-names">
+        <label for="find-${key}">${label}</label>
+        <div class="raid-tokens"><input id="find-${key}" data-names="${key}" data-kind="${kind}" list="choices-${key}" autocomplete="off" placeholder="${kind==='name'?'Oyuncu adı':'Birlik etiketi'}"></div>
+        <datalist id="choices-${key}"></datalist></div>`;
+      return `<details id="raid-advanced">
+        <summary><svg class="raid-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h4m6 0h10M2 17h10m6 0h4"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+          Gelişmiş filtreler <span id="raid-active" aria-live="polite"></span></summary>
+        <div class="raid-options">
+          <div class="raid-ranges">${range('Distance','Mesafe')}${range('Player','Oyuncu nüfusu')}${range('Village','Köy nüfusu')}</div>
+          <div><div class="raid-people">
+            ${names('players','Yalnız bu oyuncular','name')}${names('alliances','Yalnız bu birlikler','alliance')}
+            ${names('excludePlayers','Hariç tutulacak oyuncular','name')}${names('excludeAlliances','Hariç tutulacak birlikler','alliance')}
+          </div><small>Yazıp önerilerden seç veya birden fazla adı virgülle ayır.</small></div>
+          <fieldset><legend>Hariç tutulacak kabileler</legend><div class="raid-tribes">
+            ${Object.entries(tribes).filter(([id])=>id!=='5').map(([id,title])=>`<label><input type="checkbox" name="excludeTribes" value="${id}">${helmets[id]?`<span aria-hidden="true">${helmet(id)}</span>`: ''}${esc(title)}</label>`).join('')}
+          </div></fieldset>
+          <div class="raid-rules">
+            <label>Pasiflik kapsamı<select name="mode"><option value="player">Oyuncunun tüm köyleri</option><option value="village">Yalnız bu köy</option></select></label>
+            <label>En fazla günlük nüfus artışı<input name="growth" type="number" min="0" value="0"></label>
+            <label>Başkent<select name="capital"><option value="all">Tümü</option><option value="yes">Yalnız başkent</option><option value="no">Başkent olmayan</option></select></label>
+            <label class="raid-switch"><input type="checkbox" role="switch" name="natar">Natar köylerini dahil et</label>
+          </div>
+        </div>
+      </details>`;
+    }
+    function bindAdvanced(form){
+      const panel=$('#raid-advanced'),badge=$('#raid-active');
+      function count(){
+        const active=new Set();
+        for(const field of panel.querySelectorAll('[name]')){
+          const changed=field.type==='checkbox'?field.checked:field.tagName==='SELECT'?field.selectedIndex>0:field.name==='growth'?Number(field.value)>0:field.value!=='';
+          if(changed)active.add(field.name.replace(/^(min|max)/,''));
+        }
+        badge.textContent=active.size?active.size+' etkin':'';
+      }
+      const choices=new Map();
+      for(const field of panel.querySelectorAll('[data-names]')){
+        const {names,kind}=field.dataset,box=field.parentElement;
+        function commit(){
+          const values=field.value.split(',').map(v=>v.trim()).filter(Boolean);
+          const seen=new Set([...box.querySelectorAll('input[type=hidden]')].map(i=>norm(i.value)));
+          for(const value of values){
+            if(seen.has(norm(value)))continue;
+            seen.add(norm(value));
+            const chip=document.createElement('span');
+            chip.innerHTML=`<input type="hidden" name="${names}" value="${esc(value)}"><button type="button" aria-label="${esc(value)} seçimini kaldır">${esc(value)} ×</button>`;
+            chip.querySelector('button').onclick=()=>{chip.remove();count();field.focus();};
+            field.before(chip);
+          }
+          field.value='';field.list.replaceChildren();count();
+        }
+        field.oninput=e=>{
+          if(e.isComposing)return;
+          if(field.value.includes(',')||e.inputType==='insertReplacementText')return commit();
+          const q=norm(field.value);
+          field.list.replaceChildren();
+          if(!idx||q.length<(kind==='name'?2:1))return;
+          if(!choices.has(kind))choices.set(kind,[...new Set([...idx.players.values()].map(p=>p[kind]).filter(Boolean))].map(v=>[v,norm(v)]));
+          for(const [value,key] of choices.get(kind)){
+            if(key.includes(q))field.list.append(new Option(value,value));
+            if(field.list.options.length>=12)break;
+          }
+        };
+        field.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&field.value){e.preventDefault();commit();}};
+        field.onchange=commit;
+        field.onblur=()=>{if(field.value)commit();};
+      }
+      panel.addEventListener('input',count);
+      panel.addEventListener('invalid',()=>{panel.open=true;},true);
+      form.addEventListener('reset',()=>{panel.querySelectorAll('.raid-tokens span').forEach(c=>c.remove());panel.querySelectorAll('datalist').forEach(d=>d.replaceChildren());badge.textContent='';});
+      form.addEventListener('submit',()=>panel.querySelectorAll('[data-names]').forEach(f=>{if(f.value)f.onchange();}));
+    }
     function searchForm(){
-      const body=$('#raid-body');body.innerHTML=`<section class="raid-card"><form id="raid-search"><div class="raid-grid raid-main"><label>X koordinatın<input name="x" type="number" min="-${world.map_radius}" max="${world.map_radius}" required></label><label>Y koordinatın<input name="y" type="number" min="-${world.map_radius}" max="${world.map_radius}" required></label><label>Pasiflik süresi<select name="days">${opts(Array.from({length:7},(_,i)=>[i+1,(i+1)+' gün']),2)}</select></label><label>Sıralama<select name="sort">${opts([['distance','Mesafe'],['village','Köy nüfusu'],['player','Oyuncu nüfusu'],['tribe','Kabile']],'distance')}</select></label><label>Yağma listem <select name="farm">${opts([['all','Tüm köyler'],['without','Listemde olmayanlar'],['with','Listemde olanlar']],listsReady&&lists.some(l=>(l.villages||[]).length)?'without':'all')}</select></label></div><div class="raid-tools">
+      const body=$('#raid-body');body.innerHTML=`<section class="raid-card"><form id="raid-search"><div class="raid-grid raid-main"><label>X koordinatın<input name="x" type="number" min="-${world.map_radius}" max="${world.map_radius}" required></label><label>Y koordinatın<input name="y" type="number" min="-${world.map_radius}" max="${world.map_radius}" required></label><label>Pasiflik süresi<select name="days">${opts(Array.from({length:7},(_,i)=>[i+1,(i+1)+' gün']),2)}</select></label><label>Sıralama<select name="sort">${opts([['distance','Mesafe'],['village','Köy nüfusu'],['player','Oyuncu nüfusu'],['tribe','Kabile']],'distance')}</select></label><label>Yağma listem <select name="farm">${opts([['all','Tüm köyler'],['without','Listemde olmayanlar'],['with','Listemde olanlar']],listsReady&&lists.some(l=>(l.villages||[]).length)?'without':'all')}</select></label></div>${advancedPanel()}<div class="raid-tools">
         <a href="/portal/yagma/yagma-listesi/">${icon('list')} Yağma listelerim ${listsReady?`· ${lists.length} liste ${houses(new Set(lists.flatMap(l=>(l.villages||[]).map(v=>v.village_id))).size)}`:''}</a>
         ${listsReady?'':account?'Listeler yüklenemedi. Liste filtresi kullanılamıyor.':'Liste filtresi için giriş yap.'}
         <button type="reset" class="button subtle">Filtreleri temizle</button>
         <button type="submit" class="button primary">${icon('search')} Ara</button>
-      </div><details style="margin-top:18px"><summary>Gelişmiş filtreler</summary><div class="raid-grid" style="margin-top:15px"><label>Pasiflik kapsamı<select name="mode"><option value="player">Oyuncunun tüm köyleri</option><option value="village">Yalnız bu köy</option></select></label><label>En fazla günlük nüfus artışı<input name="growth" type="number" min="0" value="0"></label><label>En az mesafe<input name="minDistance" type="number" min="0" step="any"></label><label>En fazla mesafe<input name="maxDistance" type="number" min="0" step="any"></label><label>Oyuncu nüfusu en az<input name="minPlayer" type="number" min="0"></label><label>Oyuncu nüfusu en fazla<input name="maxPlayer" type="number" min="0"></label><label>Köy nüfusu en az<input name="minVillage" type="number" min="0"></label><label>Köy nüfusu en fazla<input name="maxVillage" type="number" min="0"></label><label>Yalnız oyuncular (virgülle)<input name="players"></label><label>Hariç oyuncular<input name="excludePlayers"></label><label>Yalnız birlikler<input name="alliances"></label><label>Hariç birlikler<input name="excludeAlliances"></label><label>Hariç tutulacak kabileler (Ctrl ile çoklu seçim)<select name="excludeTribes" multiple size="4">${opts(Object.entries(tribes),'')}</select></label><label>Başkent<select name="capital">${opts([['all','Tümü'],['yes','Yalnız başkent'],['no','Başkent olmayan']],'all')}</select></label><label class="raid-check"><input type="checkbox" name="natar"> Natar köylerini dahil et</label></div></details></form></section><section class="raid-card"><div id="raid-results"><div class="raid-empty"><strong>Yakındaki köyleri bul</strong><p>Koordinatlarını girip Ara’ya bas. Günlük nüfus değişimleri burada görünecek.</p></div></div></section>`;
+      </div></form></section><section class="raid-card"><div id="raid-results"><div class="raid-empty"><strong>Yakındaki köyleri bul</strong><p>Koordinatlarını girip Ara’ya bas. Günlük nüfus değişimleri burada görünecek.</p></div></div></section>`;
+      bindAdvanced($('#raid-search'));
       $('#raid-search').onreset=()=>{selected.clear();rows=[];$('#raid-results').innerHTML='<div class="raid-empty">Yeni arama için koordinatlarını gir.</div>';};
       $('#raid-search').onsubmit=e=>{e.preventDefault();runSearch(e.currentTarget);};
     }
     function runSearch(form){
       const f=new FormData(form),x=Number(f.get('x')),y=Number(f.get('y')),days=Number(f.get('days')),max=Number(f.get('growth')||0),mode=f.get('mode');
-      const included=k=>new Set(String(f.get(k)||'').split(',').map(norm).filter(Boolean));
+      const included=k=>new Set(f.getAll(k).map(norm).filter(Boolean));
+      const excludedTribes=new Set(f.getAll('excludeTribes'));
       const ip=included('players'),ep=included('excludePlayers'),ia=included('alliances'),ea=included('excludeAlliances');
       if(f.get('farm')!=='all'&&!listsReady){alert('Yağma listesi filtresi için giriş yapıp listelerinin yüklenmesini bekle.');return;}
       const farm=new Set(lists.flatMap(l=>(l.villages||[]).map(v=>Number(v.village_id))));
@@ -157,7 +237,7 @@
       rows=[];for(const v of idx.snapshots.at(-1).villages){
         const p=idx.players.get(v.player_id);if(!p)continue;
         const dx=Math.abs(v.x-x),dy=Math.abs(v.y-y),dist=Math.hypot(Math.min(dx,size-dx),Math.min(dy,size-dy));
-        if((Number(v.tribe)===5&&!f.has('natar'))||f.getAll('excludeTribes').includes(String(v.tribe))||(ip.size&&!ip.has(norm(v.player_name)))||ep.has(norm(v.player_name))||(ia.size&&!ia.has(norm(v.alliance_tag)))||ea.has(norm(v.alliance_tag))||(minD!=null&&dist<minD)||(maxD!=null&&dist>maxD)||(minP!=null&&p.population<minP)||(maxP!=null&&p.population>maxP)||(minV!=null&&v.population<minV)||(maxV!=null&&v.population>maxV)||(f.get('farm')==='with'&&!farm.has(v.village_id))||(f.get('farm')==='without'&&farm.has(v.village_id))||(f.get('capital')==='yes'&&!v.is_capital)||(f.get('capital')==='no'&&v.is_capital))continue;
+        if((Number(v.tribe)===5&&!f.has('natar'))||excludedTribes.has(String(v.tribe))||(ip.size&&!ip.has(norm(v.player_name)))||ep.has(norm(v.player_name))||(ia.size&&!ia.has(norm(v.alliance_tag)))||ea.has(norm(v.alliance_tag))||(minD!=null&&dist<minD)||(maxD!=null&&dist>maxD)||(minP!=null&&p.population<minP)||(maxP!=null&&p.population>maxP)||(minV!=null&&v.population<minV)||(maxV!=null&&v.population>maxV)||(f.get('farm')==='with'&&!farm.has(v.village_id))||(f.get('farm')==='without'&&farm.has(v.village_id))||(f.get('capital')==='yes'&&!v.is_capital)||(f.get('capital')==='no'&&v.is_capital))continue;
         if(idx.inactive(v,days,max,Number(v.tribe)===5?'village':mode))rows.push({v,p,dist});
       }
       const sort=f.get('sort');rows.sort((a,b)=>sort==='village'?b.v.population-a.v.population:sort==='player'?b.p.population-a.p.population:sort==='tribe'?a.v.tribe-b.v.tribe:a.dist-b.dist);
