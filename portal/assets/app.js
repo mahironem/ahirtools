@@ -215,6 +215,7 @@
     applyTheme(document.documentElement.dataset.theme==="light"?"dark":"light");
   });
   if(window.lucide)window.lucide.createIcons();
+  else document.getElementById("raid-icons")?.addEventListener("load",()=>window.lucide?.createIcons(),{once:true});
   let homeCleanup=page.kind==="home"?initHomeSlides():null;
 
   // Common portal session. Existing public tools remain accessible without login.
@@ -301,18 +302,24 @@
       if(revision===teamRevision&&target.isConnected&&account&&world)teamCleanup=window.AhirNativeTeam.mount(target,client,world,page.id,account);
     }catch(_){target.textContent="Ekip ekranı yüklenemedi. Sayfayı yenile.";}
   }
-  let raidCleanup=null,raidRevision=0,raidScope=null,raidTarget=null;
-  async function renderRaidModule(){
-    const target=$("portal-raid-module");if(!target)return;
-    const scope=[page.id,world?.id||'',account?.id||'',ready?'ready':'loading'].join('|');
-    if(raidTarget===target&&raidScope===scope)return;
-    const revision=++raidRevision;raidTarget=target;raidScope=scope;
-    if(raidCleanup){raidCleanup();raidCleanup=null;}
-    if(!ready||!world){target.textContent=!ready?"Oturum kontrol ediliyor.":"Oyun dünyası yükleniyor.";return;}
-    try{
-      if(!window.AhirNativeRaid)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/native-raid.js?v=7";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
-      if(revision===raidRevision&&target.isConnected)raidCleanup=window.AhirNativeRaid.mount(target,client,world,page.id,account);
-    }catch(_){target.textContent="Yağma modülü yüklenemedi. Sayfayı yenile.";}
+  const raidPages=new Set(['p-yagma-pasif-oyuncu-ara','p-yagma-yagma-listesi']);
+  let raidView=null,raidTarget=null,raidScope=null;
+  function renderRaidModule(){
+    const target=$("portal-raid-module");
+    const scope=ready&&world?world.id+'|'+(account?.id||'guest'):null;
+    // Keep early edits through initial verification. Drop the whole view on account changes.
+    if(raidTarget!==target||(raidScope!==null&&scope!==raidScope)){
+      raidView?.stop();
+      raidView=null;raidTarget=target;raidScope=null;
+    }
+    if(!target)return;
+    if(!window.AhirNativeRaid){target.textContent="Yağma modülü yüklenemedi. Sayfayı yenile.";return;}
+    if(!raidView)raidView=window.AhirNativeRaid.mount(target,page.id);
+    if(worldReady&&!world){raidView.unavailable();return;}
+    if(scope!==null&&scope!==raidScope){
+      raidScope=scope;
+      raidView.connect(client,world,account);
+    }
   }
   function renderWorlds(error){
     worldReady=true;
@@ -394,11 +401,16 @@
       if(profileContent){profileContent.innerHTML='<p>Hesap bilgilerini görmek için giriş yap.</p><button type="button" class="button primary">Giriş yap</button>';profileContent.querySelector("button").addEventListener("click",openAccount);}
     }
   }
-  async function verifyAccount(){
-    const {data,error}=await client.auth.getUser();
+  async function verifyAccount(sessionId){
+    const profileFor=id=>client.from("profiller").select("id,kullanici_adi,rol").eq("id",id).maybeSingle();
+    const [auth,earlyProfile]=await Promise.all([
+      client.auth.getUser(),
+      raidPages.has(page.id)&&UUID.test(sessionId||"")?profileFor(sessionId):null
+    ]);
+    const {data,error}=auth;
     if(error||!data?.user)throw Error("Oturum doğrulanamadı.");
     const user=data.user;
-    const {data:profile,error:profileError}=await client.from("profiller").select("id,kullanici_adi,rol").eq("id",user.id).maybeSingle();
+    const {data:profile,error:profileError}=earlyProfile&&sessionId===user.id?earlyProfile:await profileFor(user.id);
     if(profileError)throw Error("Profil okunamadı.");
     const localTest=location.hostname==="127.0.0.1"||location.hostname==="localhost";
     if(!profile||profile.id!==user.id||(profile.rol!=="admin"&&!(localTest&&profile.rol==="oyuncu")))throw Error("Bu hesabın yönetim erişimi yok.");
@@ -442,7 +454,7 @@
       });
       const {data,error}=await client.auth.getSession();
       if(error)throw error;
-      if(data?.session){const version=epoch,verified=await verifyAccount();if(version===epoch)account=verified;}
+      if(data?.session){const version=epoch,verified=await verifyAccount(data.session.user?.id);if(version===epoch)account=verified;}
     }catch(_){account=null;if(client){try{await client.auth.signOut({scope:"local"});}catch(_){}}}
     finally{ready=true;renderAccount();}
   }
@@ -453,6 +465,11 @@
   // The shared shell stays mounted on these routes. Calculators and reference
   // tables retain their document-based scripts until they have explicit lifecycle hooks.
   const fastRoutes=new Set(["home","p-bireysel-ordular","p-bireysel-ordu-arsivi","p-bireysel-rakipler","p-bireysel-operasyon-kurgu","p-hesap-profilim","p-hesap-oyun-dunyalarim"]);
+  // Both raid documents load the same assets and own their module lifecycle.
+  if(raidPages.has(page.id)){
+    fastRoutes.clear();
+    for(const id of raidPages)fastRoutes.add(id);
+  }
   const routeFor=path=>byPath(path.endsWith("/")?path:path+"/");
   function draftOpen(){
     if(!armyModule)return false;
@@ -507,6 +524,7 @@
   });
   // Fetch module code alongside account and world checks rather than serially.
   if(armyModule)loadArmyEngine().catch(()=>{});
+  renderRaidModule();
   loadWorlds();initAccount();
 
 })();

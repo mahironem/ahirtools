@@ -1387,3 +1387,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Aralıklar yan yana, oyuncu ve birlik seçimleri haritadan önerili ve kaldırılabilir etiketli. Kabile hariç tutma kutuları, ayrı Natar anahtarı ve etkin filtre sayacı eklendi. Harici kaynak çalıştırılmadı, yeni veri isteği yok.
 - Yerelde Europe 11 açık/koyu temada iki oyuncu + 10 mesafede 4 köy, Cermen hariç 3 köy, sıfırlamada 1.348 sonuç. Node 25/25. DB değişmedi.
 - 3f60858 yalnız ahirtools-test ortamında hazır. Yönetici oturumunda 743 köylük liste dışı 666 sonuç, mesafe üst sınırı 10 iken 4 sonuç. Kullanıcı listeleri değişmedi.
+
+## 2026-12-20 — Yağma sayfalarında yenileme
+- Formlar oturum/dünya/listeler beklenmeden kuruluyor. Erken arama ve önizleme doğru dünya, hesap, liste ve harita hazır olduğunda çalışıyor. Liste erişimi doğrulamadan sonra, kişisel içerik önbelleğe alınmıyor. İki yağma sayfası arasında belge yenilenmeden geçiliyor. Sürümü yeniden doğrulanan genel harita indeksi paylaşılabiliyor.
+- Yerel uygulama içi tarayıcı, Test2 ve Europe 11. Önce yenilemede arama formu 858 ms, liste formu 815 ms. Son beş açılışta formlar 51–88 ms, güncel veri 801–903 ms (tarayıcı önbelleği dolu). Erken arama 1.348 sonuç, erken önizleme 2 eşleşme, menü ve geri geçişi doğrulandı. Geçici zaman ölçümü kaldırıldı. Node 25/25.
