@@ -1386,3 +1386,4 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## 2026-12-20 — Pasif oyuncu gelişmiş filtreleri
 - Aralıklar yan yana, oyuncu ve birlik seçimleri haritadan önerili ve kaldırılabilir etiketli. Kabile hariç tutma kutuları, ayrı Natar anahtarı ve etkin filtre sayacı eklendi. Harici kaynak çalıştırılmadı, yeni veri isteği yok.
 - Yerelde Europe 11 açık/koyu temada iki oyuncu + 10 mesafede 4 köy, Cermen hariç 3 köy, sıfırlamada 1.348 sonuç. Node 25/25. DB değişmedi.
+- 3f60858 yalnız ahirtools-test ortamında hazır. Yönetici oturumunda 743 köylük liste dışı 666 sonuç, mesafe üst sınırı 10 iken 4 sonuç. Kullanıcı listeleri değişmedi.
