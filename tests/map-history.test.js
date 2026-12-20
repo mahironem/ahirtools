@@ -65,3 +65,30 @@ test('versioned history rejects stale snapshot identity before reading villages'
  };
  await assert.rejects(()=>readHistory(db,world.id,'2026-12-19',false,true,'6e00bf4f-3c9a-47da-bda8-dd17646a942d'),/snapshot_changed/);
 });
+test('one RPC per packed day, compatible with both client formats',async()=>{
+ const {readPackedDay}=require('../api/map-history');
+ const {unpackDay}=require('../portal/assets/native-raid');
+ const date='2026-12-20', row=[1,9,20,0,-2,3,'Village','Player',2,'TAG',true];
+ for(const compact of [true,false]){
+   let calls=0;
+   const db=async path=>{
+     calls++;
+     assert.equal(path,'rpc/raid_map_day?p_world='+world.id+'&p_version='+id+'&p_day='+date+'&p_compact='+compact);
+     return {id,date,count:1,villages:[compact?row.slice(0,3):row]};
+   };
+   const result=await readPackedDay(db,world.id,date,id,compact);
+   const day=unpackDay(result.snapshots[0],compact);
+   assert.equal(calls,1);
+   assert.deepEqual(Object.values(day.villages[0]),compact?row.slice(0,3):row);
+   assert.throws(()=>unpackDay(result.snapshots[0],!compact));
+ }
+});
+test('packed day rejects stale, incomplete, duplicate and out of bounds data',async()=>{
+ const {readPackedDay}=require('../api/map-history');
+ const date='2026-12-20';
+ const read=(data,compact=true)=>readPackedDay(async()=>({date,id,count:1,...data}),world.id,date,id,compact);
+ await assert.rejects(read({id:world.id}),/snapshot_changed/);
+ await assert.rejects(read({villages:[]}),/incomplete_snapshot/);
+ await assert.rejects(read({count:2,villages:[[1,9,20],[1,9,20]]}),/invalid_snapshot/);
+ await assert.rejects(read({villages:[[1,9,20,201,0,1,'V','P',0,'',false]]},false),/invalid_snapshot/);
+});

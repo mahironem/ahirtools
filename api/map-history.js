@@ -4,10 +4,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function readHistory(db, worldId, requestedDate, listOnly = false, compact = false, version) {
   if (!UUID.test(worldId || '')) throw Error('invalid_world_id');
-  const worlds = await listWorlds(db);
+  const [worlds,snapshots] = await Promise.all([
+    listWorlds(db),
+    db(`map_snapshots?select=id,snapshot_date,village_count&world_id=eq.${encodeURIComponent(worldId)}&status=eq.ready&order=snapshot_date.desc&limit=8`)
+  ]);
   const world = worlds.find(item => item.id.toLowerCase() === worldId.toLowerCase());
   if (!world) throw Error('world_unavailable');
-  const snapshots = await db(`map_snapshots?select=id,snapshot_date,village_count&world_id=eq.${encodeURIComponent(world.id)}&status=eq.ready&order=snapshot_date.desc&limit=8`);
   if (!Array.isArray(snapshots) || !snapshots.length) throw Error('snapshot_unavailable');
   if (requestedDate && (!/^\d{4}-\d{2}-\d{2}$/.test(requestedDate) || !snapshots.some(s => s.snapshot_date === requestedDate))) throw Error("snapshot_unavailable");
   if (listOnly) return {world, dates: snapshots.map(s => s.snapshot_date), versions: snapshots.map(s => ({date:s.snapshot_date,id:s.id,count:s.village_count}))};
@@ -41,6 +43,23 @@ async function readHistory(db, worldId, requestedDate, listOnly = false, compact
   }
   return {world, snapshots:history};
 }
+// Packed days are served only for a specific immutable version. The database
+// checks active world, ready status, retention and identity in the same query.
+async function readPackedDay(db, world, date, version, compact) {
+  if (typeof world !== 'string' || !UUID.test(world)) throw Error('invalid_world_id');
+  if (!UUID.test(version || '') || typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw Error('snapshot_unavailable');
+  const day = await db(`rpc/raid_map_day?p_world=${world}&p_version=${version}&p_day=${date}&p_compact=${compact}`);
+  if (day?.id !== version || day.date !== date) throw Error('snapshot_changed');
+  if (!Array.isArray(day.villages) || !day.villages.length || day.villages.length !== day.count) throw Error('incomplete_snapshot');
+  let last = 0;
+  for (const row of day.villages) {
+    if (!Array.isArray(row) || row.length !== (compact ? 3 : 11) ||
+        !Number.isInteger(row[0]) || row[0] <= last || !Number.isInteger(row[1]) || !Number.isInteger(row[2]) ||
+        (!compact && (!Number.isInteger(row[3]) || !Number.isInteger(row[4]) || Math.abs(row[3]) > 200 || Math.abs(row[4]) > 200))) throw Error('invalid_snapshot');
+    last = row[0];
+  }
+  return {snapshots:[{date,villages:day.villages,packed:true,compact}]};
+}
 async function db(path) {
   const response = await fetch(process.env.SUPABASE_URL + '/rest/v1/' + path, {headers:{apikey:process.env.SUPABASE_SECRET_KEY},redirect:'error',cache:'no-store',signal:AbortSignal.timeout(10000)});
   if (!response.ok) throw Error('database_read_failed');
@@ -59,7 +78,9 @@ async function handler(req,res) {
     if (req.query?.list !== '1' && !req.query?.date) return res.status(400).json({error:'date_required'});
     if (req.query?.version !== undefined && (typeof req.query.version !== 'string' || !req.query.date || req.query.list === '1')) return res.status(400).json({error:'invalid_version'});
     if (req.query?.compact !== undefined && req.query.compact !== '1') return res.status(400).json({error:'invalid_compact'});
-    const result = await readHistory(db,req.query?.world_id,req.query?.date,req.query?.list === '1',req.query?.compact === '1',req.query?.version);
+    const result = req.query.packed === '1' && req.query.version
+      ? await readPackedDay(db,req.query.world_id,req.query.date,req.query.version,req.query.compact === '1')
+      : await readHistory(db,req.query?.world_id,req.query?.date,req.query?.list === '1',req.query?.compact === '1',req.query?.version);
     const payload = JSON.stringify(result);
     if (Buffer.byteLength(payload) > 4*1024*1024) throw Error('response_too_large');
     res.setHeader('Content-Type','application/json; charset=utf-8');
@@ -73,3 +94,4 @@ async function handler(req,res) {
 }
 module.exports=handler;
 module.exports.readHistory=readHistory;
+module.exports.readPackedDay=readPackedDay;

@@ -3,6 +3,13 @@
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const tribes={1:'Roma',2:'Cermen',3:'Galya',4:'Doğa',5:'Natar',6:'Mısır',7:'Hun',8:'Sparta',9:'Viking'};
   const norm=v=>String(v||'').normalize('NFC').replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/\s+/g,' ').trim().toLocaleLowerCase('tr-TR');
+  function unpackDay(snapshot,compact){
+    if(!snapshot?.packed&&!snapshot?.compact)return snapshot;
+    if(Boolean(snapshot.compact)!==compact||!Array.isArray(snapshot.villages))throw Error('Harita biçimi doğrulanamadı.');
+    const villages=snapshot.villages.map(([village_id,player_id,population,x,y,tribe,village_name,player_name,alliance_id,alliance_tag,is_capital])=>
+      compact?{village_id,player_id,population}:{village_id,player_id,population,x,y,tribe,village_name,player_name,alliance_id,alliance_tag,is_capital});
+    return {date:snapshot.date,villages};
+  }
   function indexHistory(input){
     const snapshots=[...input].sort((a,b)=>a.date.localeCompare(b.date));
     const maps=snapshots.map(s=>new Map(s.villages.map(v=>[v.village_id,v])));
@@ -112,12 +119,11 @@
           const compact=isSearch&&date!==meta.dates[0];
           const saved=key&&await cacheRead(cache,key);
           if(saved?.date===date&&Array.isArray(saved.villages)&&saved.villages.length===version.count&&(compact||saved.villages.every(v=>Number.isInteger(v.x)&&typeof v.village_name==='string')))return {snapshots:[saved]};
-          const result=await get(base+'&date='+encodeURIComponent(date)+(compact?'&compact=1':'')+(version?'&version='+encodeURIComponent(version.id):''),version?'default':'no-store');
-          const snapshot=result.snapshots?.[0];
-          if(snapshot?.compact===true&&Array.isArray(snapshot.villages)){snapshot.villages=snapshot.villages.map(v=>({village_id:v[0],player_id:v[1],population:v[2]}));delete snapshot.compact;}
+          const result=await get(base+'&date='+encodeURIComponent(date)+(compact?'&compact=1':'')+(version?'&packed=1&version='+encodeURIComponent(version.id):''),version?'default':'no-store');
+          const snapshot=unpackDay(result.snapshots?.[0],compact);
           if(!snapshot||snapshot.date!==date||!Array.isArray(snapshot.villages)||version&&snapshot.villages.length!==version.count)throw Error('Harita kaydı doğrulanamadı.');
           if(key)cacheWrite(cache,key,snapshot);
-          return result;
+          return {snapshots:[snapshot]};
         }));
         if(stopped)return;history=days.flatMap(d=>d.snapshots);idx=indexHistory(history);
         if(stopped)return;
@@ -190,6 +196,6 @@
     }
     load();return ()=>{stopped=true;css.remove();};
   }
-  const api={indexHistory,matchText,mount};
+  const api={unpackDay,indexHistory,matchText,mount};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AhirNativeRaid=api;
 })(typeof window==='undefined'?globalThis:window);
