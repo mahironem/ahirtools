@@ -1373,3 +1373,6 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## 2026-12-20 — Soğuk harita okuması
 - 027_37 test veritabanında RLS ve servis rolü izinleri kontrol edilip geri alma denemesi sonrasında uygulandı. Europe 11 güncel 10.991 köy, iki biçimde de doğrulandı. Kişisel veriler sorguya dahil değil.
 - Sürümlü istek başına tek SQL sorgusu ve sıkı alan sıralı aktarım eklendi. 24 Node testi geçti. Vercel test ölçümü bekleniyor.
+
+- 35ae800 yalnız ahirtools-test Vercel projesine dağıtıldı. Node ile sekiz günün tüm kayıtları eski yanıtlarla aynı. Metadata dahil yeni 8 MISS 2,68 sn, 8 HIT 1,47 sn, eski 8 MISS 3,28 sn (ayrı denemeler).
+- Portalda açık harita okumaları oturum ve özel liste yüklemeleriyle paralel başladı. Yerel uygulama içi tarayıcıda IndexedDB okumadan ve benzersiz günlük URL ile Europe 11 arama hazır 2,84 / 2,52 sn, liste haritası hazır 2,01 sn. (85|28) 2 gün filtresiz 1.348 sonuç. Geçici ölçüm kodu kaldırıldı.

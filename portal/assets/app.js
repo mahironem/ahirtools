@@ -310,7 +310,7 @@
     if(raidCleanup){raidCleanup();raidCleanup=null;}
     if(!ready||!world){target.textContent=!ready?"Oturum kontrol ediliyor.":"Oyun dünyası yükleniyor.";return;}
     try{
-      if(!window.AhirNativeRaid)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/native-raid.js?v=4";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
+      if(!window.AhirNativeRaid)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/native-raid.js?v=5";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
       if(revision===raidRevision&&target.isConnected)raidCleanup=window.AhirNativeRaid.mount(target,client,world,page.id,account);
     }catch(_){target.textContent="Yağma modülü yüklenemedi. Sayfayı yenile.";}
   }
@@ -363,6 +363,7 @@
         world=worlds.find(w=>w.id===saved)||worlds.find(w=>w.hostname==="ts11.x1.europe.travian.com")||worlds[0];
       }
       try{localStorage.setItem(WORLD_KEY,world.id);}catch(_){}
+      if($("portal-raid-module"))window.AhirNativeRaid?.prepare?.(world.id,page.id);
       renderWorlds();
     }catch(_){worlds=[];world=null;renderWorlds("Sunucu listesi alınamadı. Sayfayı yenile.");}
   }

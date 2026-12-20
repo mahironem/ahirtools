@@ -62,8 +62,39 @@
   function cacheRead(db,key){return new Promise(resolve=>{if(!db)return resolve(null);try{const req=db.transaction('snapshots','readonly').objectStore('snapshots').get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>resolve(null);}catch(_){resolve(null);}});}
   function cacheWrite(db,key,value){if(!db)return;try{db.transaction('snapshots','readwrite').objectStore('snapshots').put(value,key);}catch(_){}}
   function cachePrune(db,worldId,versions){if(!db)return;try{const tx=db.transaction('snapshots','readwrite'),store=tx.objectStore('snapshots'),keep=new Set(versions.map(v=>worldId+'|'+v.id));const req=store.openKeyCursor();req.onsuccess=()=>{const c=req.result;if(c){if(String(c.key).startsWith(worldId+'|')&&!keep.has(c.key))c.delete();c.continue();}};}catch(_){}}
+  // Only public snapshots can start before login. Never reuse a different world's data.
+  let pending;
+  function prepare(id,page){
+    if(!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id||''))return;
+    if(pending?.id===id&&pending.page===page)return;
+    const data=loadMap({id},page==='p-yagma-pasif-oyuncu-ara');
+    data.catch(()=>{}); // A speculative world can be discarded before mount.
+    pending={id,page,data};
+  }
+  async function loadMap(world,isSearch){
+    const origin=location.origin==='http://127.0.0.1:8765'?'https://ahirtools-test.vercel.app':'';
+    const base=origin+'/api/map-history?world_id='+encodeURIComponent(world.id);
+    const get=async (url,cache='no-store')=>{const r=await fetch(url,{cache});if(!r.ok)throw Error('Harita geçmişi servisine ulaşılamadı.');return r.json();};
+    const [meta,cache]=await Promise.all([get(base+'&list=1'),openCache()]);
+    if(!Array.isArray(meta.dates)||!meta.dates.length)throw Error('Bu dünyada kullanılabilir harita geçmişi yok.');
+    const versions=Array.isArray(meta.versions)?meta.versions:[];
+    if(versions.length===meta.dates.length)cachePrune(cache,world.id,versions);
+    const dates=isSearch?meta.dates:meta.dates.slice(0,1);
+    const days=await Promise.all(dates.map(async date=>{
+      const version=versions.find(v=>v.date===date),key=version&&world.id+'|'+version.id;
+      const compact=isSearch&&date!==meta.dates[0];
+      const saved=key&&await cacheRead(cache,key);
+      if(saved?.date===date&&Array.isArray(saved.villages)&&saved.villages.length===version.count&&(compact||saved.villages.every(v=>Number.isInteger(v.x)&&typeof v.village_name==='string')))return {snapshots:[saved]};
+      const result=await get(base+'&date='+encodeURIComponent(date)+(compact?'&compact=1':'')+(version?'&packed=1&version='+encodeURIComponent(version.id):''),version?'default':'no-store');
+      const snapshot=unpackDay(result.snapshots?.[0],compact);
+      if(!snapshot||snapshot.date!==date||!Array.isArray(snapshot.villages)||version&&snapshot.villages.length!==version.count)throw Error('Harita kaydı doğrulanamadı.');
+      if(key)cacheWrite(cache,key,snapshot);
+      return {snapshots:[snapshot]};
+    }));
+    return indexHistory(days.flatMap(d=>d.snapshots));
+  }
   function mount(el,db,world,page,account){
-    let stopped=false,history=null,idx=null,lists=[],listsReady=false,rows=[],pageNo=1,selected=new Set(),preview=null;
+    let stopped=false,idx=null,lists=[],listsReady=false,rows=[],pageNo=1,selected=new Set(),preview=null;
     const isSearch=page==='p-yagma-pasif-oyuncu-ara';
     const css=document.createElement('style');css.textContent=`.raid-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin:0 0 20px}.raid-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}.raid-grid label,.raid-form label{display:grid;gap:6px;color:var(--muted)}.raid-card input,.raid-card select,.raid-card textarea{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0;width:100%;box-sizing:border-box}.raid-card input[type=checkbox]{width:auto}.raid-actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:16px 0}.raid-scroll{overflow:auto}.raid-table{border-collapse:collapse;width:100%;white-space:nowrap}.raid-table th,.raid-table td{padding:10px;border-bottom:1px solid var(--line);text-align:left}.raid-table button.raid-link{padding:0;background:none;color:var(--accent,#10cda6);border:0;cursor:pointer;font:inherit}.raid-delta{border-radius:5px;padding:3px 6px;background:#263449}.raid-up{background:#a5263d;color:white}.raid-down{background:#087c55;color:white}.raid-modal{position:fixed;inset:0;background:#000b;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px}.raid-modal[hidden]{display:none}.raid-dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:20px;max-height:85vh;max-width:1100px;width:100%;overflow:auto}.raid-muted{color:var(--muted)}.raid-error{color:#f67878}.raid-card h2{margin-top:0}.raid-check{display:flex!important;grid-template-columns:auto 1fr;align-items:center;gap:8px}`;document.head.appendChild(css);
     css.textContent += `
@@ -99,33 +130,13 @@
     function frame(){el.innerHTML=`<div id="raid-message" class="raid-muted" role="status">Harita geçmişi yükleniyor…</div><div id="raid-body"></div><div class="raid-modal" id="raid-modal" hidden><div class="raid-dialog" role="dialog" aria-modal="true"><div id="raid-dialog-body"></div><button type="button" class="button subtle" id="raid-close">Kapat</button></div></div>`;$('#raid-close').onclick=()=>$('#raid-modal').hidden=true;$('#raid-modal').onclick=e=>{if(e.target.id==='raid-modal')e.target.hidden=true;};}
     async function load(){
       frame();try{
-        const origin=location.origin==='http://127.0.0.1:8765'?'https://ahirtools-test.vercel.app':'';
-        const base=origin+'/api/map-history?world_id='+encodeURIComponent(world.id);
-        const get=async (url,cache='no-store')=>{const r=await fetch(url,{cache});if(!r.ok)throw Error('Harita geçmişi servisine ulaşılamadı.');return r.json();};
+        prepare(world.id,page);
+        const mapPromise=pending.data;
+        pending=null;
         const listPromise=account&&db ? Promise.resolve(db.from('yagma_listeleri').select('id,name,villages,updated_at').eq('world_id',world.id).order('name')) : Promise.resolve(null);
-        listPromise.then(result=>{if(stopped)return;if(result&&!result.error){lists=result.data||[];listsReady=true;}if(isSearch){searchForm();$('#raid-search button[type=submit]').disabled=true;$('#raid-message').textContent=world.name+' · Harita geçmişi yükleniyor…';}else if(!result||!result.error){listForm();$('#raid-message').textContent=world.name+' · Kayıtlı listelerin hazır. Köy verileri yükleniyor…';}});
-        const [meta,listResult,cache]=await Promise.all([
-          get(base+'&list=1'),
-          listPromise,
-          openCache()
-        ]);
-        if(!Array.isArray(meta.dates)||!meta.dates.length)throw Error('Bu dünyada kullanılabilir harita geçmişi yok.');
-        if(listResult){if(listResult.error){if(!isSearch)throw Error('Yağma listeleri yüklenemedi. Veritabanı hazırlığını kontrol edin.');}else{lists=listResult.data||[];listsReady=true;}}
-        const versions=Array.isArray(meta.versions)?meta.versions:[];
-        if(versions.length===meta.dates.length)cachePrune(cache,world.id,versions);
-        const dates=isSearch?meta.dates:meta.dates.slice(0,1);
-        const days=await Promise.all(dates.map(async date=>{
-          const version=versions.find(v=>v.date===date),key=version&&world.id+'|'+version.id;
-          const compact=isSearch&&date!==meta.dates[0];
-          const saved=key&&await cacheRead(cache,key);
-          if(saved?.date===date&&Array.isArray(saved.villages)&&saved.villages.length===version.count&&(compact||saved.villages.every(v=>Number.isInteger(v.x)&&typeof v.village_name==='string')))return {snapshots:[saved]};
-          const result=await get(base+'&date='+encodeURIComponent(date)+(compact?'&compact=1':'')+(version?'&packed=1&version='+encodeURIComponent(version.id):''),version?'default':'no-store');
-          const snapshot=unpackDay(result.snapshots?.[0],compact);
-          if(!snapshot||snapshot.date!==date||!Array.isArray(snapshot.villages)||version&&snapshot.villages.length!==version.count)throw Error('Harita kaydı doğrulanamadı.');
-          if(key)cacheWrite(cache,key,snapshot);
-          return {snapshots:[snapshot]};
-        }));
-        if(stopped)return;history=days.flatMap(d=>d.snapshots);idx=indexHistory(history);
+        const formReady=listPromise.then(result=>{if(stopped)return;if(result?.error&&!isSearch)throw Error("Yağma listeleri yüklenemedi.");if(result&&!result.error){lists=result.data||[];listsReady=true;}if(isSearch){searchForm();$('#raid-search button[type=submit]').disabled=true;$('#raid-message').textContent=world.name+' · Harita geçmişi yükleniyor…';}else if(!result||!result.error){listForm();$('#raid-message').textContent=world.name+' · Kayıtlı listelerin hazır. Köy verileri yükleniyor…';}});
+        const [map]=await Promise.all([mapPromise.catch(async error=>{await formReady;throw error;}),formReady]);
+        idx=map;
         if(stopped)return;
         $('#raid-message').textContent=`${world.name} · Son harita: ${idx.snapshots.at(-1).date} · ${isSearch?idx.snapshots.length+' günlük kayıt':'Güncel harita'}. Nüfus değişmemesi kesin pasiflik kanıtı değildir. Natar köyleri köy bazında değerlendirilir.`;
         if(isSearch){if(!$('#raid-search'))searchForm();$('#raid-search button[type=submit]').disabled=false;}else if(!$('#raid-import')&&account)listForm();
@@ -196,6 +207,12 @@
     }
     load();return ()=>{stopped=true;css.remove();};
   }
-  const api={unpackDay,indexHistory,matchText,mount};
-  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AhirNativeRaid=api;
+  const api={prepare,unpackDay,indexHistory,matchText,mount};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;else {
+    root.AhirNativeRaid=api;
+    try{
+      const id=new URL(location.href).searchParams.get('world')??localStorage.getItem('ahirtools-active-world-v1');
+      prepare(id,document.body.dataset.page);
+    }catch(_){ /* Storage may be unavailable. Mount uses the validated world. */ }
+  }
 })(typeof window==='undefined'?globalThis:window);
