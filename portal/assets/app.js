@@ -111,7 +111,7 @@
       '<div class="tools-grid">'+items.map(it=>smallCard(byPath(it.path) || it)).join('')+'</div>';
   }
   function pageContent(){
-    if(["p-yagma-pasif-oyuncu-ara","p-yagma-yagma-listesi"].includes(page.id)) return '<div id="portal-raid-module"></div>';
+    if(["p-yagma-pasif-oyuncu-ara","p-yagma-yagma-listesi","p-yagma-kac-asker-gerekli"].includes(page.id)) return '<div id="portal-raid-module"></div>';
     if(page.id === "p-tablolar-binalar") return '<div id="build-calculator"></div>';
     if(page.id === "p-tablolar-askerler") return '<div id="troops-calculator"></div>';
     if(page.id === "p-tablolar-saatlik-uretim") return '<div id="hourly-production"></div>';
@@ -302,7 +302,7 @@
       if(revision===teamRevision&&target.isConnected&&account&&world)teamCleanup=window.AhirNativeTeam.mount(target,client,world,page.id,account);
     }catch(_){target.textContent="Ekip ekranı yüklenemedi. Sayfayı yenile.";}
   }
-  const raidPages=new Set(['p-yagma-pasif-oyuncu-ara','p-yagma-yagma-listesi']);
+  const raidPages=new Set(['p-yagma-pasif-oyuncu-ara','p-yagma-yagma-listesi','p-yagma-kac-asker-gerekli']);
   let raidView=null,raidTarget=null,raidScope=null;
   function renderRaidModule(){
     const target=$("portal-raid-module");

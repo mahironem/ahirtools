@@ -157,3 +157,22 @@ html[data-theme=light] .raid-card .button.primary{color:white;background:var(--a
 }
 @container (max-width:700px){.raid-ranges{grid-template-columns:100%}}
 @container (max-width:480px){.raid-people,.raid-rules{grid-template-columns:100%}}
+
+/* Yağma seferleri */
+#needs-total{display:block;font-size:clamp(24px,3vw,34px);color:var(--accent);letter-spacing:-.03em}
+.needs-tabs{display:flex;overflow:auto;gap:10px;padding:4px 0 18px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.needs-tabs button{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 18px;flex:none;min-width:158px;text-align:left;cursor:pointer;font:inherit;font-size:13px;color:var(--muted)}
+.needs-tabs strong{display:block;color:var(--text);margin:4px 0;font-size:18px}
+.needs-tabs button:is([aria-pressed=true],:hover){border-color:var(--accent);background:var(--raid-soft)}
+.needs-grid{grid-template-columns:repeat(8,minmax(0,1fr));align-items:end}
+.needs-grid label:nth-child(n+3){grid-column:span 2}
+.needs-grid .needs-unit{grid-column:span 4!important}
+.needs-use{display:flex;gap:8px;margin-top:14px;align-items:center}
+.needs-grid input:invalid{border-color:#c3834d}
+.needs-summary{background:var(--raid-soft);border-radius:10px;padding:14px;font-weight:600}
+#needs-bulk[hidden]{display:none}
+#needs-bulk select,#needs-filter{width:min(100%,300px)}
+#needs-manual input{width:110px}
+#needs-rows strong{color:var(--accent);font-size:16px}
+@container (max-width:760px){.needs-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.needs-grid .needs-unit{grid-column:span 4!important;grid-row:2}.needs-grid label:nth-child(4){grid-column:3/span 2;grid-row:1}}
+@container (max-width:420px){.needs-grid .needs-unit{grid-column:span 2!important}.needs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.needs-grid label:nth-child(4){grid-column:span 2;grid-row:auto}}

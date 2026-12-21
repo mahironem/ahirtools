@@ -60,10 +60,15 @@
   }
   function listChanges(previous,candidates){
     const old=new Map(previous.map(v=>[Number(v.village_id),v]));
-    const next=new Map(candidates.map(v=>[Number(v.village_id),v]));
+    const next=new Map();
+    for(const v of candidates){
+      const id=Number(v.village_id),prior=next.get(id);
+      if(!prior)next.set(id,v.routes?{...v,routes:[...v.routes]}:{...v});
+      else if(v.routes)(prior.routes??=[]).push(...v.routes);
+    }
     const added=[...next].filter(([id])=>!old.has(id)).map(([,v])=>v);
     const removed=[...old].filter(([id])=>!next.has(id)).map(([,v])=>v);
-    const payload=[...next.values()].map(({village_id,x,y,village_name})=>({village_id,x,y,village_name}));
+    const payload=[...next.values()].map(({village_id,x,y,village_name,routes=[]})=>({village_id,x,y,village_name,...(routes.length?{routes}:{})}));
     return {added,removed,payload};
   }
   function matchText(text,villages){
@@ -74,16 +79,50 @@
     const fullPage=/yağmalanıyor/i.test(clean)&&/son yağma/i.test(clean);
     // A copied whole Travian page contains the player's own village coordinates,
     // news and interface text. Only actual tabular target rows are candidates.
-    const lines=fullPage?clean.split(/\r?\n/).filter(line=>/^\s*\t{2,}[^\t\r\n]+\t\s*\d[\d.,]*\t\s*\d/.test(line)):clean.split(/\r?\n/);
-    const listCount=fullPage?(clean.match(/\d+\s*\/\s*\d+\s*yağmalanıyor/gi)||[]).length:0;
-    for(const raw of lines.map(x=>x.trim()).filter(Boolean)){
-      const coordinate=raw.match(/(?:\(|\[)?\s*(-?\d{1,3})\s*\|\s*(-?\d{1,3})\s*(?:\)|\])?/);
-      if(coordinate){const v=coords.get(Number(coordinate[1])+'|'+Number(coordinate[2]));if(v)matched.set(v.village_id,v);else unknown.push(raw);continue;}
-      let candidates=names.get(norm(raw));
-      if(!candidates){for(const cell of raw.split(/\t+/)){const found=names.get(norm(cell));if(found){candidates=found;break;}}}
-      if(candidates?.length===1)matched.set(candidates[0].village_id,candidates[0]);else if(candidates?.length>1)ambiguous.push({line:raw,candidates});else unknown.push(raw);
+    const lines=clean.split(/\r?\n/).filter(line=>line.trim());
+    const sources=new Map();
+    const sidebar=lines.findIndex(line=>/^Köylerin\s*:/i.test(line.trim()));
+    if(fullPage&&sidebar>=0)for(let i=sidebar+2;i<lines.length;i++){
+      const c=lines[i].trim().match(/^\(\s*(-?\d+)\s*\|\s*(-?\d+)\s*\)$/);
+      if(!c)continue;
+      const key=norm(lines[i-1]);
+      sources.set(key,sources.has(key)?null:{x:+c[1],y:+c[2]});
     }
-    return {matches:[...matched.values()],ambiguous,unknown,fullPage,listCount,targetRows:lines.length};
+    let source=null,listCount=0,targetRows=0;
+    for(const [i,line] of lines.entries()){
+      const raw=line.trim();
+      if(fullPage){
+        if(i===sidebar)break;
+        if(/^\d+\s*\/\s*\d+\s*yağmalanıyor/i.test(raw)){
+          listCount++;
+          const key=norm(lines[i-2]);
+          if(sources.has(key))source=sources.get(key);
+          else if(!/^(Başlangıç|Hedef ekle|Hiçbir hedef)/i.test(key))source=null;
+        }
+        if(!/^\s*\t{2,}[^\t\r\n]+\t\s*\d[\d.,]*\t\s*\d/.test(line))continue;
+      }
+      targetRows++;
+      const coordinate=!fullPage&&raw.match(/(?:\(|\[)?\s*(-?\d{1,3})\s*\|\s*(-?\d{1,3})\s*(?:\)|\])?/);
+      if(coordinate){const v=coords.get(Number(coordinate[1])+'|'+Number(coordinate[2]));if(v)matched.set(v.village_id,v);else unknown.push(raw);continue;}
+      const cells=raw.split(/\t+/);
+      let candidates=names.get(norm(fullPage?cells[0]:raw));
+      if(!fullPage&&!candidates)for(const cell of cells){candidates=names.get(norm(cell));if(candidates)break;}
+      if(fullPage&&candidates){
+        const amount=lines[i+1]?.trim(),time=lines[i+2]?.trim();
+        const count=/^\d+$/.test(amount)&&+amount>0&&/^\d{1,2}:\d\d:\d\d$/.test(time)?+amount:null;
+        const axis=d=>Math.min(Math.abs(d),401-Math.abs(d));
+        candidates=candidates.map(v=>{
+          const valid=source&&Math.abs(Math.hypot(axis(source.x-v.x),axis(source.y-v.y))-Number(cells[2].replace(',','.')))<.101;
+          return {...v,routes:[{x:valid?source.x:null,y:valid?source.y:null,amount:count}]};
+        });
+      }
+      if(candidates?.length===1){
+        const v=candidates[0],prior=matched.get(v.village_id);
+        if(fullPage&&prior)(prior.routes??=[]).push(...v.routes);
+        else matched.set(v.village_id,v);
+      }else if(candidates?.length>1)ambiguous.push({line:raw,candidates});else unknown.push(raw);
+    }
+    return {matches:[...matched.values()],ambiguous,unknown,fullPage,listCount,targetRows};
   }
   // Cache only public, immutable snapshot data. Snapshot IDs change when a day is reimported.
   function openCache(){return new Promise(resolve=>{try{const request=indexedDB.open('ahir-map-history-v1',1);request.onupgradeneeded=()=>request.result.createObjectStore('snapshots');request.onsuccess=()=>resolve(request.result);request.onerror=()=>resolve(null);}catch(_){resolve(null);}});}
@@ -148,6 +187,7 @@
       }
     }
     let stopped=false,idx=null,list=null,listsReady=false,rows=[],pageNo=1,selected=new Set(),preview=null;
+    const isNeeds=page==='p-yagma-kac-asker-gerekli';
     const isSearch=page==='p-yagma-pasif-oyuncu-ara';
     const $=s=>el.querySelector(s);
     const opts=(xs,sel)=>xs.map(([v,t])=>`<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}>${esc(t)}</option>`).join('');
@@ -181,13 +221,14 @@
             farm.value=count?'without':'all';
             $('#raid-list-count').innerHTML=listsReady?`· ${houses(count)}`:'';
             $('#raid-list-note').textContent=listsReady?'':account?'Liste yüklenemedi. Liste filtresi kullanılamıyor.':'Liste filtresi için giriş yap.';
-          }else renderLists();
+          }else if(!isNeeds)renderLists();
         });
         const [map]=await Promise.all([mapPromise,formReady]);
         if(stopped)return;
         idx=map;
         $('.raid-find')?.oninput();
         $('#raid-message').textContent=`${world.name} · Son harita: ${idx.snapshots.at(-1).date.split('-').reverse().join('.')} · ${isSearch?idx.snapshots.length+' günlük kayıt. Sabit nüfus kesin pasiflik göstermez. Natar köyleri ayrı değerlendirilir.':'Her dünyada tek bir yağma listen var.'}`;
+        if(isNeeds)root.AhirRaidNeeds.mount($('#raid-body'),world,list?.villages||[],idx.snapshots.at(-1).villages,esc);
         const form=$('#raid-search,#raid-import');
         if(queued&&form?.reportValidity())requestAction(form);
       }catch(e){if(!stopped)unavailable(e.message||'Veriler yüklenemedi.');}
@@ -348,7 +389,7 @@
     function listForm(initial=false){
       const body=$('#raid-body');if(!initial&&!account){body.innerHTML='<section class="raid-card"><h2>Yağma listem</h2><p>Listeni kaydetmek için giriş yap.</p></section>';return;}
       body.innerHTML=`<div class="raid-split">
-        <section class="raid-card"><div class="raid-toolbar"><h2>${icon('list')} Yağma listem</h2><a class="button subtle" href="/portal/yagma/pasif-oyuncu-ara/">${icon('search')} Pasif oyuncu ara</a></div><div id="raid-lists"></div></section>
+        <section class="raid-card"><div class="raid-toolbar"><h2>${icon('list')} Yağma listem</h2><a class="button subtle" href="/portal/yagma/kac-asker-gerekli/">Kaç asker gerekli?</a><a class="button subtle" href="/portal/yagma/pasif-oyuncu-ara/">${icon('search')} Pasif oyuncu ara</a></div><div id="raid-lists"></div></section>
         <section class="raid-card"><h2 id="raid-import-title">Listeyi içe aktar</h2>
         <p class="raid-muted">Travian’da saklamak istediğin tüm listeleri aç. <kbd>Ctrl+A</kbd> ve <kbd>Ctrl+C</kbd> ile sayfayı kopyala.</p>
         <form id="raid-import"><div class="raid-form">
@@ -373,6 +414,7 @@
         const diff=listChanges(list?.villages||[],chosen);
         const summary=(label,items)=>items.length?`<details><summary>${label} (${items.length})</summary><ul>${items.map(v=>`<li>${esc(v.village_name)} (${esc(v.x)}|${esc(v.y)})</li>`).join('')}</ul></details>`:'';
         $('#raid-changes').innerHTML=`<p><strong>${diff.payload.length} köy</strong> · ${diff.added.length} eklenecek · ${diff.removed.length} çıkarılacak</p>
+          ${preview.fullPage?`<p>${diff.payload.flatMap(v=>v.routes||[]).filter(r=>r.x!=null).length} rotanın çıkış koordinatı doğrulandı.</p>`:''}
           ${list?summary('Eklenecek köyler',diff.added)+summary('Çıkarılacak köyler',diff.removed):''}`;
         button.disabled=!diff.payload.length;
         return diff;
@@ -443,7 +485,7 @@
       };
     }
     frame();
-    if(isSearch)searchForm();else listForm(true);
+    if(isSearch)searchForm();else if(isNeeds)$('#raid-body').innerHTML='<section class="raid-card">Yağma rotaları hazırlanıyor…</section>';else listForm(true);
     return {connect,unavailable,stop(){stopped=true;}};
 
   }
