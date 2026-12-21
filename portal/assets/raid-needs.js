@@ -31,7 +31,12 @@
   }
   function iconUnit(icon,db){
     const attr=k=>icon.getAttribute(k)||'';
-    const code=attr('class').match(/(?:^|\s)(?:u|unit-?)(\d{1,2})(?:\s|$)/i)?.[1]||
+    // Travian farm lists encode tribe and the 1-based slot as separate CSS classes.
+    const classes=attr('class');
+    const tribe=classes.match(/(?:^|\s)tribe([1-9])(?=\s|$)/i)?.[1];
+    const slot=classes.match(/(?:^|\s)t(10|[1-9])(?=\s|$)/i)?.[1];
+    if(tribe&&slot)return db.ids.get((Number(tribe)-1)*10+Number(slot));
+    const code=classes.match(/(?:^|\s)(?:u|unit-?)(\d{1,2})(?:\s|$)/i)?.[1]||
       attr('data-unit-id')||attr('data-unit')||attr('src').match(/\/u(\d{1,2})\.\w+(?:\?|$)/i)?.[1];
     const named=['alt','title','aria-label','data-tooltip'].map(k=>db.names.get(key(attr(k)))).find(Boolean);
     return named||db.ids.get(Number(code));
@@ -44,9 +49,10 @@
     const records=[];
     for(const tr of template.content.querySelectorAll('tr')){
       const cells=[...tr.cells],texts=cells.map(td=>clean(td.textContent));
-      const pos=texts.findIndex((t,i)=>i>0&&/^\d[\d.,]*$/.test(t)&&/^\d+(?:[.,]\d+)?$/.test(texts[i+1])&&texts[i-1]);
+      const column=cells.findIndex(td=>td.classList.contains("population"));
+      const pos=column>=1?column:texts.findIndex((t,i)=>i>0&&/^\d[\d.,]*$/.test(t)&&/^\d+(?:[.,]\d+)?$/.test(texts[i+1])&&texts[i-1]);
       if(pos<1)continue;
-      const cell=cells[pos+2];
+      const cell=cells.find(td=>td.classList.contains('troops'))||cells[pos+2];
       if(!cell)continue;
       const troops=[];
       let pending=null,unknown=false;
@@ -56,7 +62,7 @@
         if(node.nodeType===1){
           const u=iconUnit(node,db);
           if(u)pending=u;
-          else if(node.matches('img.unit, i.unit, [data-unit-id]'))unknown=true;
+          else if(node.matches('img.unit, i.unit, .unit_small, [data-unit-id]'))unknown=true;
         }else{
           const val=clean(node.nodeValue);
           if(!val)continue;
@@ -116,7 +122,7 @@
     }else return {issue:'Koordinat eksik veya geçersiz'};
     const seconds=trip.out+trip.back;
     const waves=Math.ceil(seconds/(60*g.minutes));
-    return {...(approx?{approx}:{}),distance:trip.d,out:trip.out,seconds,waves,amount:+amount,total:waves*amount};
+    return {...(approx?{approx}:{}),distance:trip.d,out:trip.out,back:trip.back,seconds,waves,amount:+amount,total:waves*amount};
   }
   function groupRoutes(villages,folders=villages[0]?.raidFolders||[]){
     const groups=new Map(),lists=new Map();
@@ -184,14 +190,14 @@
         <p class="raid-muted">Eksik hedefler toplama katılmaz. ≈ işareti oyundaki yuvarlanmış mesafeyi gösterir. Karma gönderimlerde en yavaş birimin hızı kullanılır.</p>
       </section><div id="needs-report"></div>`;
     const minutes=$('#needs-minutes'),area=$('textarea'),note=$('#needs-note');
-    let records=[];
+    let records=[],hasHtml=false;
     function clear(){
       $('#needs-summary').hidden=true;
       $('#needs-report').replaceChildren();
       $('#needs-overview').replaceChildren();
       minutes.oninput=null;
       note.textContent='';
-      records=[];
+      records=[];hasHtml=false;
     }
     area.oninput=clear;
     area.onpaste=e=>{
@@ -200,7 +206,9 @@
       e.preventDefault();
       clear();
       area.value=text;
-      records=clipboardRows(data.getData('text/html'),db);
+      const html=data.getData('text/html');
+      hasHtml=!!html;
+      records=clipboardRows(html,db);
       const found=records.filter(r=>r.troops?.length).length;
       note.textContent=found?`${found} satırda birlik simgesi okundu.`:'Metindeki birlik adları kontrol edilecek.';
     };
@@ -248,12 +256,12 @@
         function details(d,list){
           if(!d.open)return;
           const missing=list.expected-list.rows.length;
-          d.querySelector('.raid-scroll').innerHTML=(missing?`<p class="raid-muted">${missing} hedefin satırı eksik. Listeyi oyunda açıp eşleşmeleri kontrol et.</p>`:'')+(list.rows.length?`<table class="raid-table"><thead><tr><th>Hedef köy</th><th>Nüfus</th><th>Mesafe</th><th>Birlik / sefer</th><th>Hız</th><th>Gidiş</th><th>Gidiş dönüş</th><th>Tur</th><th>Gerekli</th></tr></thead>
+          d.querySelector('.raid-scroll').innerHTML=(missing?`<p class="raid-muted">${missing} hedefin satırı eksik. Listeyi oyunda açıp eşleşmeleri kontrol et.</p>`:'')+(list.rows.length?`<table class="raid-table"><thead><tr><th>Hedef köy</th><th>Nüfus</th><th>Mesafe</th><th>Birlik / sefer</th><th>Hız</th><th>Gidiş</th><th>Dönüş</th><th>Gidiş dönüş</th><th>Tur</th><th>Gerekli</th></tr></thead>
             <tbody>${list.rows.map(row=>{
               const v=row.result;
               return `<tr><td>${esc(row.name)} ${row.x==null?'':`<small>(${esc(row.x)}|${esc(row.y)})</small>`}</td>
               <td>${esc(row.population??'—')}</td><td>${v.distance!=null?v.distance.toFixed(2).replace('.',','):esc(row.distance??'—')}</td><td>${row.troops?.map(u=>esc(u.name)+' × '+num(u.amount)).join(' + ')||esc(row.amount??'—')}</td><td>${row.speed||'—'}</td>
-              ${v.issue?`<td colspan="4">${v.issue}</td>`:`<td>${time(v.out)}</td><td>${time(v.seconds)}</td><td>${v.waves}</td><td><strong>${total({...v,done:1})}</strong></td>`}</tr>`;
+              ${v.issue?`<td colspan="5">${v.issue}</td>`:`<td>${time(v.out)}</td><td>${time(v.back)}</td><td>${time(v.seconds)}</td><td>${v.waves}</td><td><strong>${total({...v,done:1})}</strong></td>`}</tr>`;
             }).join('')}</tbody></table>`:'');
         }
         function update(){
@@ -291,7 +299,7 @@
       }
       attachUnits(parsed.reportRows,records,db);
       const missing=parsed.reportRows.filter(v=>!v.routes[0].troops).length;
-      note.textContent=missing?`${missing} hedefin birlik türü okunamadı. Oyundan doğrudan Ctrl+V ile yapıştır. Bu hedefler hesaba katılmadı.`:`${parsed.targetRows} hedef satırı okundu.`;
+      note.textContent=missing?`${missing} hedefin birlik türü okunamadı. ${hasHtml?'Birlik simgeleri hedeflerle eşleşmedi.':'Pano yalnızca düz metin içeriyor. Oyundan biçimlendirmeyi koruyarak Ctrl+V ile yapıştır.'} Bu hedefler hesaba katılmadı.`:`${parsed.targetRows} hedef satırı okundu.`;
       render(groupRoutes(parsed.reportRows,parsed.folders));
     };
     $('#needs-reset').onclick=()=>{clear();area.value='';area.focus();};

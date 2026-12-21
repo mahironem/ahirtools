@@ -7,7 +7,7 @@ const world={map_radius:200,speed:1};
 const g={x:0,y:0,minutes:60,arena:0,artefact:1};
 const calc=(x,opts={},w=world)=>estimate(w,{...g,...opts},{x,y:0,amount:5,speed:10});
 test('exact returns, partial waves and invalid coordinates',()=>{
-  assert.deepEqual(calc(10),{distance:10,out:3600,seconds:7200,waves:2,amount:5,total:10});
+  assert.deepEqual(calc(10),{distance:10,out:3600,back:3600,seconds:7200,waves:2,amount:5,total:10});
   assert.equal(calc(10,{minutes:30}).total,20);
   assert.equal(calc(11).total,15);
   assert.ok(calc(0).issue&&calc(1,{x:''}).issue&&calc(2,{minutes:0}).issue);
@@ -89,4 +89,21 @@ test('same destination across lists is aligned in order only if all rows matched
   assert.ok(targets.every(v=>!v.routes[0].speed));
   attachUnits(targets,[record(19),{...record(16),troops:[{amount:2,speed:16},{amount:5,speed:6}]}],db);
   assert.deepEqual(targets.map(v=>[v.routes[0].speed,v.routes[0].amount]),[[19,2],[6,7]]);
+});
+
+test('Travian farm list tribe and troop slot classes resolve to their local tribe units',()=>{
+  const read=classes=>iconUnit({getAttribute:k=>k==='class'?classes:null},db);
+  for(const [classes,name,v] of [
+    ['unit_small tribe3 t4','Toytatın Şimşeği',19],['t2 unit_small tribe3','Kılıçlı',6],
+    ['unit_small tribe3 t5','Druyid',16],['unit_small tribe3 t6','Heduan',13],
+    ['unit_small tribe2 t1','Tokmak Sallayan',7],['unit_small tribe2 t2','Mızrakçı',7],
+    ['unit_small tribe1 t10','Göçmen',5]]){
+    const unit=read(classes);
+    assert.equal(unit.name,name);
+    assert.equal(unit.v,v);
+  }
+  assert.equal(read('unit_small tribe3 t11'),undefined);
+  assert.equal(read('unit_small t4'),undefined);
+  const result=estimate(world,g,{x:19,y:0,speed:read('unit_small tribe3 t4').v,amount:2});
+  assert.deepEqual([result.out,result.back,result.seconds,result.waves,result.total],[3600,3600,7200,2,4]);
 });

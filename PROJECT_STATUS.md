@@ -1413,3 +1413,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Yerel hesaplayıcı kayıtlı listeyi sorgulamıyor. Tek yağma aralığı tüm çıkışlara uygulanıyor. TY, tılsım ve koordinat düzeltmesi köy bazlı. Köy ve birlik türü toplamları tabloya taşındı.
 - Doğrudan yapıştırmada HTML tablo hücrelerindeki birlik kodları, adları ve miktarları hedef adı, nüfus ve mesafeyle eşleniyor. Türü okunamayan satırlar hesaba katılmıyor. Aynı hedefte birden çok tip varsa en yavaş hız kullanılıyor. Yapıştırılan veri kaydedilmiyor.
 - 34/34 Node testi geçti. Yerel Europe 11 tarayıcı testinde gerçek köy satırları ve simüle HTML simgeleriyle 60/30 dk için 196/388 asker, simgesiz metin uyarısı ve temizleme doğrulandı. Canlı oyun panosunun özgün HTML yapısı doğrulanmadı. Dağıtım yapılmadı.
+
+## Kaç Asker Gerekli — gerçek pano simge biçimi
+- Travian asker hücresindeki unit_small tribe3 t4 biçimini destekledik. Kabile ve asker sırası birlikte okunuyor. Dönüş süresi ayrıca gösteriliyor.
+- Gerçek panodan yerel olarak ayrıştırılan 33 liste ve 540 hedefin tamamında birlik eşleşmesi ve pozitif süre/tur/ihtiyaç doğrulandı. Bu kontrol metindeki mesafeleri kullandı. Ham kopya kaydedilmedi. Tarayıcıda gerçek hücre yapısıyla oluşturulan iki farklı simgeli örnekte Europe 11 haritasıyla tüm sütunlar doğrulandı. Node 35/35. Dağıtım yok.
