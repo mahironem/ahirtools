@@ -10,6 +10,9 @@ function distance(a,b,r,wrap=true){
 }
 function calculate(o){
  const dist=distance(o.from,o.to,o.radius,o.wrap);
+ return travel(o,dist);
+}
+function travel(o,dist){
  const mult=factors[o.server];if(!mult)throw Error("Geçersiz sunucu.");
  const hero=!!o.hero||o.mode==="hero",mounted=hero&&o.mount>0;
  const mount=[7,14,17,20][o.mount];
@@ -36,5 +39,5 @@ function calculate(o){
 function duration(sec){const sign=sec<0?"−":"";sec=Math.abs(sec);return sign+Math.floor(sec/3600)+":"+String(Math.floor(sec/60)%60).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")}
 function parseWall(s){if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?$/.test(s))return NaN;const d=new Date(s+"Z");return Number.isFinite(d.getTime())?d.getTime()/1000:NaN}
 function wall(sec){return new Date(sec*1000).toISOString().slice(0,19)}
-root.AHIR_DISTANCE={factors,distance,calculate,duration,parseWall,wall};
+root.AHIR_DISTANCE={factors,distance,calculate,travel,duration,parseWall,wall};
 })(typeof window!=="undefined"?window:globalThis);

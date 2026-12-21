@@ -58,7 +58,7 @@
     }
     return {snapshots,maps,changes,players,totals,inactive};
   }
-  function listChanges(previous,candidates){
+  function listChanges(previous,candidates,folders=[]){
     const old=new Map(previous.map(v=>[Number(v.village_id),v]));
     const next=new Map();
     for(const v of candidates){
@@ -69,6 +69,8 @@
     const added=[...next].filter(([id])=>!old.has(id)).map(([,v])=>v);
     const removed=[...old].filter(([id])=>!next.has(id)).map(([,v])=>v);
     const payload=[...next.values()].map(({village_id,x,y,village_name,routes=[]})=>({village_id,x,y,village_name,...(routes.length?{routes}:{})}));
+    // Keep closed list headings without adding fake village IDs to the search filter.
+    if(payload.length&&folders.length)payload[0].raidFolders=folders;
     return {added,removed,payload};
   }
   function matchText(text,villages){
@@ -76,7 +78,7 @@
     for(const v of villages){const k=norm(v.village_name);if(!names.has(k))names.set(k,[]);names.get(k).push(v);}
     const matched=new Map(),ambiguous=[],unknown=[];
     const clean=text.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'');
-    const fullPage=/yağmalanıyor/i.test(clean)&&/son yağma/i.test(clean);
+    const fullPage=/\d+\s*\/\s*\d+\s*yağmalanıyor/i.test(clean);
     // A copied whole Travian page contains the player's own village coordinates,
     // news and interface text. Only actual tabular target rows are candidates.
     const lines=clean.split(/\r?\n/).filter(line=>line.trim());
@@ -88,18 +90,28 @@
       const key=norm(lines[i-1]);
       sources.set(key,sources.has(key)?null:{x:+c[1],y:+c[2]});
     }
-    let source=null,listCount=0,targetRows=0;
+    const folders=[],reportRows=[];
+    let source=null,sourceName='',folder=null,targetRows=0;
     for(const [i,line] of lines.entries()){
       const raw=line.trim();
       if(fullPage){
-        if(i===sidebar)break;
-        if(/^\d+\s*\/\s*\d+\s*yağmalanıyor/i.test(raw)){
-          listCount++;
-          const key=norm(lines[i-2]);
-          if(sources.has(key))source=sources.get(key);
-          else if(!/^(Başlangıç|Hedef ekle|Hiçbir hedef)/i.test(key))source=null;
+        if(i===sidebar||/^Yağma listeleri\s*:/i.test(raw))break;
+        const header=raw.match(/^(\d+)\s*\/\s*(\d+)\s*yağmalanıyor/i);
+        if(header){
+          const heading=lines[i-2]?.trim()||'',key=norm(heading);
+          const control=/^(Başlangıç\s*\(|Hedef ekle|Hiçbir hedef|Son yağma|Yağma listesi$|\d+\s*\/\s*\d+\s*yağmalanıyor)/i.test(heading);
+          if(heading&&!control&&!heading.includes('\t')){
+            sourceName=heading;
+            const matches=names.get(key);
+            const unique=matches?.length===1?matches[0]:null;
+            source=sources.has(key)?sources.get(key):unique?{x:unique.x,y:unique.y}:null;
+          }
+          folder={id:folders.length,name:lines[i-1]?.trim()||'Yağma listesi',sourceName,
+            x:source?.x??null,y:source?.y??null,expected:+header[2],read:0};
+          folders.push(folder);
+          continue;
         }
-        if(!/^\s*\t{2,}[^\t\r\n]+\t\s*\d[\d.,]*\t\s*\d/.test(line))continue;
+        if(!folder||!/^\s*\t{2,}[^\t\r\n]+\t\s*\d[\d.,]*\t\s*\d/.test(line))continue;
       }
       targetRows++;
       const coordinate=!fullPage&&raw.match(/(?:\(|\[)?\s*(-?\d{1,3})\s*\|\s*(-?\d{1,3})\s*(?:\)|\])?/);
@@ -107,14 +119,21 @@
       const cells=raw.split(/\t+/);
       let candidates=names.get(norm(fullPage?cells[0]:raw));
       if(!fullPage&&!candidates)for(const cell of cells){candidates=names.get(norm(cell));if(candidates)break;}
-      if(fullPage&&candidates){
-        const amount=lines[i+1]?.trim(),time=lines[i+2]?.trim();
-        const count=/^\d+$/.test(amount)&&+amount>0&&/^\d{1,2}:\d\d:\d\d$/.test(time)?+amount:null;
+      if(fullPage){
+        const qty=cells[3]?.trim()||lines[i+1]?.trim()||'';
+        const amount=/^\d{1,6}$/.test(qty)&&+qty>0?+qty:null;
+        const distance=Number(cells[2].replace(',','.')),population=Number(cells[1].replace(/[.,]/g,''));
         const axis=d=>Math.min(Math.abs(d),401-Math.abs(d));
-        candidates=candidates.map(v=>{
-          const valid=source&&Math.abs(Math.hypot(axis(source.x-v.x),axis(source.y-v.y))-Number(cells[2].replace(',','.')))<.101;
-          return {...v,routes:[{x:valid?source.x:null,y:valid?source.y:null,amount:count}]};
-        });
+        const near=v=>source&&Math.abs(Math.hypot(axis(source.x-v.x),axis(source.y-v.y))-distance)<.101;
+        const route={folderId:folder.id,position:folder.read++,sourceName,listName:folder.name,
+          x:folder.x,y:folder.y,amount,population,distance};
+        if(source&&candidates?.length>1){
+          const close=candidates.filter(near);
+          if(close.length===1)candidates=close;
+        }
+        reportRows.push({village_name:cells[0],x:candidates?.length===1?candidates[0].x:null,
+          y:candidates?.length===1?candidates[0].y:null,routes:[route]});
+        candidates=candidates?.map(v=>({...v,routes:[near(v)?route:{...route,x:null,y:null}]}));
       }
       if(candidates?.length===1){
         const v=candidates[0],prior=matched.get(v.village_id);
@@ -122,13 +141,13 @@
         else matched.set(v.village_id,v);
       }else if(candidates?.length>1)ambiguous.push({line:raw,candidates});else unknown.push(raw);
     }
-    return {matches:[...matched.values()],ambiguous,unknown,fullPage,listCount,targetRows};
+    return {matches:[...matched.values()],ambiguous,unknown,fullPage,listCount:folders.length,targetRows,folders,reportRows};
   }
   // Cache only public, immutable snapshot data. Snapshot IDs change when a day is reimported.
   function openCache(){return new Promise(resolve=>{try{const request=indexedDB.open('ahir-map-history-v1',1);request.onupgradeneeded=()=>request.result.createObjectStore('snapshots');request.onsuccess=()=>resolve(request.result);request.onerror=()=>resolve(null);}catch(_){resolve(null);}});}
   function cacheRead(db,key){return new Promise(resolve=>{if(!db)return resolve(null);try{const req=db.transaction('snapshots','readonly').objectStore('snapshots').get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>resolve(null);}catch(_){resolve(null);}});}
   function cacheWrite(db,key,value){if(!db)return;try{db.transaction('snapshots','readwrite').objectStore('snapshots').put(value,key);}catch(_){}}
-  function cachePrune(db,worldId,versions){if(!db)return;try{const tx=db.transaction('snapshots','readwrite'),store=tx.objectStore('snapshots'),keep=new Set(versions.map(v=>worldId+'|'+v.id));const req=store.openKeyCursor();req.onsuccess=()=>{const c=req.result;if(c){if(String(c.key).startsWith(worldId+'|')&&!keep.has(c.key))c.delete();c.continue();}};}catch(_){}}
+  function cachePrune(db,worldId,versions){if(!db)return;try{const tx=db.transaction('snapshots','readwrite'),store=tx.objectStore('snapshots'),keep=new Set(versions.map(v=>worldId+'|'+v.id));const req=store.openKeyCursor();req.onsuccess=()=>{const c=req.result;if(c){if(String(c.key).startsWith(worldId+'|')&&!keep.has(c.key))store.delete(c.key);c.continue();}};}catch(_){}}
   // Only public snapshots can start before login. Never reuse a different world's data.
   let pending,lastMap;
   function prepare(id,page){
@@ -402,7 +421,8 @@
     }
     function renderPreview(){
       const box=$('#raid-preview');if(!preview)return;
-      box.innerHTML=`<h3>Önizleme</h3>${preview.fullPage?`<p class="raid-error">Oyun sayfasında ${preview.listCount} liste başlığı görüldü; yalnız açık listelerdeki ${preview.targetRows} köy satırı okunabildi. Diğer listeleri oyunda açıp tekrar kopyala. Kapalı listeler bu içe aktarmaya dahil değildir.</p>`:''}<p>${preview.matches.length} köy eşleşti · ${preview.ambiguous.length} belirsiz satır · ${preview.unknown.length} eşleşmeyen satır</p>${preview.ambiguous.map((a,i)=>`<label>${esc(a.line)} <select data-amb="${i}"><option value="">Seç veya atla</option>${a.candidates.map(v=>`<option value="${v.village_id}">${esc(v.village_name)} (${v.x}|${v.y}) · ${esc(v.player_name)}</option>`).join('')}</select></label>`).join('')}<details><summary>Eşleşen köyler</summary><ul>${preview.matches.map(v=>`<li>${esc(v.village_name)} (${v.x}|${v.y}) · ${esc(v.player_name)}</li>`).join('')}</ul></details><details><summary>Eşleşmeyen satırlar</summary><p class="raid-muted">Oyun arayüzüne ait diğer metinler de burada görünebilir. Köy adlarını ve koordinatlarını kontrol et.</p><pre style="white-space:pre-wrap">${esc(preview.unknown.join('\n'))}</pre></details><div id="raid-changes" aria-live="polite"></div>
+      const missing=preview.folders.reduce((n,f)=>n+Math.max(0,f.expected-f.read),0);
+      box.innerHTML=`<h3>Önizleme</h3>${preview.fullPage?`<p>${preview.listCount} liste başlığı ve ${preview.targetRows} hedef satırı okundu.</p>${missing?`<p class="raid-error">${missing} hedefin ayrıntıları eksik. Kapalı listelerin başlıkları saklanır. Tüm hedefleri dahil etmek için listeleri oyunda açıp yeniden kopyala.</p>`:''}`:''}<p>${preview.matches.length} köy eşleşti · ${preview.ambiguous.length} belirsiz satır · ${preview.unknown.length} eşleşmeyen satır</p>${preview.ambiguous.map((a,i)=>`<label>${esc(a.line)} <select data-amb="${i}"><option value="">Seç veya atla</option>${a.candidates.map(v=>`<option value="${v.village_id}">${esc(v.village_name)} (${v.x}|${v.y}) · ${esc(v.player_name)}</option>`).join('')}</select></label>`).join('')}<details><summary>Eşleşen köyler</summary><ul>${preview.matches.map(v=>`<li>${esc(v.village_name)} (${v.x}|${v.y}) · ${esc(v.player_name)}</li>`).join('')}</ul></details><details><summary>Eşleşmeyen satırlar</summary><p class="raid-muted">Oyun arayüzüne ait diğer metinler de burada görünebilir. Köy adlarını ve koordinatlarını kontrol et.</p><pre style="white-space:pre-wrap">${esc(preview.unknown.join('\n'))}</pre></details><div id="raid-changes" aria-live="polite"></div>
         <div class="raid-actions"><button type="button" class="button primary" id="raid-save">${list?'Listeyi güncelle':'Listeyi kaydet'}</button></div>`;
       const button=$('#raid-save');
       function compare(){
@@ -411,10 +431,11 @@
           const v=preview.ambiguous[Number(s.dataset.amb)].candidates.find(x=>String(x.village_id)===s.value);
           if(v)chosen.push(v);
         });
-        const diff=listChanges(list?.villages||[],chosen);
+        const diff=listChanges(list?.villages||[],chosen,preview.folders);
         const summary=(label,items)=>items.length?`<details><summary>${label} (${items.length})</summary><ul>${items.map(v=>`<li>${esc(v.village_name)} (${esc(v.x)}|${esc(v.y)})</li>`).join('')}</ul></details>`:'';
         $('#raid-changes').innerHTML=`<p><strong>${diff.payload.length} köy</strong> · ${diff.added.length} eklenecek · ${diff.removed.length} çıkarılacak</p>
-          ${preview.fullPage?`<p>${diff.payload.flatMap(v=>v.routes||[]).filter(r=>r.x!=null).length} rotanın çıkış koordinatı doğrulandı.</p>`:''}
+          ${preview.fullPage?`<p>${diff.payload.flatMap(v=>v.routes||[]).filter(r=>r.x!=null).length} rotanın çıkış koordinatı doğrulandı.</p>
+            <details><summary>Çıkış köyleri ve listeler</summary>${preview.folders.map(f=>`<p>${esc(f.sourceName||'Çıkış bilinmiyor')} ${f.x==null?'':`(${f.x}|${f.y})`} · ${esc(f.name)} · ${f.read}/${f.expected} hedef okundu</p>`).join('')}</details>`:''}
           ${list?summary('Eklenecek köyler',diff.added)+summary('Çıkarılacak köyler',diff.removed):''}`;
         button.disabled=!diff.payload.length;
         return diff;
