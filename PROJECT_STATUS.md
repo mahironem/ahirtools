@@ -1396,3 +1396,4 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## Tek yağma listesi — 027_38
 - Test DB şeması ve mevcut veriler kontrol edildi. Her kullanıcı/dünya için tek kayıt kısıtı ve sunucu güncelleme zamanı, geri alınan prova sonrası yalnız test DB'ye uygulandı. Mevcut 1 liste, 743 köy korundu. Tekrarlı kayıt, aynı kimlikle güncelleme, eski sürümle yazma ve başka hesabın erişimi işlem sonunda geri alınan SQL testinde doğrulandı.
 - Liste adı kaldırıldı. İlk kayıt sonrasında aynı satır güncelleniyor. Önizleme eklenen/çıkarılan köyleri gösteriyor ve eksilmeyi onaylatıyor. Yerel boş hesapta 2 köy önizlendi, kayıt yapılmadı. Node 26/26.
+- 4fc8be0 ahirtools-test üzerinde hazır. Kayıtlı 743 köy için iki farklı köyün önizlemesinde 2 eklenecek ve 743 çıkarılacak uyarısı doğrulandı. Kaydetmeden aramaya geçildi, liste dışı filtre ve 743 köy korundu.
