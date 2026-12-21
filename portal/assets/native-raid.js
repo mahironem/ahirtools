@@ -58,6 +58,14 @@
     }
     return {snapshots,maps,changes,players,totals,inactive};
   }
+  function listChanges(previous,candidates){
+    const old=new Map(previous.map(v=>[Number(v.village_id),v]));
+    const next=new Map(candidates.map(v=>[Number(v.village_id),v]));
+    const added=[...next].filter(([id])=>!old.has(id)).map(([,v])=>v);
+    const removed=[...old].filter(([id])=>!next.has(id)).map(([,v])=>v);
+    const payload=[...next.values()].map(({village_id,x,y,village_name})=>({village_id,x,y,village_name}));
+    return {added,removed,payload};
+  }
   function matchText(text,villages){
     const coords=new Map(villages.map(v=>[v.x+'|'+v.y,v])), names=new Map();
     for(const v of villages){const k=norm(v.village_name);if(!names.has(k))names.set(k,[]);names.get(k).push(v);}
@@ -139,7 +147,7 @@
         renderPreview();
       }
     }
-    let stopped=false,idx=null,lists=[],listsReady=false,rows=[],pageNo=1,selected=new Set(),preview=null;
+    let stopped=false,idx=null,list=null,listsReady=false,rows=[],pageNo=1,selected=new Set(),preview=null;
     const isSearch=page==='p-yagma-pasif-oyuncu-ara';
     const $=s=>el.querySelector(s);
     const opts=(xs,sel)=>xs.map(([v,t])=>`<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}>${esc(t)}</option>`).join('');
@@ -160,26 +168,26 @@
         prepare(world.id,page);
         const mapPromise=pending.data;
         pending=null;
-        const listPromise=account&&db ? Promise.resolve(db.from('yagma_listeleri').select('id,name,villages,updated_at').eq('world_id',world.id).order('name')) : Promise.resolve(null);
+        const listPromise=account&&db ? Promise.resolve(db.from('yagma_listeleri').select('id,villages,updated_at').eq('world_id',world.id).maybeSingle()) : Promise.resolve(null);
         const formReady=listPromise.then(result=>{
           if(stopped)return;
-          if(result?.error&&!isSearch)throw Error("Yağma listeleri yüklenemedi.");
-          if(result&&!result.error){lists=result.data||[];listsReady=true;}
+          if(result?.error&&!isSearch)throw Error("Yağma listesi yüklenemedi.");
+          if(result&&!result.error){list=result.data;listsReady=true;}
           if(isSearch){
             const farm=$('#raid-search').elements.farm;
-            const count=new Set(lists.flatMap(l=>(l.villages||[]).map(v=>v.village_id))).size;
+            const count=new Set((list?.villages||[]).map(v=>v.village_id)).size;
             farm.disabled=false;
             farm.options[count?1:0].defaultSelected=true;
             farm.value=count?'without':'all';
-            $('#raid-list-count').innerHTML=listsReady?`· ${lists.length} liste ${houses(count)}`:'';
-            $('#raid-list-note').textContent=listsReady?'':account?'Listeler yüklenemedi. Liste filtresi kullanılamıyor.':'Liste filtresi için giriş yap.';
+            $('#raid-list-count').innerHTML=listsReady?`· ${houses(count)}`:'';
+            $('#raid-list-note').textContent=listsReady?'':account?'Liste yüklenemedi. Liste filtresi kullanılamıyor.':'Liste filtresi için giriş yap.';
           }else renderLists();
         });
         const [map]=await Promise.all([mapPromise,formReady]);
         if(stopped)return;
         idx=map;
         $('.raid-find')?.oninput();
-        $('#raid-message').textContent=`${world.name} · Son harita: ${idx.snapshots.at(-1).date.split('-').reverse().join('.')} · ${isSearch?idx.snapshots.length+' günlük kayıt. Sabit nüfus kesin pasiflik göstermez. Natar köyleri ayrı değerlendirilir.':'Listeler yalnızca bu dünyada geçerlidir.'}`;
+        $('#raid-message').textContent=`${world.name} · Son harita: ${idx.snapshots.at(-1).date.split('-').reverse().join('.')} · ${isSearch?idx.snapshots.length+' günlük kayıt. Sabit nüfus kesin pasiflik göstermez. Natar köyleri ayrı değerlendirilir.':'Her dünyada tek bir yağma listen var.'}`;
         const form=$('#raid-search,#raid-import');
         if(queued&&form?.reportValidity())requestAction(form);
       }catch(e){if(!stopped)unavailable(e.message||'Veriler yüklenemedi.');}
@@ -264,7 +272,7 @@
     }
     function searchForm(){
       const body=$('#raid-body');body.innerHTML=`<section class="raid-card"><form id="raid-search"><div class="raid-grid raid-main"><label>X koordinatın<input name="x" type="number" min="-200" max="200" required></label><label>Y koordinatın<input name="y" type="number" min="-200" max="200" required></label><label>Pasiflik süresi<select name="days">${opts(Array.from({length:7},(_,i)=>[i+1,(i+1)+' gün']),2)}</select></label><label>Sıralama<select name="sort">${opts([['distance','Mesafe'],['village','Köy nüfusu'],['player','Oyuncu nüfusu'],['tribe','Kabile']],'distance')}</select></label><label>Yağma listem <select name="farm" disabled><option value="all">Tüm köyler</option><option value="without">Listemde olmayanlar</option><option value="with">Listemde olanlar</option></select></label></div>${advancedPanel()}<div class="raid-tools">
-        <a href="/portal/yagma/yagma-listesi/">${icon('list')} Yağma listelerim <span id="raid-list-count"></span></a>
+        <a href="/portal/yagma/yagma-listesi/">${icon('list')} Yağma listem <span id="raid-list-count"></span></a>
         <span id="raid-list-note"></span>
         <button type="reset" class="button subtle">Filtreleri temizle</button>
         <button type="submit" class="button primary">${icon('search')} Ara</button>
@@ -278,8 +286,8 @@
       const included=k=>new Set(f.getAll(k).map(norm).filter(Boolean));
       const excludedTribes=new Set(f.getAll('excludeTribes'));
       const ip=included('players'),ep=included('excludePlayers'),ia=included('alliances'),ea=included('excludeAlliances');
-      if(f.get('farm')!=='all'&&!listsReady){alert('Yağma listesi filtresi için giriş yapıp listelerinin yüklenmesini bekle.');return;}
-      const farm=new Set(lists.flatMap(l=>(l.villages||[]).map(v=>Number(v.village_id))));
+      if(f.get('farm')!=='all'&&!listsReady){alert('Yağma listesi filtresi için giriş yapıp listenin yüklenmesini bekle.');return;}
+      const farm=new Set((list?.villages||[]).map(v=>Number(v.village_id)));
       const num=k=>f.get(k)===''?null:Number(f.get(k));
       const minD=num('minDistance'),maxD=num('maxDistance'),minP=num('minPlayer'),maxP=num('maxPlayer'),minV=num('minVillage'),maxV=num('maxVillage');
       if((minD!=null&&maxD!=null&&minD>maxD)||(minP!=null&&maxP!=null&&minP>maxP)||(minV!=null&&maxV!=null&&minV>maxV)){alert('En düşük değer en yüksek değerden büyük olamaz.');return;}
@@ -338,39 +346,78 @@
     function playerDetail(id){const p=idx.players.get(id);if(!p)return;dialog(p.name,`<table class="raid-table"><thead><tr><th>Köy</th>${dateHeads()}</tr></thead><tbody>${p.villages.map(v=>`<tr><td>${villageCell(v,world.hostname)}</td>${idx.changes.slice(1).reverse().map(c=>`<td>${delta(c.get(v.village_id))}</td>`).join('')}</tr>`).join('')}</tbody></table>`);}
     function allianceDetail(id){const members=[...idx.players.values()].filter(p=>p.allianceId===id);if(!members.length)return;dialog(`${members[0].alliance} · Güncel birlik üyeleri`,`<table class="raid-table"><thead><tr><th>Oyuncu</th><th>Nüfus</th>${dateHeads()}</tr></thead><tbody>${members.sort((a,b)=>b.population-a.population).map(p=>`<tr><td><div class="raid-person">${helmet(p.villages[0].tribe)}${esc(p.name)}</div></td><td>${metric(p.population)}</td>${idx.snapshots.slice(1).map((s,i)=>{const a=idx.totals[i+1].get(p.id),b=idx.totals[i].get(p.id);return a!=null&&b!=null&&Date.parse(s.date)-Date.parse(idx.snapshots[i].date)===86400000?delta(a-b):delta(null);}).reverse().map(d=>`<td>${d}</td>`).join('')}</tr>`).join('')}</tbody></table>`);}
     function listForm(initial=false){
-      const body=$('#raid-body');if(!initial&&!account){body.innerHTML='<section class="raid-card"><h2>Yağma listelerim</h2><p>Listelerini kaydetmek için giriş yap.</p></section>';return;}
+      const body=$('#raid-body');if(!initial&&!account){body.innerHTML='<section class="raid-card"><h2>Yağma listem</h2><p>Listeni kaydetmek için giriş yap.</p></section>';return;}
       body.innerHTML=`<div class="raid-split">
-        <section class="raid-card"><div class="raid-toolbar"><h2>${icon('list')} Kayıtlı listeler</h2><a class="button subtle" href="/portal/yagma/pasif-oyuncu-ara/">${icon('search')} Pasif oyuncu ara</a></div><div id="raid-lists"></div></section>
-        <section class="raid-card"><h2>Liste içe aktar</h2>
-        <p class="raid-muted">Travian’da eklemek istediğin listeleri aç. <kbd>Ctrl+A</kbd> ve <kbd>Ctrl+C</kbd> ile sayfayı kopyala.</p>
-        <form id="raid-import"><div class="raid-form"><label>Liste adı<input name="name" maxlength="100" placeholder="Örn. Merkez çevresi" required></label>
-        <label>Yağma listesi<textarea name="text" rows="5" placeholder="Kopyaladığın sayfayı Ctrl+V ile buraya yapıştır" required></textarea></label></div>
+        <section class="raid-card"><div class="raid-toolbar"><h2>${icon('list')} Yağma listem</h2><a class="button subtle" href="/portal/yagma/pasif-oyuncu-ara/">${icon('search')} Pasif oyuncu ara</a></div><div id="raid-lists"></div></section>
+        <section class="raid-card"><h2 id="raid-import-title">Listeyi içe aktar</h2>
+        <p class="raid-muted">Travian’da saklamak istediğin tüm listeleri aç. <kbd>Ctrl+A</kbd> ve <kbd>Ctrl+C</kbd> ile sayfayı kopyala.</p>
+        <form id="raid-import"><div class="raid-form">
+        <label>Travian’dan kopyalanan metin<textarea name="text" rows="5" placeholder="Kopyaladığın sayfayı Ctrl+V ile buraya yapıştır" required></textarea></label></div>
         <div class="raid-actions"><button class="button primary">${icon('search')} Eşleşmeleri önizle</button></div></form><div id="raid-preview"></div></section></div>`;
       $('#raid-import').elements.text.oninput=()=>{preview=null;$('#raid-preview').replaceChildren();};
       $('#raid-import').onsubmit=e=>{e.preventDefault();requestAction(e.currentTarget);};
-      if(initial)$('#raid-lists').textContent='Listeler kontrol ediliyor…';
+      if(initial)$('#raid-lists').textContent='Liste kontrol ediliyor…';
       else renderLists();
     }
     function renderPreview(){
       const box=$('#raid-preview');if(!preview)return;
-      box.innerHTML=`<h3>Önizleme</h3>${preview.fullPage?`<p class="raid-error">Oyun sayfasında ${preview.listCount} liste başlığı görüldü; yalnız açık listelerdeki ${preview.targetRows} köy satırı okunabildi. Diğer listeleri oyunda açıp tekrar kopyala. Kapalı listeler bu içe aktarmaya dahil değildir.</p>`:''}<p>${preview.matches.length} köy eşleşti · ${preview.ambiguous.length} belirsiz satır · ${preview.unknown.length} eşleşmeyen satır</p>${preview.ambiguous.map((a,i)=>`<label>${esc(a.line)} <select data-amb="${i}"><option value="">Seç veya atla</option>${a.candidates.map(v=>`<option value="${v.village_id}">${esc(v.village_name)} (${v.x}|${v.y}) · ${esc(v.player_name)}</option>`).join('')}</select></label>`).join('')}<details><summary>Eşleşen köyler</summary><ul>${preview.matches.map(v=>`<li>${esc(v.village_name)} (${v.x}|${v.y}) · ${esc(v.player_name)}</li>`).join('')}</ul></details><details><summary>Eşleşmeyen satırlar</summary><p class="raid-muted">Oyun arayüzüne ait diğer metinler de burada görünebilir. Köy adlarını ve koordinatlarını kontrol et.</p><pre style="white-space:pre-wrap">${esc(preview.unknown.join('\n'))}</pre></details><div class="raid-actions"><button type="button" class="button primary" id="raid-save">Yeni liste olarak kaydet</button></div>`;
-      $('#raid-save').onclick=async()=>{
-        const name=$('#raid-import').elements.name.value.trim();if(!name)return alert('Liste adı gir.');
-        const villages=new Map(preview.matches.map(v=>[v.village_id,v]));
-        box.querySelectorAll('[data-amb]').forEach(s=>{const a=preview.ambiguous[Number(s.dataset.amb)],v=a.candidates.find(x=>String(x.village_id)===s.value);if(v)villages.set(v.village_id,v);});
-        if(!villages.size)return alert('Kaydedilecek köy seçilmedi.');
-        const payload=[...villages.values()].map(v=>({village_id:v.village_id,x:v.x,y:v.y,village_name:v.village_name}));
-        const button=$('#raid-save');button.disabled=true;
-        const {error}=await db.from('yagma_listeleri').insert({world_id:world.id,name,villages:payload});
-        if(stopped)return;if(error){button.disabled=false;alert('Liste kaydedilemedi. Aynı isimde liste olup olmadığını kontrol et.');return;}
-        const result=await db.from('yagma_listeleri').select('id,name,villages,updated_at').eq('world_id',world.id).order('name');if(stopped)return;if(result.error){button.disabled=false;alert('Liste kaydedildi ancak liste yenilenemedi.');return;}lists=result.data||[];preview=null;listForm();
+      box.innerHTML=`<h3>Önizleme</h3>${preview.fullPage?`<p class="raid-error">Oyun sayfasında ${preview.listCount} liste başlığı görüldü; yalnız açık listelerdeki ${preview.targetRows} köy satırı okunabildi. Diğer listeleri oyunda açıp tekrar kopyala. Kapalı listeler bu içe aktarmaya dahil değildir.</p>`:''}<p>${preview.matches.length} köy eşleşti · ${preview.ambiguous.length} belirsiz satır · ${preview.unknown.length} eşleşmeyen satır</p>${preview.ambiguous.map((a,i)=>`<label>${esc(a.line)} <select data-amb="${i}"><option value="">Seç veya atla</option>${a.candidates.map(v=>`<option value="${v.village_id}">${esc(v.village_name)} (${v.x}|${v.y}) · ${esc(v.player_name)}</option>`).join('')}</select></label>`).join('')}<details><summary>Eşleşen köyler</summary><ul>${preview.matches.map(v=>`<li>${esc(v.village_name)} (${v.x}|${v.y}) · ${esc(v.player_name)}</li>`).join('')}</ul></details><details><summary>Eşleşmeyen satırlar</summary><p class="raid-muted">Oyun arayüzüne ait diğer metinler de burada görünebilir. Köy adlarını ve koordinatlarını kontrol et.</p><pre style="white-space:pre-wrap">${esc(preview.unknown.join('\n'))}</pre></details><div id="raid-changes" aria-live="polite"></div>
+        <div class="raid-actions"><button type="button" class="button primary" id="raid-save">${list?'Listeyi güncelle':'Listeyi kaydet'}</button></div>`;
+      const button=$('#raid-save');
+      function compare(){
+        const chosen=[...preview.matches];
+        box.querySelectorAll('[data-amb]').forEach(s=>{
+          const v=preview.ambiguous[Number(s.dataset.amb)].candidates.find(x=>String(x.village_id)===s.value);
+          if(v)chosen.push(v);
+        });
+        const diff=listChanges(list?.villages||[],chosen);
+        const summary=(label,items)=>items.length?`<details><summary>${label} (${items.length})</summary><ul>${items.map(v=>`<li>${esc(v.village_name)} (${esc(v.x)}|${esc(v.y)})</li>`).join('')}</ul></details>`:'';
+        $('#raid-changes').innerHTML=`<p><strong>${diff.payload.length} köy</strong> · ${diff.added.length} eklenecek · ${diff.removed.length} çıkarılacak</p>
+          ${list?summary('Eklenecek köyler',diff.added)+summary('Çıkarılacak köyler',diff.removed):''}`;
+        button.disabled=!diff.payload.length;
+        return diff;
+      }
+      box.querySelectorAll('[data-amb]').forEach(s=>s.onchange=compare);
+      compare();
+      button.onclick=async()=>{
+        const {payload,removed}=compare();
+        if(!payload.length||stopped)return;
+        if(removed.length&&!confirm(`Mevcut ${list.villages.length} köyden ${removed.length} tanesi yeni metinde eşleşmedi ve listeden çıkarılacak. Güncelleme sonrasında ${payload.length} köy kalacak. Devam edilsin mi?`))return;
+        const form=$('#raid-import');
+        const controls=[...el.querySelectorAll('#raid-import button,#raid-preview select,#raid-save,[data-delete]')];
+        controls.forEach(c=>c.disabled=true);
+        form.elements.text.readOnly=true;
+        try{
+          const table=db.from('yagma_listeleri');
+          const query=list
+            ? table.update({villages:payload}).eq('id',list.id).eq('world_id',world.id).eq('updated_at',list.updated_at)
+            : table.insert({world_id:world.id,name:'Yağma listem',villages:payload});
+          const {data,error}=await query.select('id,villages,updated_at').maybeSingle();
+          if(stopped)return;
+          if(error||!data){
+            alert(error&&error.code!=='23505'?'Liste kaydedilemedi. Tekrar dene.':'Liste başka bir sekmede değişti. Sayfayı yenileyip tekrar önizle.');
+            return;
+          }
+          const action=list?'güncellendi':'kaydedildi';
+          list=data;preview=null;listForm();
+          $('#raid-message').textContent=`${world.name} · Liste ${action}. ${list.villages.length} köy.`;
+        }finally{
+          form.elements.text.readOnly=false;
+          controls.forEach(c=>c.disabled=false);
+        }
       };
     }
     function renderLists(){
-      const box=$('#raid-lists');box.innerHTML=lists.length?lists.map(l=>`<div class="raid-list-row"><strong>${esc(l.name)}</strong>${houses((l.villages||[]).length)}<button type="button" class="button subtle" data-view="${esc(l.id)}">Göster</button><button type="button" class="button subtle" data-delete="${esc(l.id)}">Sil</button></div>`).join(''):'<div class="raid-empty">Henüz kayıtlı liste yok. Oyundaki listeni içe aktararak başlayabilirsin.</div>';
-      box.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{
-        const list=lists.find(l=>l.id===b.dataset.view);
-        dialog(list.name,`<input class="raid-find" type="search" aria-label="Listede ara" placeholder="Köy, koordinat veya oyuncu ara"><div id="raid-matches"></div>`);
+      const box=$('#raid-lists');
+      $('#raid-import-title').textContent=list?'Listeyi güncelle':'Listeyi içe aktar';
+      box.innerHTML=list?`<div class="raid-list-row"><strong>${esc(world.name)} ${houses(list.villages.length)}</strong>
+        <button type="button" class="button subtle" data-view>Göster</button><button type="button" class="button subtle" data-delete>Sil</button></div>
+        <p class="raid-muted">Son güncelleme · ${new Date(list.updated_at).toLocaleString('tr-TR')}</p>
+        <p>Güncellemede yalnızca önizlemedeki köyler kalır. Kaydetmeden önce değişiklikleri kontrol et.</p>`:
+        '<div class="raid-empty">Henüz kayıtlı köy yok. İlk listen için Travian’dan kopyaladığın metni yapıştır.</div>';
+      if(!list)return;
+      box.querySelector('[data-view]').onclick=()=>{
+        dialog('Yağma listem',`<input class="raid-find" type="search" aria-label="Listede ara" placeholder="Köy, koordinat veya oyuncu ara"><div id="raid-matches"></div>`);
         const field=$('.raid-find'),out=$('#raid-matches');
         function show(limit=50){
           const term=norm(field.value);
@@ -382,15 +429,25 @@
           if(more)more.onclick=()=>show(limit+50);
         }
         field.oninput=()=>{field.parentElement.scrollTop=0;show();};show();field.focus();
-      });
-      box.querySelectorAll('[data-delete]').forEach(b=>b.onclick=async()=>{const list=lists.find(l=>l.id===b.dataset.delete);if(!confirm(`“${list.name}” listesini silmek istiyor musun?`))return;b.disabled=true;const {error}=await db.from('yagma_listeleri').delete().eq('id',list.id).eq('world_id',world.id);if(stopped)return;if(error){b.disabled=false;alert('Liste silinemedi.');return;}lists=lists.filter(l=>l.id!==list.id);renderLists();});
+      };
+      box.querySelector('[data-delete]').onclick=async e=>{
+        if(!confirm(`${world.name} yağma listendeki ${list.villages.length} köyün tamamı silinsin mi?`))return;
+        const button=e.currentTarget;
+        button.disabled=true;
+        const {data,error}=await db.from('yagma_listeleri').delete().eq('id',list.id).eq('world_id',world.id).eq('updated_at',list.updated_at).select('id').maybeSingle();
+        if(stopped)return;
+        if(error||!data){button.disabled=false;alert('Liste silinemedi. Sayfayı yenileyip tekrar dene.');return;}
+        list=null;renderLists();
+        if(preview)renderPreview();
+        $('#raid-message').textContent=world.name+' · Liste silindi.';
+      };
     }
     frame();
     if(isSearch)searchForm();else listForm(true);
     return {connect,unavailable,stop(){stopped=true;}};
 
   }
-  const api={helmet,prepare,unpackDay,indexHistory,matchText,mount};
+  const api={listChanges,helmet,prepare,unpackDay,indexHistory,matchText,mount};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else {
     root.AhirNativeRaid=api;
     try{

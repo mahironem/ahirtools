@@ -33,3 +33,16 @@ test('tribe helmets use the provided Roman, Teuton and Gaul assets with accessib
   }
   assert.match(helmet(5),/Natar/);
 });
+test('single farm list compares village IDs, deduplicates and drops transient map fields',()=>{
+ const {listChanges}=require('../portal/assets/native-raid');
+ const a=village(1,10,100),b=village(2,20,200),c=village(3,30,300);
+ const first=listChanges([], [a,a,b]);
+ assert.equal(first.payload.length,2);
+ assert.equal(first.removed.length,0);
+ const diff=listChanges(first.payload,[b,c,c]);
+ assert.deepEqual(diff.added,[c]);
+ assert.deepEqual(diff.removed,[first.payload[0]]);
+ assert.deepEqual(diff.payload.map(v=>v.village_id),[2,3]);
+ assert.equal('player_name' in diff.payload[0],false);
+ assert.equal(listChanges(first.payload,[]).payload.length,0);
+});

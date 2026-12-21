@@ -1392,3 +1392,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Formlar oturum/dünya/listeler beklenmeden kuruluyor. Erken arama ve önizleme doğru dünya, hesap, liste ve harita hazır olduğunda çalışıyor. Liste erişimi doğrulamadan sonra, kişisel içerik önbelleğe alınmıyor. İki yağma sayfası arasında belge yenilenmeden geçiliyor. Sürümü yeniden doğrulanan genel harita indeksi paylaşılabiliyor.
 - Yerel uygulama içi tarayıcı, Test2 ve Europe 11. Önce yenilemede arama formu 858 ms, liste formu 815 ms. Son beş açılışta formlar 51–88 ms, güncel veri 801–903 ms (tarayıcı önbelleği dolu). Erken arama 1.348 sonuç, erken önizleme 2 eşleşme, menü ve geri geçişi doğrulandı. Geçici zaman ölçümü kaldırıldı. Node 25/25.
 - 44c348d yalnız ahirtools-test üzerinde hazır. Yenileme sonrasında erken arama güncel 743 köylük listeyi bekleyerek 666 sonuç verdi. Liste formu hem geçişte hem yenilemede veriden önce açıldı, 743 köy ardından doğrulandı. Kayıt değiştirilmedi.
+
+## Tek yağma listesi — 027_38
+- Test DB şeması ve mevcut veriler kontrol edildi. Her kullanıcı/dünya için tek kayıt kısıtı ve sunucu güncelleme zamanı, geri alınan prova sonrası yalnız test DB'ye uygulandı. Mevcut 1 liste, 743 köy korundu. Tekrarlı kayıt, aynı kimlikle güncelleme, eski sürümle yazma ve başka hesabın erişimi işlem sonunda geri alınan SQL testinde doğrulandı.
+- Liste adı kaldırıldı. İlk kayıt sonrasında aynı satır güncelleniyor. Önizleme eklenen/çıkarılan köyleri gösteriyor ve eksilmeyi onaylatıyor. Yerel boş hesapta 2 köy önizlendi, kayıt yapılmadı. Node 26/26.
