@@ -161,15 +161,26 @@ html[data-theme=light] .raid-card .button.primary{color:white;background:var(--a
 /* Yağma seferleri */
 #needs-total{display:block;font-size:clamp(24px,3vw,34px);color:var(--accent);letter-spacing:-.03em}
 
-#needs-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:10px;margin:14px 0}
-#needs-overview a{display:grid;gap:5px;background:var(--bg);border:1px solid var(--line);padding:14px;border-radius:12px;color:var(--text);text-decoration:none;overflow-wrap:anywhere}
-#needs-overview a:hover,.needs-folders summary:hover{background:var(--raid-soft)}
-#needs-overview span,.needs-folders summary span,.needs-options{font-size:13px;color:var(--muted)}
-#needs-overview strong,.needs-village strong{color:var(--accent);font-variant-numeric:tabular-nums}
+#needs-summary[hidden]{display:none}
+.needs-entry{background:linear-gradient(115deg,var(--raid-soft),transparent 58%),var(--panel)}
+.needs-entry .raid-toolbar label{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600}
+.needs-entry #needs-minutes{width:94px;text-align:center;color:var(--accent);font-size:17px;font-weight:700}
+.needs-entry textarea{resize:vertical;line-height:1.5;font:inherit;padding:16px}
+.needs-entry .raid-actions{margin-bottom:0}
+#needs-summary .raid-toolbar>div{text-align:right}
+#needs-overview{border:1px solid var(--line);border-radius:12px}
+#needs-overview a{color:var(--text);font-weight:700;text-decoration:none}
+#needs-overview a:hover{text-decoration:underline}
+#needs-overview :is(td,th):last-child{text-align:right}
+#needs-overview td:nth-last-child(2){white-space:normal;min-width:180px}
+#needs-overview tfoot td{background:var(--raid-soft);font-weight:700;border-bottom:0}
+.needs-chip{display:inline-flex;gap:6px;padding:5px 9px;border-radius:7px;background:var(--bg);border:1px solid var(--line);font-size:13px;margin:2px;white-space:nowrap}
+.needs-chip b,#needs-overview strong,.needs-village strong{color:var(--accent);font-variant-numeric:tabular-nums}
+.needs-folders summary span,.needs-options{font-size:13px;color:var(--muted)}
+.needs-options[open] summary{margin-bottom:12px}
 .needs-village{scroll-margin-top:100px}
 .needs-village h2 small{font-size:14px;font-weight:500}
 .needs-options{padding:16px 0}
-.needs-warning{color:var(--text);border-left:3px solid #eaa137;padding:10px 16px}
 .needs-folders{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .needs-folders details+details{border-top:1px solid var(--line)}
 .needs-folders summary{display:grid;align-items:center;grid-template-columns:16px 1fr auto minmax(110px,auto);gap:12px;padding:14px;background:var(--bg);overflow-wrap:anywhere}
@@ -177,8 +188,7 @@ html[data-theme=light] .raid-card .button.primary{color:white;background:var(--a
 .needs-folders [open]>summary:before{transform:rotate(90deg)}
 .needs-folders summary strong{text-align:right}
 .needs-folders p{padding:0 14px}
-.needs-folders summary,#needs-paste summary,.needs-options summary{cursor:pointer}
-#needs-paste summary{color:var(--accent);font-weight:600}
+.needs-folders summary,.needs-options summary{cursor:pointer}
 @container (max-width:570px){
   .needs-folders summary{grid-template-columns:14px 1fr auto;gap:6px;padding:10px;font-size:13px}
   .needs-folders summary span{grid-column:2}

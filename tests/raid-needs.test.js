@@ -1,11 +1,11 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 require('../portal/assets/distance-core');
-const {estimate,groupRoutes,summarize}=require('../portal/assets/raid-needs');
+const {estimate,groupRoutes,summarize,attachUnits,catalog,iconUnit}=require('../portal/assets/raid-needs');
 const {matchText,listChanges}=require('../portal/assets/native-raid');
 const world={map_radius:200,speed:1};
-const g={x:0,y:0,speed:10,minutes:60,arena:0,artefact:1};
-const calc=(x,opts={},w=world)=>estimate(w,{...g,...opts},{x,y:0,amount:5});
+const g={x:0,y:0,minutes:60,arena:0,artefact:1};
+const calc=(x,opts={},w=world)=>estimate(w,{...g,...opts},{x,y:0,amount:5,speed:10});
 test('exact returns, partial waves and invalid coordinates',()=>{
   assert.deepEqual(calc(10),{distance:10,out:3600,seconds:7200,waves:2,amount:5,total:10});
   assert.equal(calc(10,{minutes:30}).total,20);
@@ -27,6 +27,7 @@ test('two sources, one target, folder changes and clipboard quantities',()=>{
   assert.equal(village.routes,undefined);
   const groups=groupRoutes(payload);
   assert.equal(groups.length,2);
+  for(const group of groups)for(const row of group.rows)row.speed=10;
   assert.deepEqual(groups.map(source=>source.rows.map(row=>estimate(world,{...g,...source},row).total)),[[4,6],[20]]);
   assert.equal(estimate(world,{...g,amount:99},groups[0].rows[0]).total,4);
   assert.ok(estimate(world,g,{x:1,y:2}).issue);
@@ -42,6 +43,7 @@ test('closed folders, per-row amounts and missing values survive a JSON round tr
   const p=matchText(text,map);
   const saved=listChanges([],p.matches,p.folders).payload;
   const groups=groupRoutes(JSON.parse(JSON.stringify(saved)));
+  for(const group of groups)for(const row of group.rows)row.speed=10;
   assert.deepEqual(groups.map(g=>g.name),['Kuzey','Güney']);
   assert.deepEqual(summarize(world,groups[0]),{total:20,done:2,expected:4,approx:0});
   assert.deepEqual(groups[0].lists.map(l=>l.name),['Kapalı','Açık']);
@@ -49,10 +51,42 @@ test('closed folders, per-row amounts and missing values survive a JSON round tr
   assert.equal(summarize(world,groups[1]).done,0);
   assert.equal(groups[1].rows[0].amount,null);
   const direct=matchText(text,[]);
+  for(const v of direct.reportRows)v.routes[0].speed=10;
   assert.equal(summarize(world,groupRoutes(direct.reportRows,direct.folders)[0]).approx,2);
 });
 test('source is resolved by unique map name when sidebar is missing',()=>{
   const p=matchText('Kuzey\nAkşam\n1/1 yağmalanıyor\nSon yağma\n\t\tBir\t308\t10\t\n2\n21:23:25',[{village_name:'Kuzey',x:10,y:1},{village_name:'Bir',x:20,y:1,village_id:7}]);
   assert.equal(p.folders[0].x,10);
   assert.equal(p.matches[0].routes[0].amount,2);
+});
+
+global.window={};
+require('../portal/assets/troops-data');
+const db=catalog(window.AHIR_TROOPS.tribes);
+delete global.window;
+test('unit icons and names use tribe-specific game speeds',()=>{
+  for(const [code,speed] of [[22,6],[24,19],[25,16],[26,13],[11,7],[12,7]]){
+    assert.equal(iconUnit({getAttribute:name=>name==='class'?'unit u'+code:null},db).v,speed);
+  }
+  assert.equal(iconUnit({getAttribute:name=>name==='alt'?'Kılıçlı':null},db).v,6);
+});
+test('mixed targets use their own speed and skip unknown units without a group fallback',()=>{
+  const text='Kuzey\nKarma\n3/3 yağmalanıyor\nSon yağma\n\t\tBir\t308\t10\tKılıçlı 2\n\t\tİki\t729\t10\tToytatın Şimşeği 3\n\t\tÜç\t300\t10\t5';
+  const p=matchText(text,[]);
+  attachUnits(p.reportRows,[],db);
+  const [group]=groupRoutes(p.reportRows,p.folders);
+  assert.equal(summarize(world,group).total,14);
+  assert.deepEqual(group.rows.map(r=>r.speed),[6,19,undefined]);
+  assert.equal(group.rows[2].result.issue,'Birlik türü okunamadı');
+  group.minutes=30;
+  assert.equal(summarize(world,group).total,23);
+});
+test('same destination across lists is aligned in order only if all rows matched',()=>{
+  const row=()=>({village_name:'A',routes:[{population:15,distance:10}]});
+  const targets=[row(),row()];
+  const record=speed=>({name:'A',population:15,distance:10,troops:[{amount:2,speed}]});
+  attachUnits(targets,[record(19)],db);
+  assert.ok(targets.every(v=>!v.routes[0].speed));
+  attachUnits(targets,[record(19),{...record(16),troops:[{amount:2,speed:16},{amount:5,speed:6}]}],db);
+  assert.deepEqual(targets.map(v=>[v.routes[0].speed,v.routes[0].amount]),[[19,2],[6,7]]);
 });

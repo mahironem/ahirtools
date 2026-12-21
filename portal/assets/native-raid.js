@@ -132,7 +132,7 @@
           if(close.length===1)candidates=close;
         }
         reportRows.push({village_name:cells[0],x:candidates?.length===1?candidates[0].x:null,
-          y:candidates?.length===1?candidates[0].y:null,routes:[route]});
+          y:candidates?.length===1?candidates[0].y:null,unitText:cells.slice(3).join(' ')||[qty,lines[i+2]?.trim()].join(' '),routes:[route]});
         candidates=candidates?.map(v=>({...v,routes:[near(v)?route:{...route,x:null,y:null}]}));
       }
       if(candidates?.length===1){
@@ -227,7 +227,7 @@
         prepare(world.id,page);
         const mapPromise=pending.data;
         pending=null;
-        const listPromise=account&&db ? Promise.resolve(db.from('yagma_listeleri').select('id,villages,updated_at').eq('world_id',world.id).maybeSingle()) : Promise.resolve(null);
+        const listPromise=!isNeeds&&account&&db ? Promise.resolve(db.from('yagma_listeleri').select('id,villages,updated_at').eq('world_id',world.id).maybeSingle()) : Promise.resolve(null);
         const formReady=listPromise.then(result=>{
           if(stopped)return;
           if(result?.error&&!isSearch)throw Error("Yağma listesi yüklenemedi.");
@@ -247,7 +247,10 @@
         idx=map;
         $('.raid-find')?.oninput();
         $('#raid-message').textContent=`${world.name} · Son harita: ${idx.snapshots.at(-1).date.split('-').reverse().join('.')} · ${isSearch?idx.snapshots.length+' günlük kayıt. Sabit nüfus kesin pasiflik göstermez. Natar köyleri ayrı değerlendirilir.':'Her dünyada tek bir yağma listen var.'}`;
-        if(isNeeds)root.AhirRaidNeeds.mount($('#raid-body'),world,list?.villages||[],idx.snapshots.at(-1).villages,esc);
+        if(isNeeds){
+          $('#raid-message').textContent=world.name+' · '+world.speed+'×';
+          root.AhirRaidNeeds.mount($('#raid-body'),world,idx.snapshots.at(-1).villages,esc);
+        }
         const form=$('#raid-search,#raid-import');
         if(queued&&form?.reportValidity())requestAction(form);
       }catch(e){if(!stopped)unavailable(e.message||'Veriler yüklenemedi.');}

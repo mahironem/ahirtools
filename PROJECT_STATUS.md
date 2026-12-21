@@ -1408,3 +1408,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Yerelde Türkçe tam sayfa metninden çıkış başlığı, liste, nüfus, mesafe ve satır başına asker okunuyor. Kenar çubuğu ve tekil harita ismiyle koordinat bulunuyor. Tek kayıt içinde liste başlıkları ilk hedefte raidFolders alanında, rota satırları hedeflerin routes alanında yer alıyor. Kapalı listelerin okunmayan hedefleri eksik gösteriliyor.
 - Asker sayısı alanı kaldırıldı. TY ve tılsım köy bazlı. Metinde hız ve aralık yok, 10 alan/sa ve 60 dk düzenlenebilir varsayım. Kayıt değiştirmeyen yapıştırma önizlemesi eklendi. Harita önbelleğindeki eski sürümleri temizlerken anahtar imlecinde oluşan hata giderildi.
 - 31/31 Node testi geçti. Europe 11 yerel üye oturumunda iki çıkış, üç başlık ve dört örnek hedefin önizlemesi doğrulandı. TY ve tılsım değişikliği yalnız ilgili çıkışı etkiledi. Kalıcı kayıt yapılmadı, JSON dönüşü otomatik test edildi. Dağıtım yapılmadı.
+
+## Kaç Asker Gerekli — karma gönderimler
+- Yerel hesaplayıcı kayıtlı listeyi sorgulamıyor. Tek yağma aralığı tüm çıkışlara uygulanıyor. TY, tılsım ve koordinat düzeltmesi köy bazlı. Köy ve birlik türü toplamları tabloya taşındı.
+- Doğrudan yapıştırmada HTML tablo hücrelerindeki birlik kodları, adları ve miktarları hedef adı, nüfus ve mesafeyle eşleniyor. Türü okunamayan satırlar hesaba katılmıyor. Aynı hedefte birden çok tip varsa en yavaş hız kullanılıyor. Yapıştırılan veri kaydedilmiyor.
+- 34/34 Node testi geçti. Yerel Europe 11 tarayıcı testinde gerçek köy satırları ve simüle HTML simgeleriyle 60/30 dk için 196/388 asker, simgesiz metin uyarısı ve temizleme doğrulandı. Canlı oyun panosunun özgün HTML yapısı doğrulanmadı. Dağıtım yapılmadı.
