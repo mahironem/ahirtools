@@ -1417,3 +1417,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## Kaç Asker Gerekli — gerçek pano simge biçimi
 - Travian asker hücresindeki unit_small tribe3 t4 biçimini destekledik. Kabile ve asker sırası birlikte okunuyor. Dönüş süresi ayrıca gösteriliyor.
 - Gerçek panodan yerel olarak ayrıştırılan 33 liste ve 540 hedefin tamamında birlik eşleşmesi ve pozitif süre/tur/ihtiyaç doğrulandı. Bu kontrol metindeki mesafeleri kullandı. Ham kopya kaydedilmedi. Tarayıcıda gerçek hücre yapısıyla oluşturulan iki farklı simgeli örnekte Europe 11 haritasıyla tüm sütunlar doğrulandı. Node 35/35. Dağıtım yok.
+
+## Karma yağma listesi ve birlik türü toplamları
+- Genel, köy, liste ve hedef ihtiyaçları birlik türüne göre gösterildi. Tekrar eden toplam sütunu kaldırıldı.
+- 36/36 test geçti. İki köy ve üç birlik türü içeren örnekte TY ve tılsım etkisi doğrulandı. Gerçek karma liste denenmedi. Yerelde hazır, dağıtım yapılmadı.

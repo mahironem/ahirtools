@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 require('../portal/assets/distance-core');
-const {estimate,groupRoutes,summarize,attachUnits,catalog,iconUnit}=require('../portal/assets/raid-needs');
+const {estimate,unitNeeds,groupRoutes,summarize,attachUnits,catalog,iconUnit}=require('../portal/assets/raid-needs');
 const {matchText,listChanges}=require('../portal/assets/native-raid');
 const world={map_radius:200,speed:1};
 const g={x:0,y:0,minutes:60,arena:0,artefact:1};
@@ -106,4 +106,40 @@ test('Travian farm list tribe and troop slot classes resolve to their local trib
   assert.equal(read('unit_small t4'),undefined);
   const result=estimate(world,g,{x:19,y:0,speed:read('unit_small tribe3 t4').v,amount:2});
   assert.deepEqual([result.out,result.back,result.seconds,result.waves,result.total],[3600,3600,7200,2,4]);
+});
+
+test('mixed farm lists keep per-type counts isolated by origin, arena and artefact',()=>{
+  function target(x,folderId,units){
+    const troops=units.map(([code,amount])=>{
+      const u=db.ids.get(code);
+      return {name:u.name,speed:u.v,amount};
+    });
+    return {x,y:0,routes:[{folderId,troops,speed:Math.min(...troops.map(u=>u.speed)),amount:troops.reduce((n,u)=>n+u.amount,0)}]};
+  }
+  const groups=groupRoutes([
+    target(38,0,[[24,2]]),target(18,0,[[22,3]]),
+    target(60,1,[[24,1],[22,2]]),target(58,2,[[25,4]])
+  ],[0,1,2].map(id=>({id,x:id===2?10:0,y:0,name:String(id)})));
+  const [a,b]=groups;
+  const counts=rows=>Object.fromEntries(unitNeeds(rows).map(u=>[u.name,u.count]));
+  const verify=(arena,artefact,fast,short,slow)=>{
+    Object.assign(a,{arena,artefact});
+    const summary=summarize(world,a);
+    assert.deepEqual(counts(a.lists[0].rows),{'Toytatın Şimşeği':fast*2,'Kılıçlı':short*3});
+    assert.deepEqual(counts(a.lists[1].rows),{'Toytatın Şimşeği':slow,'Kılıçlı':slow*2});
+    const village={'Toytatın Şimşeği':fast*2+slow,'Kılıçlı':short*3+slow*2};
+    assert.deepEqual(counts(a.rows),village);
+    assert.equal(summary.total,Object.values(village).reduce((n,v)=>n+v));
+    assert.deepEqual(counts(groups.flatMap(g=>g.rows)),{...village,Druyid:24});
+  };
+  summarize(world,b);
+  // Expected simultaneous departures for 38, 18 and 60 fields at 60 min intervals.
+  verify(0,1,4,6,20);
+  verify(20,1,3,6,10);
+  verify(0,1.5,3,4,14);
+  verify(20,1.5,2,4,7);
+  b.artefact=2;
+  summarize(world,b);
+  assert.deepEqual(counts(b.rows),{Druyid:12});
+  assert.deepEqual(counts(a.rows),{'Toytatın Şimşeği':11,'Kılıçlı':26});
 });

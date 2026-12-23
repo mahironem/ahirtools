@@ -159,7 +159,7 @@ html[data-theme=light] .raid-card .button.primary{color:white;background:var(--a
 @container (max-width:480px){.raid-people,.raid-rules{grid-template-columns:100%}}
 
 /* Yağma seferleri */
-#needs-total{display:block;font-size:clamp(24px,3vw,34px);color:var(--accent);letter-spacing:-.03em}
+#needs-total{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 24px;font-size:clamp(24px,3vw,34px);color:var(--accent);letter-spacing:-.03em}
 
 #needs-summary[hidden]{display:none}
 .needs-entry{background:linear-gradient(115deg,var(--raid-soft),transparent 58%),var(--panel)}
@@ -167,12 +167,13 @@ html[data-theme=light] .raid-card .button.primary{color:white;background:var(--a
 .needs-entry #needs-minutes{width:94px;text-align:center;color:var(--accent);font-size:17px;font-weight:700}
 .needs-entry textarea{resize:vertical;line-height:1.5;font:inherit;padding:16px}
 .needs-entry .raid-actions{margin-bottom:0}
-#needs-summary .raid-toolbar>div{text-align:right}
+#needs-summary .raid-toolbar>div{text-align:right;flex:1 1 320px;min-width:0}
+#needs-total span{max-width:100%;overflow-wrap:anywhere}
+.needs-village [data-subtotal]{text-align:right;margin-left:auto}
 #needs-overview{border:1px solid var(--line);border-radius:12px}
 #needs-overview a{color:var(--text);font-weight:700;text-decoration:none}
 #needs-overview a:hover{text-decoration:underline}
-#needs-overview :is(td,th):last-child{text-align:right}
-#needs-overview td:nth-last-child(2){white-space:normal;min-width:180px}
+#needs-overview td:last-child{white-space:normal;min-width:180px}
 #needs-overview tfoot td{background:var(--raid-soft);font-weight:700;border-bottom:0}
 .needs-chip{display:inline-flex;gap:6px;padding:5px 9px;border-radius:7px;background:var(--bg);border:1px solid var(--line);font-size:13px;margin:2px;white-space:nowrap}
 .needs-chip b,#needs-overview strong,.needs-village strong{color:var(--accent);font-variant-numeric:tabular-nums}
@@ -183,14 +184,14 @@ html[data-theme=light] .raid-card .button.primary{color:white;background:var(--a
 .needs-options{padding:16px 0}
 .needs-folders{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .needs-folders details+details{border-top:1px solid var(--line)}
-.needs-folders summary{display:grid;align-items:center;grid-template-columns:16px 1fr auto minmax(110px,auto);gap:12px;padding:14px;background:var(--bg);overflow-wrap:anywhere}
+.needs-folders summary{display:grid;align-items:center;grid-template-columns:16px minmax(0,1fr) auto fit-content(52%);gap:12px;padding:14px;background:var(--bg);overflow-wrap:anywhere}
 .needs-folders summary:before{content:'›';font-size:20px;color:var(--accent);text-align:center}
 .needs-folders [open]>summary:before{transform:rotate(90deg)}
 .needs-folders summary strong{text-align:right}
 .needs-folders p{padding:0 14px}
 .needs-folders summary,.needs-options summary{cursor:pointer}
 @container (max-width:570px){
-  .needs-folders summary{grid-template-columns:14px 1fr auto;gap:6px;padding:10px;font-size:13px}
+  .needs-folders summary{grid-template-columns:14px 1fr fit-content(50%);gap:6px;padding:10px;font-size:13px}
   .needs-folders summary span{grid-column:2}
   .needs-folders summary strong{grid-row:1/3;grid-column:3}
 }

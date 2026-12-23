@@ -168,6 +168,19 @@
     }
     return result;
   }
+  function unitNeeds(rows){
+    const totals=new Map();
+    for(const {troops,result} of rows){
+      if(!result||result.issue)continue;
+      for(const unit of troops){
+        const entry=totals.get(unit.name)||{name:unit.name,count:0,approx:false};
+        entry.count+=unit.amount*result.waves;
+        if(result.approx)entry.approx=true;
+        totals.set(unit.name,entry);
+      }
+    }
+    return [...totals.values()];
+  }
   function mount(el,world,map,esc){
     const num=n=>n.toLocaleString('tr-TR'),time=root.AHIR_DISTANCE.duration;
     const db=catalog(root.AHIR_TROOPS.tribes);
@@ -175,7 +188,9 @@
     const arenaOptions=Array.from({length:21},(_,i)=>opt(i,i?'Seviye '+i:'Yok')).join('');
     const artifacts=[[1,'Yok'],[1.5,'Büyük · 1,5×'],[2,'Küçük / Eşsiz · 2×'],[3,'Özel · 3×'],[2/3,'1 / 1,5'],[.5,'1 / 2'],[1/3,'1 / 3']].map(a=>opt(...a)).join('');
     const field=(key,label,value,min,max)=>`<label>${label}<input data-field="${key}" type="number" min="${min}" max="${max}" value="${esc(value)}" required></label>`;
-    const total=s=>s.done?`${s.approx?'≈ ':''}${num(s.total)} asker`:'—';
+    const count=u=>(u.approx?'≈ ':'')+num(u.count);
+    const total=units=>units.map(u=>count(u)+' '+u.name).join(' · ')||'—';
+    const badges=units=>units.map(u=>`<span class="needs-chip">${esc(u.name)} <b>${count(u)}</b></span>`).join('')||'—';
     const coverage=s=>`${s.done}/${s.expected} hedef${s.done<s.expected?' · Eksik':''}`;
     const $=s=>el.querySelector(s);
     el.innerHTML=`<section class="raid-card needs-entry">
@@ -232,23 +247,10 @@
         const sum={expected:0,done:0,total:0,approx:0};
         for(const result of results)for(const k of Object.keys(sum))sum[k]+=result[k];
         $('#needs-label').textContent=(sum.expected===sum.done?'Toplam':'Kısmi toplam')+' · '+coverage(sum);
-        $('#needs-total').textContent=total(sum);
-        const types=new Map();
-        function breakdown(rows){
-          const amounts=new Map();
-          for(const row of rows){
-            if(row.result.issue)continue;
-            for(const u of row.troops){
-              const count=u.amount*row.result.waves;
-              types.set(u.name,(types.get(u.name)||0)+count);
-              amounts.set(u.name,(amounts.get(u.name)||0)+count);
-            }
-          }
-          return badges(amounts);
-        }
-        const badges=counts=>[...counts].map(([name,n])=>`<span class="needs-chip">${esc(name)} <b>${num(n)}</b></span>`).join('')||'—';
-        const rows=groups.map((g,i)=>`<tr><td><a href="#origin-${i}">${esc(g.name||'Çıkış '+(i+1))}</a></td><td>${g.lists.length}</td><td>${coverage(results[i])}</td><td>${breakdown(g.rows)}</td><td><strong>${total(results[i])}</strong></td></tr>`).join('');
-        $('#needs-overview').innerHTML=`<table class="raid-table"><thead><tr><th>Çıkış köyü</th><th>Liste</th><th>Hesaplanan</th><th>Birlik ihtiyacı</th><th>Gerekli</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="3">Tüm köyler</td><td>${badges(types)}</td><td><strong>${total(sum)}</strong></td></tr></tfoot></table>`;
+        const types=unitNeeds(groups.flatMap(g=>g.rows));
+        $('#needs-total').innerHTML=types.map(u=>`<span>${esc(total([u]))}</span>`).join('')||'—';
+        const rows=groups.map((g,i)=>`<tr><td><a href="#origin-${i}">${esc(g.name||'Çıkış '+(i+1))}</a></td><td>${g.lists.length}</td><td>${coverage(results[i])}</td><td>${badges(g.needs)}</td></tr>`).join('');
+        $('#needs-overview').innerHTML=`<table class="raid-table"><thead><tr><th>Çıkış köyü</th><th>Liste</th><th>Hesaplanan</th><th>Birlik ihtiyacı</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td colspan="3">Tüm köyler</td><td>${badges(types)}</td></tr></tfoot></table>`;
       }
       groups.forEach((g,i)=>{
         const card=$('#origin-'+i),get=s=>card.querySelector(s);
@@ -261,18 +263,19 @@
               const v=row.result;
               return `<tr><td>${esc(row.name)} ${row.x==null?'':`<small>(${esc(row.x)}|${esc(row.y)})</small>`}</td>
               <td>${esc(row.population??'—')}</td><td>${v.distance!=null?v.distance.toFixed(2).replace('.',','):esc(row.distance??'—')}</td><td>${row.troops?.map(u=>esc(u.name)+' × '+num(u.amount)).join(' + ')||esc(row.amount??'—')}</td><td>${row.speed||'—'}</td>
-              ${v.issue?`<td colspan="5">${v.issue}</td>`:`<td>${time(v.out)}</td><td>${time(v.back)}</td><td>${time(v.seconds)}</td><td>${v.waves}</td><td><strong>${total({...v,done:1})}</strong></td>`}</tr>`;
+              ${v.issue?`<td colspan="5">${v.issue}</td>`:`<td>${time(v.out)}</td><td>${time(v.back)}</td><td>${time(v.seconds)}</td><td>${v.waves}</td><td><strong>${esc(total(unitNeeds([row])))}</strong></td>`}</tr>`;
             }).join('')}</tbody></table>`:'');
         }
         function update(){
           g.minutes=minutes.value;
           const s=results[i]=summarize(world,g);
           get('[data-place]').textContent=g.x===''||g.y===''?'Koordinat bulunamadı':`(${g.x}|${g.y})`;
-          get('[data-subtotal]').textContent=coverage(s)+' · '+total(s);
+          g.needs=unitNeeds(g.rows);
+          get('[data-subtotal]').textContent=coverage(s)+' · '+total(g.needs);
           folders.forEach((d,j)=>{
             const list=g.lists[j];
             d.querySelector('summary span').textContent=list.expected?coverage(list):'Boş liste';
-            d.querySelector('summary strong').textContent=total(list);
+            d.querySelector('summary strong').textContent=total(unitNeeds(list.rows));
             details(d,list);
           });
         }
@@ -304,7 +307,7 @@
     };
     $('#needs-reset').onclick=()=>{clear();area.value='';area.focus();};
   }
-  const api={mount,estimate,groupRoutes,summarize,catalog,attachUnits,iconUnit,namedTroop};
+  const api={mount,unitNeeds,estimate,groupRoutes,summarize,catalog,attachUnits,iconUnit,namedTroop};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.AhirRaidNeeds=api;
 })(typeof window==='undefined'?globalThis:window);
