@@ -181,7 +181,13 @@
     }
     return [...totals.values()];
   }
-  function mount(el,world,map,esc){
+  function mount(el,esc){
+    let world,map=[],queued=false,refine,loadCoordinates;
+    function requestMap(){
+      if(!loadCoordinates)return;
+      loadCoordinates();
+      loadCoordinates=null;
+    }
     const num=n=>n.toLocaleString('tr-TR'),time=root.AHIR_DISTANCE.duration;
     const db=catalog(root.AHIR_TROOPS.tribes);
     const opt=(v,label)=>`<option value="${esc(v)}">${esc(label)}</option>`;
@@ -211,6 +217,7 @@
       $('#needs-report').replaceChildren();
       $('#needs-overview').replaceChildren();
       minutes.oninput=null;
+      queued=false;refine=null;
       note.textContent='';
       records=[];hasHtml=false;
     }
@@ -221,6 +228,7 @@
       e.preventDefault();
       clear();
       area.value=text;
+      requestMap();
       const html=data.getData('text/html');
       hasHtml=!!html;
       records=clipboardRows(html,db);
@@ -291,21 +299,56 @@
         update();
       });
       minutes.oninput=()=>{updates.forEach(fn=>fn());overview();};
+      // Enrich the existing rows without replacing the user's controls or open lists.
+      refine=()=>{
+        const exact=root.AhirNativeRaid.matchText(area.value,map);
+        const byFolder=exact.folders.map(()=>[]);
+        for(const v of exact.reportRows)byFolder[v.routes[0].folderId][v.routes[0].position]=v;
+        groups.forEach((g,i)=>{
+          for(const row of g.rows){
+            const v=byFolder[row.folderId]?.[row.position];
+            if(!v)continue;
+            row.x=v.x;row.y=v.y;
+            if(!g.edited&&v.routes[0].x!=null){
+              g.x=v.routes[0].x;g.y=v.routes[0].y;
+            }
+          }
+          if(!g.edited){
+            const card=$('#origin-'+i);
+            for(const axis of ['x','y'])card.querySelector('[data-field="'+axis+'"]').value=g[axis];
+          }
+        });
+        minutes.oninput();
+      };
       overview();
     }
     $('#needs-preview').onclick=()=>{
       if(!minutes.reportValidity())return;
+      if(!world){
+        queued=true;
+        note.textContent='Oyun dünyası doğrulanınca rapor otomatik oluşturulacak.';
+        return;
+      }
       const parsed=root.AhirNativeRaid.matchText(area.value,map);
       if(!parsed.fullPage||!parsed.folders.length){
         $('#needs-note').textContent='Liste başlıkları bulunamadı. Oyun sayfasını tümüyle kopyala.';
         return;
       }
+      requestMap();
       attachUnits(parsed.reportRows,records,db);
       const missing=parsed.reportRows.filter(v=>!v.routes[0].troops).length;
       note.textContent=missing?`${missing} hedefin birlik türü okunamadı. ${hasHtml?'Birlik simgeleri hedeflerle eşleşmedi.':'Pano yalnızca düz metin içeriyor. Oyundan biçimlendirmeyi koruyarak Ctrl+V ile yapıştır.'} Bu hedefler hesaba katılmadı.`:`${parsed.targetRows} hedef satırı okundu.`;
       render(groupRoutes(parsed.reportRows,parsed.folders));
     };
     $('#needs-reset').onclick=()=>{clear();area.value='';area.focus();};
+    return {
+      connect(active,load){
+        world=active;loadCoordinates=load;
+        if(area.value.trim())requestMap();
+        if(queued){queued=false;$('#needs-preview').click();}
+      },
+      setMap(villages){map=villages;refine?.();refine=null;}
+    };
   }
   const api={mount,unitNeeds,estimate,groupRoutes,summarize,catalog,attachUnits,iconUnit,namedTroop};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;

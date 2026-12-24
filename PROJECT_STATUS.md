@@ -1421,3 +1421,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## Karma yağma listesi ve birlik türü toplamları
 - Genel, köy, liste ve hedef ihtiyaçları birlik türüne göre gösterildi. Tekrar eden toplam sütunu kaldırıldı.
 - 36/36 test geçti. İki köy ve üç birlik türü içeren örnekte TY ve tılsım etkisi doğrulandı. Gerçek karma liste denenmedi. Yerelde hazır, dağıtım yapılmadı.
+
+## Kaç Asker Gerekli — hızlı açılış
+- Form hesap ve dünya doğrulamasından önce açılıyor. Harita ilk yapıştırma veya hesaplama sırasında isteniyor. Geç gelen koordinatlar mevcut raporu ayarları koruyarak güncelliyor.
+- Yerel tarayıcıda bir yenilemede form 128 ms içinde göründü (soğuk açılış ölçümü değil). Test Üye, Europe 11 haritası ve örnek tek hedefle 44 Toytatın Şimşeği doğrulandı. Gecikmiş ve başarısız harita yanıtları simüle edildi. 38/38 test geçti. Dağıtım yok.

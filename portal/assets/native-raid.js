@@ -151,13 +151,14 @@
   // Only public snapshots can start before login. Never reuse a different world's data.
   let pending,lastMap;
   function prepare(id,page){
+    if(page==='p-yagma-kac-asker-gerekli')return;
     if(!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id||''))return;
     if(pending?.id===id&&pending.page===page)return;
     const data=loadMap({id},page==='p-yagma-pasif-oyuncu-ara');
     data.catch(()=>{}); // A speculative world can be discarded before mount.
     pending={id,page,data};
   }
-  async function loadMap(world,isSearch){
+  async function loadMap(world,isSearch,coordinatesOnly=false){
     const origin=location.origin==='http://127.0.0.1:8765'?'https://ahirtools-test.vercel.app':'';
     const base=origin+'/api/map-history?world_id='+encodeURIComponent(world.id);
     const get=async (url,cache='no-store')=>{const r=await fetch(url,{cache});if(!r.ok)throw Error('Harita geçmişi servisine ulaşılamadı.');return r.json();};
@@ -169,7 +170,7 @@
     const signature=versions.length===meta.dates.length?JSON.stringify([world.id,versions.slice(0,dates.length)]):null;
     if(signature&&lastMap?.signature===signature)return lastMap.index;
     if(!isSearch&&signature&&lastMap?.latest===signature){
-      return indexHistory([lastMap.index.snapshots.at(-1)]);
+      return coordinatesOnly?lastMap.index:indexHistory([lastMap.index.snapshots.at(-1)]);
     }
     const cache=await openCache();
     if(versions.length===meta.dates.length)cachePrune(cache,world.id,versions);
@@ -185,6 +186,7 @@
         if(key)cacheWrite(cache,key,snapshot);
         return {snapshots:[snapshot]};
       }));
+      if(coordinatesOnly)return days[0];
       const index=indexHistory(days.flatMap(d=>d.snapshots));
       if(signature)lastMap={signature,index,latest:JSON.stringify([world.id,versions.slice(0,1)])};
       return index;
@@ -214,7 +216,7 @@
     function unavailable(message='Oyun dünyası alınamadı. Sayfayı yenile.'){
       failed=true;
       $('#raid-message').innerHTML=`<span class="raid-error">${esc(message)}</span>`;
-      const submit=$('#raid-search button[type=submit],#raid-import button');
+      const submit=$('#raid-search button[type=submit],#raid-import button,#needs-preview');
       if(submit)submit.disabled=true;
     }
     async function connect(client,activeWorld,user){
@@ -223,11 +225,28 @@
         $('#raid-message').textContent=world.name;
         listForm();return;
       }
+      if(isNeeds){
+        const label=world.name+' · '+world.speed+'×';
+        $('#raid-message').textContent=label;
+        calculator.connect(world,async ()=>{
+          $('#raid-message').textContent=label+' · Koordinatlar kontrol ediliyor…';
+          let map;
+          try{map=await loadMap(world,false,true);}
+          catch{
+            if(!stopped)$('#raid-message').textContent=label+' · Harita alınamadı. Listedeki mesafeler kullanılıyor.';
+            return;
+          }
+          if(stopped)return;
+          $('#raid-message').textContent=label;
+          calculator.setMap(map.snapshots.at(-1).villages);
+        });
+        return;
+      }
       try{
         prepare(world.id,page);
         const mapPromise=pending.data;
         pending=null;
-        const listPromise=!isNeeds&&account&&db ? Promise.resolve(db.from('yagma_listeleri').select('id,villages,updated_at').eq('world_id',world.id).maybeSingle()) : Promise.resolve(null);
+        const listPromise=account&&db ? Promise.resolve(db.from('yagma_listeleri').select('id,villages,updated_at').eq('world_id',world.id).maybeSingle()) : Promise.resolve(null);
         const formReady=listPromise.then(result=>{
           if(stopped)return;
           if(result?.error&&!isSearch)throw Error("Yağma listesi yüklenemedi.");
@@ -240,17 +259,13 @@
             farm.value=count?'without':'all';
             $('#raid-list-count').innerHTML=listsReady?`· ${houses(count)}`:'';
             $('#raid-list-note').textContent=listsReady?'':account?'Liste yüklenemedi. Liste filtresi kullanılamıyor.':'Liste filtresi için giriş yap.';
-          }else if(!isNeeds)renderLists();
+          }else renderLists();
         });
         const [map]=await Promise.all([mapPromise,formReady]);
         if(stopped)return;
         idx=map;
         $('.raid-find')?.oninput();
         $('#raid-message').textContent=`${world.name} · Son harita: ${idx.snapshots.at(-1).date.split('-').reverse().join('.')} · ${isSearch?idx.snapshots.length+' günlük kayıt. Sabit nüfus kesin pasiflik göstermez. Natar köyleri ayrı değerlendirilir.':'Her dünyada tek bir yağma listen var.'}`;
-        if(isNeeds){
-          $('#raid-message').textContent=world.name+' · '+world.speed+'×';
-          root.AhirRaidNeeds.mount($('#raid-body'),world,idx.snapshots.at(-1).villages,esc);
-        }
         const form=$('#raid-search,#raid-import');
         if(queued&&form?.reportValidity())requestAction(form);
       }catch(e){if(!stopped)unavailable(e.message||'Veriler yüklenemedi.');}
@@ -508,8 +523,13 @@
         $('#raid-message').textContent=world.name+' · Liste silindi.';
       };
     }
+    let calculator;
     frame();
-    if(isSearch)searchForm();else if(isNeeds)$('#raid-body').innerHTML='<section class="raid-card">Yağma rotaları hazırlanıyor…</section>';else listForm(true);
+    if(isSearch)searchForm();
+    else if(isNeeds){
+      $('#raid-message').textContent='';
+      calculator=root.AhirRaidNeeds.mount($('#raid-body'),esc);
+    }else listForm(true);
     return {connect,unavailable,stop(){stopped=true;}};
 
   }
