@@ -1436,3 +1436,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## Saatlik Yağma
 - /portal/yagma/saatlik-yagma/ sayfası haftalık toplamları kullanarak son aralık ve hafta ortalamasını hesaplar. Pazartesi 00.00 UTC haftası, seçilebilir saat farkı, geçmiş, düzenleme, silme ve dönem grafiği eklendi.
 - 027_39 yalnız ahirtools-test veritabanına uygulandı. İki hesapla sahiplik ve işlem testleri rollback ile geçti. Europe 11 yerel tarayıcı önizlemesi UTC+3 ve UTC+5 ile doğrulandı. Tarayıcıdan kalıcı örnek kayıt eklenmedi. Vercel dağıtımı yok.
+
+## Saatlik Yağma — kişisel hafta başlangıcı ve grafik
+- 027_40 yalnız ahirtools-test veritabanına uygulandı. İki kullanıcıyla upsert ve erişim testleri geri alındı. Varsayılan pazartesi 00.00. Gün ve saat hesap/dünya bazında kaydedilir, cihazın yerel saatinde tüm geçmiş yeniden hesaplanır.
+- Otomatik grafik bu hafta için aralıkları, uzun dönemler için hafta başından son ölçüme kadar olan ortalamaları gösterir. Gerçek 181 kayıtta pazartesi 03.00 ile 18 haftalık değer doğrulandı. Kullanıcı ayarı değiştirilmedi. Sekme testi 181 örnek ölçümle 360 ve 1000 pikselde yapıldı. Dağıtım yok.
