@@ -1443,3 +1443,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 ## Yağma sayfalarındaki kısayollar
 - Yağma Listesi kartından iki kısayol kaldırıldı. Pasif Oyuncu Ara içindeki Yağma listem bilgisi artık bağlantısız, ev simgesi ve dinamik köy sayısı korundu. Yerel testler 43/43.
+
+## Ekip Ruhu — Kahramanım
+- Görevlerim ile Ordu Ekle arasına Kahramanım eklendi. Pabuç ve flama grup ve üye bazında tutuluyor. Savunma Organize açıldığında grup_savunma_ordulari paylaşılan ordulara sahibinin varsayılanlarını ekler. Bireysel Yönetim ve ordu kayıtları değişmedi.
+- 027_41 yalnız ahirtools-test üzerinde uygulandı. Üye kaydı, güncelleme, yetki ve planlayıcı okuma testi geri alındı. Yerel testler 44/44. Tarayıcıda Test Üye için aktif grup yoktu, menü ve boş durum görüldü. Dağıtım yapılmadı.

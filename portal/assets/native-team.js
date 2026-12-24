@@ -297,6 +297,43 @@
           });
           return;
         }
+        if(page==='p-ekip-ruhu-kahramanim'){
+          const scope={group_id:group,user_id:account.id};
+          const {data,error}=await db.from('grup_kahramanlari').select('boots,standard').match(scope).maybeSingle();
+          if(!active||current!==version)return;
+          if(error){message('Kahraman bilgileri yüklenemedi. Lütfen tekrar dene.');return;}
+          const options=(values,selected)=>values.map(value=>
+            `<option value="${value}" ${value===selected?'selected':''}>${value?'%'+value:'Yok'}</option>`
+          ).join('');
+          content.innerHTML=`<form>
+            <h2>Kahraman ekipmanı</h2>
+            <p>Bu grupta paylaştığın tüm köylerde bu seçimler savunma planına otomatik gelir. Hız bonusları kahraman gönderildiğinde uygulanır.</p>
+            <fieldset style="border:0;padding:0;margin:1.25rem 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:1rem">
+              <label>Pabuç<select name="boots">${options([0,25,50,75],data?.boots)}</select></label>
+              <label>Flama<select name="standard">${options([0,15,20,25],data?.standard)}</select></label>
+            </fieldset>
+            <button class="button primary" type="submit">Kaydet</button>
+            <span role="status"></span>
+          </form>`;
+          const form=content.querySelector('form'), status=form.querySelector('[role=status]');
+          form.onchange=()=>{status.textContent='';};
+          form.onsubmit=async event=>{
+            event.preventDefault();
+            const fields=form.querySelector('fieldset'), button=form.querySelector('button');
+            if(!active||current!==version||button.disabled)return;
+            const record={...scope,boots:Number(form.elements.boots.value),standard:Number(form.elements.standard.value)};
+            fields.disabled=button.disabled=true;
+            status.textContent='Kaydediliyor…';
+            try{
+              const result=await db.from('grup_kahramanlari').upsert(record,{onConflict:'group_id,user_id'});
+              if(result.error)throw result.error;
+              status.textContent='Kahraman bilgilerin kaydedildi.';
+            }catch{
+              status.textContent='Kayıt yapılamadı. Lütfen tekrar dene.';
+            }finally{fields.disabled=button.disabled=false;}
+          };
+          return;
+        }
         if(page==='p-ekip-ruhu-gorevlerim'){
           rows=await call('grup_ordularim',{p_grup:group});if(!active||current!==version)return;
           const data=await call('grup_gorevlerim',{p_grup:group});if(!active||current!==version)return;
@@ -309,7 +346,7 @@
         const isOwnArmyPage=['p-ekip-ruhu-ordu-ekle','p-ekip-ruhu-ordularim'].includes(page);
         const isVillageArmyEntry=page==='p-ekip-ruhu-ordu-ekle';
         const sharedArmiesOnly=page==='p-ekip-ruhu-ordularim';
-        const listRpc=sharedArmiesOnly?'grup_ordularim_paylasilan':isVillageArmyEntry?'grup_ordularim':'grup_ordulari';
+        const listRpc=page==='p-ekip-ruhu-savunma-organize'?'grup_savunma_ordulari':sharedArmiesOnly?'grup_ordularim_paylasilan':isVillageArmyEntry?'grup_ordularim':'grup_ordulari';
         rows=await call(listRpc,{p_grup:group});if(!active||current!==version)return;
         if(page==='p-ekip-ruhu-savunma-organize'){
           const target=document.createElement('div');content.replaceChildren(target);

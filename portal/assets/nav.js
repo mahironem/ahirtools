@@ -241,6 +241,13 @@ window.AHIR_PORTAL = {
               "status": "available"
             },
             {
+              "id": "p-ekip-ruhu-kahramanim",
+              "path": "/portal/birlik/ekip-ruhu/kahramanim/",
+              "title": "Kahramanım",
+              "icon": "shield",
+              "status": "available"
+            },
+            {
               "id": "p-ekip-ruhu-ordu-ekle",
               "path": "/portal/birlik/ekip-ruhu/ordu-ekle/",
               "title": "Ordu Ekle",
@@ -612,6 +619,17 @@ window.AHIR_PORTAL = {
       "title": "Görevlerim",
       "description": "Sana atanan görevleri ve durumlarını gör.",
       "icon": "list-checks",
+      "kind": "page",
+      "status": "available",
+      "section": "Birlik Yönetimi",
+      "subsection": "Ekip Ruhu"
+    },
+    {
+      "id": "p-ekip-ruhu-kahramanim",
+      "path": "/portal/birlik/ekip-ruhu/kahramanim/",
+      "title": "Kahramanım",
+      "description": "Kahramanının pabuç ve flama bilgilerini kaydet.",
+      "icon": "shield",
       "kind": "page",
       "status": "available",
       "section": "Birlik Yönetimi",
