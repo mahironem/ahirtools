@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="tr" data-theme="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yağma Zamanlayıcısı | AhirTools</title>
+<meta name="description" content="Yağma aralığını ayarla ve süre dolduğunda sesli uyarı al.">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#080d19">
+<link rel="stylesheet" href="/portal/assets/styles.css?v=clean-shell-labels-20261213">
+<script async id="raid-icons" src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script defer src="/portal/assets/nav.js?v=20261224-timer"></script><script defer src="/portal/assets/app.js?v=20261224-timer"></script>
+<link rel="stylesheet" href="/portal/assets/raid-timer.css">
+<script defer src="/portal/assets/raid-timer.js"></script>
+</head><body data-page="p-yagma-zamanlayici"><div id="app"></div>
+<template id="timer-template">
+<section class="rt" data-phase="idle">
+  <div class="rt-face">
+    <div class="rt-dial">
+      <svg viewBox="0 0 320 320" aria-hidden="true">
+        <circle cx="160" cy="160" r="153"/>
+        <circle id="rt-progress" cx="160" cy="160" r="153" pathLength="1" stroke-dasharray="1"/>
+        <circle cx="160" cy="160" r="138" pathLength="60" stroke-dasharray=".11 .89"/>
+      </svg>
+      <span id="rt-status" role="status">Hazır</span>
+      <strong role="timer" id="rt-time">00:06:00</strong>
+      <span class="rt-end"><i data-lucide="bell"></i> <span id="rt-end"></span></span>
+    </div>
+    <div class="rt-actions" hidden>
+      <button class="button subtle" id="rt-stop">Durdur</button>
+      <button class="button subtle" id="rt-pause">Duraklat</button>
+      <button class="button primary" id="rt-restart">Yeniden başlat</button>
+    </div>
+  </div>
+  <form id="rt-settings">
+    <h2><i data-lucide="timer"></i> Yağma aralığı</h2>
+    <fieldset id="rt-fields">
+      <div class="rt-fields">
+        <label>Saat<input type="number" min="0" max="23" required value="0"></label>
+        <label>Dakika<input type="number" min="0" max="59" required value="6"></label>
+        <label>Saniye<input type="number" min="0" max="59" required value="0"></label>
+      </div>
+      <div class="rt-quick"></div>
+    </fieldset>
+    <label for="rt-sound">Alarm sesi</label>
+    <div class="rt-sounds">
+      <select id="rt-sound"><option value="1">Dijital</option><option value="0.75">Kalın ton</option><option value="1.25">İnce ton</option></select>
+      <button type="button" class="button subtle" id="rt-test"><i data-lucide="volume-2"></i> Dinle</button>
+    </div>
+    <button class="button primary" id="rt-start"><i data-lucide="play"></i> Başlat</button>
+    <p>Alarm 65 saniye çalar. Oyuna geçerken bu sekmeyi açık bırak.</p>
+    <div id="rt-error" role="alert"></div>
+  </form>
+</section>
+</template>
+<noscript>Bu arayüzün menülerini görüntülemek için JavaScript etkin olmalıdır.</noscript>
+</body></html>

@@ -111,6 +111,7 @@
       '<div class="tools-grid">'+items.map(it=>smallCard(byPath(it.path) || it)).join('')+'</div>';
   }
   function pageContent(){
+    if(page.id==="p-yagma-zamanlayici")return document.getElementById("timer-template").innerHTML;
     if(["p-yagma-pasif-oyuncu-ara","p-yagma-yagma-listesi","p-yagma-kac-asker-gerekli"].includes(page.id)) return '<div id="portal-raid-module"></div>';
     if(page.id === "p-tablolar-binalar") return '<div id="build-calculator"></div>';
     if(page.id === "p-tablolar-askerler") return '<div id="troops-calculator"></div>';

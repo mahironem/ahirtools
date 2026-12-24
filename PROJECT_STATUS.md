@@ -1428,3 +1428,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 ## Yağma menüsü
 - Kullanıcı isteğiyle Yağma Listesi Verimliliği ve Yağma Raporları sayfaları ve menü kayıtları kaldırıldı.
+
+## Yağma Zamanlayıcısı
+- /portal/yagma/zamanlayici/ sayfası eklendi. Son süre ve ton tarayıcıda tutulur. Sound ile üretilen uyarı Web Audio ile 65 saniye çalacak şekilde zamanlanır. Sayfadan ayrılınca sayaç kapanır.
+- Yerel tarayıcıda üç saniyelik tur, yeniden başlatma, duraklatma, devam, süre değiştirme ve durdurma denendi. Ses örneği dinlendi. 65 saniyenin tamamı ve arka planda oynatma ölçülmedi. Mevcut 38 test geçti. Dağıtım yapılmadı.

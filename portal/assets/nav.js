@@ -147,6 +147,13 @@ window.AHIR_PORTAL = {
           "title": "Kaç Asker Gerekli?",
           "icon": "calculator",
           "status": "planned"
+        },
+        {
+          "id": "p-yagma-zamanlayici",
+          "path": "/portal/yagma/zamanlayici/",
+          "title": "Yağma Zamanlayıcısı",
+          "icon": "timer",
+          "status": "available"
         }
       ]
     },
@@ -729,6 +736,16 @@ window.AHIR_PORTAL = {
       "icon": "calculator",
       "kind": "page",
       "status": "planned",
+      "section": "Yağma"
+    },
+    {
+      "id": "p-yagma-zamanlayici",
+      "path": "/portal/yagma/zamanlayici/",
+      "title": "Yağma Zamanlayıcısı",
+      "icon": "timer",
+      "status": "available",
+      "description": "Yağma aralığını ayarla ve süre dolduğunda sesli uyarı al.",
+      "kind": "page",
       "section": "Yağma"
     },
     {
