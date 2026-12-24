@@ -1425,3 +1425,6 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## Kaç Asker Gerekli — hızlı açılış
 - Form hesap ve dünya doğrulamasından önce açılıyor. Harita ilk yapıştırma veya hesaplama sırasında isteniyor. Geç gelen koordinatlar mevcut raporu ayarları koruyarak güncelliyor.
 - Yerel tarayıcıda bir yenilemede form 128 ms içinde göründü (soğuk açılış ölçümü değil). Test Üye, Europe 11 haritası ve örnek tek hedefle 44 Toytatın Şimşeği doğrulandı. Gecikmiş ve başarısız harita yanıtları simüle edildi. 38/38 test geçti. Dağıtım yok.
+
+## Yağma menüsü
+- Kullanıcı isteğiyle Yağma Listesi Verimliliği ve Yağma Raporları sayfaları ve menü kayıtları kaldırıldı.

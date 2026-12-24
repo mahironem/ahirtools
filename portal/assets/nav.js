@@ -147,20 +147,6 @@ window.AHIR_PORTAL = {
           "title": "Kaç Asker Gerekli?",
           "icon": "calculator",
           "status": "planned"
-        },
-        {
-          "id": "p-yagma-yagma-verimliligi",
-          "path": "/portal/yagma/yagma-verimliligi/",
-          "title": "Yağma Listesi Verimliliği",
-          "icon": "chart-no-axes-combined",
-          "status": "planned"
-        },
-        {
-          "id": "p-yagma-yagma-raporlari",
-          "path": "/portal/yagma/yagma-raporlari/",
-          "title": "Yağma Raporları",
-          "icon": "file-chart-column",
-          "status": "planned"
         }
       ]
     },
@@ -741,26 +727,6 @@ window.AHIR_PORTAL = {
       "title": "Kaç Asker Gerekli?",
       "description": "Liste, TY ve yağma aralığına göre asker ihtiyacı.",
       "icon": "calculator",
-      "kind": "page",
-      "status": "planned",
-      "section": "Yağma"
-    },
-    {
-      "id": "p-yagma-yagma-verimliligi",
-      "path": "/portal/yagma/yagma-verimliligi/",
-      "title": "Yağma Listesi Verimliliği",
-      "description": "Kaynak getirisi ve zaman maliyetini karşılaştır.",
-      "icon": "chart-no-axes-combined",
-      "kind": "page",
-      "status": "planned",
-      "section": "Yağma"
-    },
-    {
-      "id": "p-yagma-yagma-raporlari",
-      "path": "/portal/yagma/yagma-raporlari/",
-      "title": "Yağma Raporları",
-      "description": "Yağma sonuçlarını dönemsel değerlendir.",
-      "icon": "file-chart-column",
       "kind": "page",
       "status": "planned",
       "section": "Yağma"
