@@ -60,10 +60,10 @@
 .raid-main{grid-template-columns:1fr 1fr 1.25fr 1.45fr 1.8fr}
 .raid-grid label,.raid-form label{min-width:0;font-size:13px}
 .raid-grid input,.raid-grid select,.raid-form :is(input,textarea){line-height:1.4;font-weight:400;font-size:14px;font-family:inherit}
-.raid-tools,.raid-tools a,.raid-toolbar label,.raid-person,.raid-stat,.raid-card .button{display:flex;align-items:center;gap:8px}
+.raid-tools,.raid-list-info,.raid-toolbar label,.raid-person,.raid-stat,.raid-card .button{display:flex;align-items:center;gap:8px}
 .raid-tools{flex-wrap:wrap;margin-top:16px}
-.raid-tools a{margin-right:auto;font-size:14px;color:var(--accent);text-decoration:none}
-.raid-tools a:hover,.raid-table button.raid-link:hover,.raid-village:hover{text-decoration:underline}
+.raid-list-info{margin-right:auto;font-size:14px;color:var(--muted)}
+.raid-table button.raid-link:hover,.raid-village:hover{text-decoration:underline}
 .raid-tools .primary{min-width:110px;justify-content:center}
 #raid-search details{border-top:1px solid var(--line);padding-top:12px}
 .raid-card input[type=checkbox]{min-height:0;cursor:pointer;accent-color:var(--accent)}
@@ -103,7 +103,7 @@
  .raid-split{grid-template-columns:100%;gap:0}
  .raid-main{grid-template-columns:repeat(2,minmax(0,1fr))}
  .raid-main label:last-child{grid-column:1/-1}
- .raid-tools a{flex-basis:100%;margin-bottom:6px}
+ .raid-list-info{flex-basis:100%;margin-bottom:6px}
  .raid-card{padding:14px}
 }
 html[data-theme=light] .raid-card .button.primary{color:white;background:var(--accent)}

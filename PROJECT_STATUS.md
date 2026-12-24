@@ -1440,3 +1440,6 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## Saatlik Yağma — kişisel hafta başlangıcı ve grafik
 - 027_40 yalnız ahirtools-test veritabanına uygulandı. İki kullanıcıyla upsert ve erişim testleri geri alındı. Varsayılan pazartesi 00.00. Gün ve saat hesap/dünya bazında kaydedilir, cihazın yerel saatinde tüm geçmiş yeniden hesaplanır.
 - Otomatik grafik bu hafta için aralıkları, uzun dönemler için hafta başından son ölçüme kadar olan ortalamaları gösterir. Gerçek 181 kayıtta pazartesi 03.00 ile 18 haftalık değer doğrulandı. Kullanıcı ayarı değiştirilmedi. Sekme testi 181 örnek ölçümle 360 ve 1000 pikselde yapıldı. Dağıtım yok.
+
+## Yağma sayfalarındaki kısayollar
+- Yağma Listesi kartından iki kısayol kaldırıldı. Pasif Oyuncu Ara içindeki Yağma listem bilgisi artık bağlantısız, ev simgesi ve dinamik köy sayısı korundu. Yerel testler 43/43.

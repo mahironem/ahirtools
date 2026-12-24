@@ -350,7 +350,7 @@
     }
     function searchForm(){
       const body=$('#raid-body');body.innerHTML=`<section class="raid-card"><form id="raid-search"><div class="raid-grid raid-main"><label>X koordinatın<input name="x" type="number" min="-200" max="200" required></label><label>Y koordinatın<input name="y" type="number" min="-200" max="200" required></label><label>Pasiflik süresi<select name="days">${opts(Array.from({length:7},(_,i)=>[i+1,(i+1)+' gün']),2)}</select></label><label>Sıralama<select name="sort">${opts([['distance','Mesafe'],['village','Köy nüfusu'],['player','Oyuncu nüfusu'],['tribe','Kabile']],'distance')}</select></label><label>Yağma listem <select name="farm" disabled><option value="all">Tüm köyler</option><option value="without">Listemde olmayanlar</option><option value="with">Listemde olanlar</option></select></label></div>${advancedPanel()}<div class="raid-tools">
-        <a href="/portal/yagma/yagma-listesi/">${icon('list')} Yağma listem <span id="raid-list-count"></span></a>
+        <span class="raid-list-info">Yağma listem <span id="raid-list-count" aria-live="polite"></span></span>
         <span id="raid-list-note"></span>
         <button type="reset" class="button subtle">Filtreleri temizle</button>
         <button type="submit" class="button primary">${icon('search')} Ara</button>
@@ -426,7 +426,7 @@
     function listForm(initial=false){
       const body=$('#raid-body');if(!initial&&!account){body.innerHTML='<section class="raid-card"><h2>Yağma listem</h2><p>Listeni kaydetmek için giriş yap.</p></section>';return;}
       body.innerHTML=`<div class="raid-split">
-        <section class="raid-card"><div class="raid-toolbar"><h2>${icon('list')} Yağma listem</h2><a class="button subtle" href="/portal/yagma/kac-asker-gerekli/">Kaç asker gerekli?</a><a class="button subtle" href="/portal/yagma/pasif-oyuncu-ara/">${icon('search')} Pasif oyuncu ara</a></div><div id="raid-lists"></div></section>
+        <section class="raid-card"><div class="raid-toolbar"><h2>${icon('list')} Yağma listem</h2></div><div id="raid-lists"></div></section>
         <section class="raid-card"><h2 id="raid-import-title">Listeyi içe aktar</h2>
         <p class="raid-muted">Travian’da saklamak istediğin tüm listeleri aç. <kbd>Ctrl+A</kbd> ve <kbd>Ctrl+C</kbd> ile sayfayı kopyala.</p>
         <form id="raid-import"><div class="raid-form">
