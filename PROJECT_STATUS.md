@@ -1432,3 +1432,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## Yağma Zamanlayıcısı
 - /portal/yagma/zamanlayici/ sayfası eklendi. Son süre ve ton tarayıcıda tutulur. Sound ile üretilen uyarı Web Audio ile 65 saniye çalacak şekilde zamanlanır. Sayfadan ayrılınca sayaç kapanır.
 - Yerel tarayıcıda üç saniyelik tur, yeniden başlatma, duraklatma, devam, süre değiştirme ve durdurma denendi. Ses örneği dinlendi. 65 saniyenin tamamı ve arka planda oynatma ölçülmedi. Mevcut 38 test geçti. Dağıtım yapılmadı.
+
+## Saatlik Yağma
+- /portal/yagma/saatlik-yagma/ sayfası haftalık toplamları kullanarak son aralık ve hafta ortalamasını hesaplar. Pazartesi 00.00 UTC haftası, seçilebilir saat farkı, geçmiş, düzenleme, silme ve dönem grafiği eklendi.
+- 027_39 yalnız ahirtools-test veritabanına uygulandı. İki hesapla sahiplik ve işlem testleri rollback ile geçti. Europe 11 yerel tarayıcı önizlemesi UTC+3 ve UTC+5 ile doğrulandı. Tarayıcıdan kalıcı örnek kayıt eklenmedi. Vercel dağıtımı yok.

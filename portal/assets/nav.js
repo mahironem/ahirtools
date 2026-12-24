@@ -154,6 +154,13 @@ window.AHIR_PORTAL = {
           "title": "Yağma Zamanlayıcısı",
           "icon": "timer",
           "status": "available"
+        },
+        {
+          "id": "p-yagma-saatlik",
+          "path": "/portal/yagma/saatlik-yagma/",
+          "title": "Saatlik Yağma",
+          "icon": "chart-column",
+          "status": "available"
         }
       ]
     },
@@ -745,6 +752,16 @@ window.AHIR_PORTAL = {
       "icon": "timer",
       "status": "available",
       "description": "Yağma aralığını ayarla ve süre dolduğunda sesli uyarı al.",
+      "kind": "page",
+      "section": "Yağma"
+    },
+    {
+      "id": "p-yagma-saatlik",
+      "path": "/portal/yagma/saatlik-yagma/",
+      "title": "Saatlik Yağma",
+      "icon": "chart-column",
+      "status": "available",
+      "description": "Haftalık yağma toplamını kaydet, saatlik hızını karşılaştır.",
       "kind": "page",
       "section": "Yağma"
     },

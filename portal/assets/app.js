@@ -111,6 +111,7 @@
       '<div class="tools-grid">'+items.map(it=>smallCard(byPath(it.path) || it)).join('')+'</div>';
   }
   function pageContent(){
+    if(page.id==="p-yagma-saatlik")return '<div id="hourly-raid"></div>';
     if(page.id==="p-yagma-zamanlayici")return document.getElementById("timer-template").innerHTML;
     if(["p-yagma-pasif-oyuncu-ara","p-yagma-yagma-listesi","p-yagma-kac-asker-gerekli"].includes(page.id)) return '<div id="portal-raid-module"></div>';
     if(page.id === "p-tablolar-binalar") return '<div id="build-calculator"></div>';
@@ -305,7 +306,14 @@
   }
   const raidPages=new Set(['p-yagma-pasif-oyuncu-ara','p-yagma-yagma-listesi','p-yagma-kac-asker-gerekli']);
   let raidView=null,raidTarget=null,raidScope=null;
+  let hourlyView;
   function renderRaidModule(){
+    const hourly=$("hourly-raid");
+    if(hourly){
+      hourlyView??=window.AhirHourly.mount(hourly);
+      hourlyView.connect(client,world,account,ready,worldReady);
+      return;
+    }
     const target=$("portal-raid-module");
     const scope=ready&&world?world.id+'|'+(account?.id||'guest'):null;
     // Keep early edits through initial verification. Drop the whole view on account changes.
