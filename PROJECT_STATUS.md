@@ -1500,3 +1500,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## Bölgesel Analiz ve harita sayaçları
 - Altı sayfada dünya toplamları ve büyük aktif sayaçlar yer alıyor. Köy payı yalnız birlikleri gösteriyor. Dost ve rakip ayarları ayrı bölümde. İki günlük köy hareketi filtresinde eksik kayıt ve sahip değişimi belirsiz tutuluyor.
 - Yerel Europe 11 testinde altı sayfada 792 aktif oyuncu ve 31 aktif birlik görüldü. 88|26 çevresinde 20 karede 147 köyün 80'i pasif, 66'sı büyüyen, 1'i belirsiz. 78 test geçti. Dağıtım yapılmadı.
+
+## Bölgesel Analiz adresi ve hesap filtresi
+- Yeni adres /portal/harita/bolgesel-analiz/. Önceki adres sorgu ve konum bilgilerini koruyarak yönlendirir. Genel sayaçlar sadece bu sayfadan kaldırıldı. İlişki ayarları ve köy hareketi seçimi kaldırıldı.
+- İki günlük hesap filtresi tüm dünyadaki köyleri denetler. Eksik geçmişte hesap gizlenmez. Başlangıç tercihine dahil edildi.
+- Europe 11 yerel tarayıcı kontrolünde 85|28, 20 kare için 154 köy ve 38 oyuncudan 127 köy ve 20 oyuncuya inildi. Eski adres, harita bağlantısı ve harita sayaçları doğrulandı. 79 test geçti. Dağıtım yok.

@@ -62,7 +62,7 @@ function mount({el,world,user,radius,locations,byKey,esc,link,n,ico,tribes,villa
       <div class="am-options">${Object.entries(types).map(([k,[label,color,icon]])=>`<button data-kind="${k}" style="--pin:${color}" aria-pressed="${k===(m?.type||'target')}">${ico(icon)}${label}</button>`).join('')}</div>
       <textarea aria-label="Harita notu" maxlength="300" placeholder="${person?'Oyuncunun tüm köyleri için not…':'Bu koordinat için not…'}">${esc(m?.text||'')}</textarea>
       <div class="at-bar"><button data-mark-save ${locked?'disabled':''}>${ico('bookmark')} ${m?'Güncelle':'Kaydet'}</button>${m?'<button data-mark-delete>Sil</button>':''}<button data-detail>Köy ölçeği</button></div>
-      <a href="/portal/harita/koy-tarla-bulucu/?mapWorld=${world}&amp;x=${x}&amp;y=${y}">${ico('radar')} Bölgesel Analiz</a>`;
+      <a href="/portal/harita/bolgesel-analiz/?mapWorld=${world}&amp;x=${x}&amp;y=${y}">${ico('radar')} Bölgesel Analiz</a>`;
     iconRefresh();
     panel(true);q('.at-panel').scrollTop=0;paint();
 

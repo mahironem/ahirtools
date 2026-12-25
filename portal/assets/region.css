@@ -17,10 +17,6 @@
 .rg-row strong{text-align:right}
 .rg-row button>i,.rg-row button>i i{height:5px;grid-column:1/-1;display:block;border-radius:6px;background:var(--line)}
 .rg-dot{display:inline-block;width:10px;height:10px;margin-right:8px;background:var(--tone);border-radius:50%;box-shadow:0 0 0 1px #8396a688}
-.rg-settings{padding:14px 18px}
-.rg-settings summary{cursor:pointer;font-weight:600}
-.rg-roles{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
-.rg-roles label{overflow-wrap:anywhere;max-width:220px}
 .rg-log summary{color:var(--accent);cursor:pointer}
 .rg-filter{padding:4px}
 .rg-results button{font-size:13px;overflow-wrap:anywhere}
@@ -32,7 +28,7 @@
   .rg-tools label.at-short{flex:1 1 65px}
   .rg-share,.rg-radar,.rg-center,.rg-log{padding:12px}
 }
-.rg-rel{display:flex;gap:14px;flex-wrap:wrap;padding:15px}
-.rg-rel>div{flex:1 1 255px;display:grid;gap:6px;overflow-wrap:anywhere}
-.rg-rel span{color:var(--muted)}
-.rg-rel .lucide{color:inherit}
+.rg-tools [data-hide-passive][aria-pressed=true]{background:var(--accentbg);border-color:var(--accent);color:var(--accent)}
+.rg-tools [data-hide-passive]{margin-left:0;display:flex;align-items:center;gap:8px}
+.rg-tools [data-hide-passive]::before{content:'';width:26px;height:16px;border-radius:12px;background:radial-gradient(circle at 8px 50%,white 5px,transparent 6px) #64748b}
+.rg-tools [data-hide-passive][aria-pressed=true]::before{background:radial-gradient(circle at 18px 50%,white 5px,transparent 6px) var(--accent)}

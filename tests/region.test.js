@@ -18,8 +18,7 @@ test('regional shares count each village once, including hidden groups and direc
   assert.equal(r.pop,100);
   assert.equal(r.players,3);
   assert.equal(r.capitals,1);
-  assert.deepEqual(r.balance,{neutral:1,enemy:2,friend:1});
-  assert.equal(r.nearest.enemy.village_id,2);
+  assert.equal(r.group(r.rows[1]),0);
   assert.deepEqual(r.groups.map(g=>g.count),[2,1,1]);
   assert.equal(r.groups[0].color,'#ee1122');
   assert.equal(r.alliances[0].pop,60);
@@ -42,29 +41,33 @@ test('regional activity includes departures, counts repeated transfers once and 
   assert.equal(r.changes.length,4);
   assert.equal(r.hasHistory,true);
 });
-const {villageActivity,activityMatch}=require('../portal/assets/region.js');
-function activity(a,b,c,middleDay=19){
-  const db=build([snapshot(18,...(a?[a]:[])),snapshot(middleDay,b),snapshot(20,c)]);
-  return villageActivity(db.days,c);
-}
-test('two-day village status checks each interval independently of other villages',()=>{
-  const a=village(1,0,0),b={...a,population:12};
-  assert.equal(activity(a,b,a),'growing');
-  assert.equal(activity(a,a,b),'growing');
-  assert.equal(activity(b,a,a),'passive');
-  assert.equal(activity(a,a,a),'passive');
+
+const {accountActivity}=require('../portal/assets/region.js');
+test('a growing village outside the radius keeps all the account’s villages even with flat total population',()=>{
+  const local=village(1,0,0),far=village(2,50,0,1),other=village(3,60,0,1),quiet=village(4,0,1);
+  const changed=[local,{...far,population:21},{...other,population:29},quiet];
+  const db=build([snapshot(18,local,far,other,quiet),snapshot(19,...changed),snapshot(20,local,far,other,quiet)]);
+  assert.equal(accountActivity(db.days).get(1),'active');
+  assert.equal(scan(db).rows.length,2);
+  const filtered=scan(db,{hidePassive:true});
+  assert.deepEqual(filtered.rows,[local]);
+  assert.equal(filtered.alliances[0].count,1);
+  assert.equal(filtered.players,1);
+  assert.equal(filtered.pop,local.population);
 });
-test('missing history and ownership changes remain visible when hiding passive villages',()=>{
-  const a=village(1,0,0);
-  assert.equal(activity(null,a,a),'unknown');
-  assert.equal(activity(a,{...a,player_id:5},a),'unknown');
-  assert.equal(activity(a,a,a,18),'unknown');
-  assert.equal(villageActivity([],a),'unknown');
-  for(const state of ['unknown','passive','growing']){
-    assert.equal(activityMatch(state,''),true);
-    assert.equal(activityMatch(state,'hide'),state!=='passive');
-    assert.equal(activityMatch(state,'passive'),state==='passive');
-    assert.equal(activityMatch(state,'growing'),state==='growing');
-    assert.equal(activityMatch(state,'unknown'),state==='unknown');
+test('two days of flat or falling populations hide the whole account and update movement history',()=>{
+  const a=village(1,0,0),b=village(2,1,1,1);
+  const db=build([snapshot(18,a,b),snapshot(19,a,b),snapshot(20,{...a,population:8},b)]);
+  assert.equal(accountActivity(db.days).get(1),'passive');
+  assert.equal(scan(db,{hidePassive:true}).rows.length,0);
+  const growing=build([snapshot(18,a,b),snapshot(19,a,b),snapshot(20,a,{...b,population:24})]);
+  assert.equal(scan(growing,{hidePassive:true}).rows.length,2);
+});
+test('incomplete history, ownership changes and lost villages do not establish inactivity',()=>{
+  const a=village(1,0,0),b=village(2,1,1,1);
+  for(const history of [[snapshot(20,a)],[snapshot(17,a),snapshot(19,a),snapshot(20,a)],
+    [snapshot(18,a,b),snapshot(19,a),snapshot(20,a)],
+    [snapshot(18,a),snapshot(19,{...a,player_id:3}),snapshot(20,a)]]){
+    assert.deepEqual(scan(build(history),{hidePassive:true}).rows,[a]);
   }
 });

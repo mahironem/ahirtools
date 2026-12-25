@@ -338,8 +338,8 @@ window.AHIR_PORTAL = {
           "status": "available"
         },
         {
-          "id": "p-harita-koy-tarla-bulucu",
-          "path": "/portal/harita/koy-tarla-bulucu/",
+          "id": "p-harita-bolgesel-analiz",
+          "path": "/portal/harita/bolgesel-analiz/",
           "title": "Bölgesel Analiz",
           "icon": "locate-fixed",
           "status": "available"
@@ -831,8 +831,8 @@ window.AHIR_PORTAL = {
       "section": "Harita & İstihbarat"
     },
     {
-      "id": "p-harita-koy-tarla-bulucu",
-      "path": "/portal/harita/koy-tarla-bulucu/",
+      "id": "p-harita-bolgesel-analiz",
+      "path": "/portal/harita/bolgesel-analiz/",
       "title": "Bölgesel Analiz",
       "description": "Yakınındaki grupları, birliklerin köy payını ve bölgedeki değişimleri incele.",
       "icon": "locate-fixed",
