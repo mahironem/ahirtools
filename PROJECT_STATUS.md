@@ -1505,3 +1505,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Yeni adres /portal/harita/bolgesel-analiz/. Önceki adres sorgu ve konum bilgilerini koruyarak yönlendirir. Genel sayaçlar sadece bu sayfadan kaldırıldı. İlişki ayarları ve köy hareketi seçimi kaldırıldı.
 - İki günlük hesap filtresi tüm dünyadaki köyleri denetler. Eksik geçmişte hesap gizlenmez. Başlangıç tercihine dahil edildi.
 - Europe 11 yerel tarayıcı kontrolünde 85|28, 20 kare için 154 köy ve 38 oyuncudan 127 köy ve 20 oyuncuya inildi. Eski adres, harita bağlantısı ve harita sayaçları doğrulandı. 79 test geçti. Dağıtım yok.
+
+## Dünya Haritası pasif hesap filtresi
+- Bölgesel Analiz ile aynı iki günlük hesap denetimi atlas-core içinde paylaşılıyor. Haritada köyler, arka plan, etki alanları, mini harita ve işaretler filtrelenir. Menü geçişlerinde bölge dosyalarının eksik kalması giderildi.
+- Yerel Europe 11 testinde SGS 788 → 769 → 788 köy, tam ekranda filtreli 769. Menüden çift yönlü geçiş ve 85|28 bölge kontrolü (127 köy) başarılı. 80 test geçti. Dağıtım yok.

@@ -2,7 +2,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {analyze}=require('../portal/assets/region.js');
 const {decode}=require('../portal/assets/atlas-groups.js');
-const {build}=require('../portal/assets/atlas-core.js');
+const {build,accountActivity}=require('../portal/assets/atlas-core.js');
 const village=(id,x,y,owner=id,aid=1)=>({village_id:id,x,y,player_id:owner,alliance_id:aid,
   population:10*id,alliance_tag:'A'+aid,is_capital:id===1});
 const snapshot=(d,...villages)=>({date:'2026-12-'+d,villages});
@@ -42,7 +42,7 @@ test('regional activity includes departures, counts repeated transfers once and 
   assert.equal(r.hasHistory,true);
 });
 
-const {accountActivity}=require('../portal/assets/region.js');
+
 test('a growing village outside the radius keeps all the account’s villages even with flat total population',()=>{
   const local=village(1,0,0),far=village(2,50,0,1),other=village(3,60,0,1),quiet=village(4,0,1);
   const changed=[local,{...far,population:21},{...other,population:29},quiet];

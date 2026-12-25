@@ -1,30 +1,7 @@
 (function(root){
 'use strict';
-const {distance,offset}=typeof module==='undefined'?root.AtlasCore:require('./atlas-core.js');
+const {distance,offset,accountActivity}=typeof module==='undefined'?root.AtlasCore:require('./atlas-core.js');
 const colors=['#22c8b1','#ffac54','#9691ff','#5aaefa','#f37996','#a9d453','#e879f9','#facc15'];
-// Evaluate the whole account before applying the regional radius.
-function accountActivity(days){
-  const result=new Map();
-  const [start,middle,end]=days.slice(-3);
-  if(!end||Date.parse(end.date)-Date.parse(middle.date)!==86400000||
-    Date.parse(middle.date)-Date.parse(start.date)!==86400000)return result;
-  for(const [id,player] of end.p){
-    const count=player.rows.length;
-    let uncertain=start.p.get(id)?.rows.length!==count||middle.p.get(id)?.rows.length!==count;
-    let growing=false;
-    for(const v of player.rows){
-      const a=start.v.get(v.village_id),b=middle.v.get(v.village_id);
-      if(!a||!b||a.player_id!==id||b.player_id!==id||
-        ![a.population,b.population,v.population].every(Number.isFinite)){
-        uncertain=true;
-        continue;
-      }
-      if(b.population>a.population||v.population>b.population){growing=true;break;}
-    }
-    result.set(id,growing?'active':uncertain?'unknown':'passive');
-  }
-  return result;
-}
 function analyze({all,events,days,x,y,range,radius,groups,hidePassive=false,activity}){
   const measure=v=>distance(v,x,y,radius);
   const inside=v=>measure(v)<=range;
@@ -215,6 +192,6 @@ function mount({el,world,user,all,days,events,radius,esc,metric,ico,n,feed,perio
     badge:v=>dot(report.byGroup.get(report.group(v))),
     change:v=>[report.fresh.has(v.village_id)&&'Yeni köy',report.taken.has(v.village_id)&&'El değiştirdi'].filter(Boolean).join(' · ')||'—'};
 }
-const api={mount,analyze,accountActivity};
+const api={mount,analyze};
 if(typeof module!=='undefined')module.exports=api;else root.AtlasRegion=api;
 })(globalThis);

@@ -80,6 +80,29 @@ function build(snapshots){
   const active={players:activeCount(days,'p',3),alliances:activeCount(days,'a',1)};
   return {days,now,first,gaps,active,events:events.reverse()};
 }
-const api={build,norm,offset,distance};
+// Evaluate the whole account before applying the regional radius.
+function accountActivity(days){
+  const result=new Map();
+  const [start,middle,end]=days.slice(-3);
+  if(!end||Date.parse(end.date)-Date.parse(middle.date)!==86400000||
+    Date.parse(middle.date)-Date.parse(start.date)!==86400000)return result;
+  for(const [id,player] of end.p){
+    const count=player.rows.length;
+    let uncertain=start.p.get(id)?.rows.length!==count||middle.p.get(id)?.rows.length!==count;
+    let growing=false;
+    for(const v of player.rows){
+      const a=start.v.get(v.village_id),b=middle.v.get(v.village_id);
+      if(!a||!b||a.player_id!==id||b.player_id!==id||
+        ![a.population,b.population,v.population].every(Number.isFinite)){
+        uncertain=true;
+        continue;
+      }
+      if(b.population>a.population||v.population>b.population){growing=true;break;}
+    }
+    result.set(id,growing?'active':uncertain?'unknown':'passive');
+  }
+  return result;
+}
+const api={build,norm,offset,distance,accountActivity};
 if(typeof module!=='undefined')module.exports=api;else root.AtlasCore=api;
 })(globalThis);

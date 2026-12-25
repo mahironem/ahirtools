@@ -216,7 +216,11 @@ function villageNames(ctx,points,unit){
   }
   ctx.restore();
 }
-function mount({tribes,village,root,all,radius,players,alliances,form,user,world,ico,draw,esc,link,n,norm}){
+function mapVillages(all,activity){
+  const rows=activity?all.filter(v=>activity.get(v.player_id)!=='passive'):all;
+  return {rows,locations:new Map(rows.map(v=>[v.x+'|'+v.y,v]))};
+}
+function mount({tribes,village,root,all,days,radius,players,alliances,form,user,world,ico,draw,esc,link,n,norm}){
   const q=s=>root.querySelector(s),canvas=q('.at-map canvas'),mini=q('.at-mini');
   const tip=document.createElement('div');
   tip.className='at-tip';tip.hidden=true;
@@ -228,7 +232,19 @@ function mount({tribes,village,root,all,radius,players,alliances,form,user,world
   canvas.onpointerleave=resetHover;
   canvas.addEventListener('pointerdown',resetHover);
   const cam=camera(radius),{state,wrap,width}=cam;
-  const selected=new Map(),locations=new Map(all.map(v=>[v.x+'|'+v.y,v]));
+  const selected=new Map(),hide=q('[data-hide-passive]');
+  const complete=mapVillages(all);
+  let current=complete,filtered;
+  const locations={get:key=>current.locations.get(key)};
+  const hiddenAt=key=>current!==complete&&complete.locations.has(key)&&!current.locations.has(key);
+  function setPassiveFilter(enabled){
+    hide.checked=enabled;
+    if(enabled&&!filtered)filtered=mapVillages(all,globalThis.AtlasCore.accountActivity(days));
+    current=enabled?filtered:complete;
+    resetHover();
+    marks.refreshVisibility();
+  }
+  hide.onchange=()=>{setPassiveFilter(hide.checked);draw();};
   const f=form.elements;
   let dots=[],background=false,tile,labels=[],previous=new Map();
   const regions=q('[data-regions]'),names=q('[data-labels]'),grid=q('[data-grid]');
@@ -275,7 +291,7 @@ function mount({tribes,village,root,all,radius,players,alliances,form,user,world
     const size=Math.min(16,Math.max(2.6,unit*.76));
     if(background){
       ctx.fillStyle='#35465c';
-      for(const v of all)ctx.fillRect(px(v.x)-1,py(v.y)-1,2,2);
+      for(const v of current.rows)ctx.fillRect(px(v.x)-1,py(v.y)-1,2,2);
     }
     for(const {v,color,player} of dots){
       const x=px(v.x),y=py(v.y);
@@ -341,7 +357,7 @@ function mount({tribes,village,root,all,radius,players,alliances,form,user,world
   function go(x,y){
     cam.move(x,y);state.z=Math.max(state.z,width>500?64:32);commit(false);
   }
-  const marks=globalThis.AtlasMarks.mount({el:root,world,user,radius,locations,byKey,esc,link,n,ico,tribes,village,paint,go,panel});
+  const marks=globalThis.AtlasMarks.mount({el:root,world,user,radius,locations,hiddenAt,byKey,esc,link,n,ico,tribes,village,paint,go,panel});
   const stage=q('.at-grid'),full=q('[data-full]'),find=q('.am-jump input');
   const resize=new ResizeObserver(()=>{if(root.isConnected)paint();else resize.disconnect();});
   resize.observe(canvas);
@@ -371,7 +387,7 @@ function mount({tribes,village,root,all,radius,players,alliances,form,user,world
   };
   function locate(){
     const text=norm(find.value.trim()),xy=find.value.trim().match(/^\(?\s*(-?\d+)\s*[,| ]\s*(-?\d+)\s*\)?$/);
-    const row=xy?{x:+xy[1],y:+xy[2]}:text&&(all.find(v=>norm(v.village_name)===text)||all.find(v=>norm(v.player_name)===text&&v.is_capital)||all.find(v=>norm(v.player_name)===text));
+    const row=xy?{x:+xy[1],y:+xy[2]}:text&&(current.rows.find(v=>norm(v.village_name)===text)||current.rows.find(v=>norm(v.player_name)===text&&v.is_capital)||current.rows.find(v=>norm(v.player_name)===text));
     if(!row||Math.max(Math.abs(row.x),Math.abs(row.y))>radius){find.setCustomValidity('Tam köy veya oyuncu adı ya da geçerli bir X|Y yaz.');find.reportValidity();return;}
     go(row.x,row.y);marks.inspect(row.x,row.y);
   }
@@ -427,7 +443,7 @@ function mount({tribes,village,root,all,radius,players,alliances,form,user,world
       tile=texture(width,field);labels=selected.size||groups.enabled?field.labels:field.labels.slice(0,10);
       previous=new Map(dots.map(d=>[d.v,d]));
     }
-    background=rows.length<all.length;
+    background=rows.length<current.rows.length;
     q('#at-legend').innerHTML=selected.size||groups.enabled?'':top.map(a=>`<button data-add="a${a}"><span style="color:${auto.get(a).color}">●</span> ${esc(byKey.get('a'+a).name)} · ${counts.get(a)} ＋</button>`).join('');
     for(const type of ['a','p']){
       const list=selected.size?[...selected.values()].filter(l=>l.item.type===type):[];
@@ -462,9 +478,9 @@ function mount({tribes,village,root,all,radius,players,alliances,form,user,world
     else if('home'in d){cam.move(0,0);state.z=1;commit(false);}
   }
   function center(x,y,z=state.z){cam.move(x,y);state.z=z;}
-  return {update,act,center,add,account:id=>{selected.clear();groups.read(id);marks.read(id);matches();},clear:()=>{selected.clear();search.value='';matches();center(0,0,1);},
+  return {get villages(){return current.rows;},update,act,center,add,account:id=>{selected.clear();groups.read(id);marks.read(id);matches();},clear:()=>{setPassiveFilter(false);selected.clear();search.value='';matches();center(0,0,1);},
     accepts:v=>(!selected.size&&!groups.enabled)||!!layer(v,selected,groups.active)};
 }
-const api={camera,bind,layer,mount,territory,detailLevel,axisTicks};
+const api={mapVillages,camera,bind,layer,mount,territory,detailLevel,axisTicks};
 if(typeof module!=='undefined')module.exports=api;else root.AtlasMap=api;
 })(globalThis);

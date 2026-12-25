@@ -17,13 +17,22 @@ function decode(raw,radius){
     (m.id===point(m.x,m.y)||/^p\d+$/.test(m.id))))throw Error('invalid marks');
   return new Map(list.map(m=>[m.id,m]));
 }
-function mount({el,world,user,radius,locations,byKey,esc,link,n,ico,tribes,village,paint,go,panel}){
+function mount({el,world,user,radius,locations,hiddenAt,byKey,esc,link,n,ico,tribes,village,paint,go,panel}){
   const q=s=>el.querySelector(s),box=q('.am-inspector'),list=q('.am-list'),filter=q('[data-mark-filter]');
   const iconRefresh=()=>root.lucide?.createIcons();
   const title=(x,y)=>locations.get(point(x,y))?.village_name||'Arazi';
   let marks,storage,raw,locked,focus;
   const status=msg=>q('.am-status').textContent=msg;
-  const visible=m=>m&&(!filter.value||filter.value===m.type);
+  function hiddenMark(m){
+    const p=m.id.startsWith('p')&&byKey.get(m.id);
+    const v=p?.rows[0]||m;
+    return hiddenAt(point(v.x,v.y));
+  }
+  const visible=m=>m&&!hiddenMark(m)&&(!filter.value||filter.value===m.type);
+  function refreshVisibility(){
+    if(focus)box.hidden=hiddenAt(point(focus.x,focus.y));
+    render();
+  }
   function read(id){
     storage=storeKey(world,id);locked=false;focus=null;box.hidden=true;box.replaceChildren();status('');
     try{raw=localStorage.getItem(storage);marks=decode(raw,radius);}
@@ -35,7 +44,7 @@ function mount({el,world,user,radius,locations,byKey,esc,link,n,ico,tribes,villa
       const [label,color,icon]=types[m.type],p=byKey.get(m.id);
       return `<button data-pin="${m.id}" style="--pin:${color}">${ico(icon)}<span>${esc(p?.name||m.title)} <small>${m.id.startsWith('p')?'Oyuncu':'('+point(m.x,m.y)+')'}</small><small>${label}${m.text?' · '+esc(m.text):''}</small></span></button>`;
     }).join('');
-    q('[data-mark-count]').textContent=marks.size;
+    q('[data-mark-count]').textContent=[...marks.values()].filter(m=>!hiddenMark(m)).length;
     iconRefresh();
   }
   function save(m,remove){
@@ -50,6 +59,7 @@ function mount({el,world,user,radius,locations,byKey,esc,link,n,ico,tribes,villa
     filter.value='';render();paint();inspect(m.x,m.y,m.id);status(remove?'İşaret kaldırıldı.':'İşaret kaydedildi.');
   }
   function inspect(x,y,scope){
+    if(hiddenAt(point(x,y))){status('Bu konum pasif hesap filtresiyle gizlendi.');return;}
     const xy=point(x,y),v=locations.get(xy),pk=v&&playerKey(v),p=byKey.get(pk);
     const id=scope||(p&&marks.has(pk)&&!marks.has(xy)?pk:xy);
     const m=marks.get(id),person=id.startsWith('p');
@@ -109,7 +119,7 @@ function mount({el,world,user,radius,locations,byKey,esc,link,n,ico,tribes,villa
   filter.innerHTML='<option value="">Tümü</option>'+Object.entries(types).map(([k,[label]])=>`<option value="${k}">${label}</option>`).join('');
   filter.onchange=()=>{render();paint();};
   read(user);
-  return {read,inspect,draw,act,get focus(){return focus;}};
+  return {read,inspect,draw,act,refreshVisibility,get focus(){return box.hidden?null:focus;}};
 }
 const api={mount,storeKey,decode};
 if(typeof module!=='undefined')module.exports=api;else root.AtlasMarks=api;

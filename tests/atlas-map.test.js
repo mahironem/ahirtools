@@ -69,3 +69,21 @@ test('coordinate labels stay inside the ruler without overlap at a wrapped seam'
   assert.ok(ticks.length>=6);
   assert.ok(ticks.every((t,i)=>t.pos>=20&&t.pos<=782&&(!i||t.pos-ticks[i-1].pos>=40)));
 });
+
+test('map excludes passive markers, lookup and influence while preserving active and uncertain accounts',()=>{
+  const {mapVillages,territory}=require('../portal/assets/atlas-map.js');
+  const {build,accountActivity}=require('../portal/assets/atlas-core.js');
+  const row=(village_id,player_id,x,population=100)=>({village_id,player_id,x,y:0,population,alliance_id:1});
+  const snapshot=(date,pop)=>({date,villages:[row(1,1,0),row(2,2,25),row(3,2,-25,pop)]});
+  const latest=snapshot('2026-12-25',103);
+  latest.villages.push(row(4,3,40));
+  const db=build([snapshot('2026-12-23',100),snapshot('2026-12-24',104),latest]);
+  const all=latest.villages,filtered=mapVillages(all,accountActivity(db.days));
+  assert.deepEqual(filtered.rows.map(v=>v.village_id),[2,3,4]);
+  assert.equal(filtered.locations.has('0|0'),false);
+  const field=rows=>territory(101,rows.map(v=>({v,key:v.alliance_id,color:'#f04040',name:'A'})));
+  const center=50*101+50;
+  assert.equal(field(filtered.rows).power[center],0);
+  assert.ok(field(mapVillages(all).rows).power[center]>0);
+  assert.deepEqual(mapVillages(all,new Map()).rows,all);
+});

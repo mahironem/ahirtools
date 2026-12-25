@@ -89,7 +89,7 @@ function mount(el,world,mode,{now,days,first,events,gaps,active},user){
     </form>
     <div class="at-note" role="status"></div>
     ${map?`<div class="at-grid"><section class="at-card at-map"><div class="at-bar"><b>${ico('map')} Dünya Haritası</b><button data-panel aria-expanded="false">${ico('layers')} Panel</button><span id="at-center"></span><button data-home title="Dünyayı ortala" aria-label="Dünyayı ortala">${ico('crosshair')}</button><button data-zoom="-1" aria-label="Uzaklaştır">−</button><span id="at-zoom"></span><button data-zoom="1" aria-label="Yakınlaştır">+</button><button data-full aria-label="Tam ekran" title="Tam ekran">${ico('maximize')}</button></div>
-    <div class="at-terrain"><label><input type="checkbox" checked data-regions> Etki alanları</label><label><input type="checkbox" checked data-labels> Bölge ve köy adları</label><label><input type="checkbox" checked data-grid> Izgara</label><button data-inspect="0|0">${ico('map-pin')} İşaretle</button></div>
+    <div class="at-terrain"><label><input type="checkbox" checked data-regions> Etki alanları</label><label><input type="checkbox" checked data-labels> Bölge ve köy adları</label><label><input type="checkbox" checked data-grid> Izgara</label><label title="Son iki günde hiçbir köyünde nüfus artışı olmayan hesapları gizler. Geçmişi yetersiz hesaplar görünür kalır."><input type="checkbox" data-hide-passive> Pasif hesapları gizle</label><button data-inspect="0|0">${ico('map-pin')} İşaretle</button></div>
     <div class="at-surface"><canvas width="960" height="960" aria-label="Köy dağılımı. Merkez için X ve Y alanlarını kullan."></canvas><canvas class="at-axis-x" aria-hidden="true"></canvas><canvas class="at-axis-y" aria-hidden="true"></canvas><span class="at-axis-key" aria-hidden="true">X/Y</span></div><div id="at-hover">Sürükleyerek gez · Tekerlekle yakınlaştır · Tıklayarak incele</div></section>
     <aside class="at-card at-panel">
       <section class="am-inspector" hidden></section><div class="am-status" role="status"></div>
@@ -188,7 +188,7 @@ function mount(el,world,mode,{now,days,first,events,gaps,active},user){
     if(!dialog.open)dialog.showModal();
     dialog.scrollTop=0;icons();
   }
-  const viewer=map?window.AtlasMap.mount({root:el,all,radius,players,alliances,form,user,tribes,village,world:world.id,ico,draw:()=>{page=0;draw();},esc,link,n,norm}):null;
+  const viewer=map?window.AtlasMap.mount({root:el,all,days,radius,players,alliances,form,user,tribes,village,world:world.id,ico,draw:()=>{page=0;draw();},esc,link,n,norm}):null;
   function profileMap(canvas,rows){
     const ctx=canvas.getContext('2d'),w=canvas.width,unit=w/(radius*2+1);
     ctx.fillStyle='#091424';ctx.fillRect(0,0,w,w);
@@ -210,7 +210,7 @@ function mount(el,world,mode,{now,days,first,events,gaps,active},user){
     if(journal){
       rows=events.filter(e=>(!f.kind.value||e.kind===f.kind.value)&&(!f.day.value||e.date===f.day.value)&&eventMatch(e,text));
     }else if(villages){
-      rows=(region?region.render():all).filter(v=>(!viewer||viewer.accepts(v))&&byTribe(v.tribe)&&(!f.cap.value||+f.cap.value===+v.is_capital)&&contains(text,v.player_name,v.village_name,v.alliance_tag,v.x+'|'+v.y));
+      rows=(region?region.render():viewer.villages).filter(v=>(!viewer||viewer.accepts(v))&&byTribe(v.tribe)&&(!f.cap.value||+f.cap.value===+v.is_capital)&&contains(text,v.player_name,v.village_name,v.alliance_tag,v.x+'|'+v.y));
       if(map){
         viewer.update(f.range.value?rows.filter(v=>distance(v,x,y,radius)<=+f.range.value):rows);
         return;
