@@ -58,7 +58,6 @@ html[data-theme=light] .atlas{--neg:#b42341}
 #at-hover{color:var(--accent);background:var(--accentbg)}
 #at-legend{gap:6px}
 #at-legend button{font-size:12px;padding:6px}
-.at-map+.at-list td{padding:9px 12px;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:1050px){.at-grid{grid-template-columns:minmax(0,1fr)}.at-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.at-map canvas{max-width:620px;margin:auto}}
 @media(max-width:680px){.at-overview{grid-template-columns:minmax(0,1fr)}.at-stat{gap:7px;padding:10px}.at-stat img{width:26px;height:26px}.at-stats{gap:6px}.atlas .at-dialog{padding:10px}.at-bar{gap:6px}.at-controls{gap:8px;padding:10px}.atlas label.at-short{flex:1 1 25%}.atlas label.at-find{flex-basis:100%}.atlas td,.atlas th{padding:8px}.atlas small{font-size:12px}}
 
@@ -88,7 +87,6 @@ html[data-theme=light] .atlas{--neg:#b42341}
 .at-layer input{height:18px;width:18px;margin:0;flex:none;cursor:pointer}
 .at-layer button[data-drop]{padding:4px 9px}
 .at-layer:has(input:not(:checked)){opacity:.65}
-.at-grid+.at-list td{padding:8px 16px}
 @media(min-width:1051px){.at-grid{grid-template-columns:minmax(0,1fr) minmax(330px,35%)}}
 @media(max-width:900px){.at-grid{grid-template-columns:minmax(0,1fr)}.at-panel{padding:14px}.at-over{grid-template-columns:110px 1fr}}
 
@@ -164,12 +162,12 @@ body:has(.at-wide){overflow:hidden}
 .at-grid.at-wide{position:fixed;inset:0;z-index:9999;background:#091424;overflow:hidden;display:block}
 .at-wide .at-map,.at-wide .at-map canvas{border:0;border-radius:0;width:100%;height:100%;max-width:none}
 .at-wide .at-map>.at-bar,.at-wide .at-terrain,.at-wide #at-hover,.at-wide .at-panel{position:absolute;z-index:2;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 26px #0004}
-.at-wide .at-map>.at-bar{top:24px;left:28px;right:18px;min-height:0;padding:7px 10px;gap:8px;flex-wrap:nowrap}
+.at-wide .at-map>.at-bar{top:36px;left:56px;right:18px;min-height:0;padding:7px 10px;gap:8px;flex-wrap:nowrap}
 .at-wide .at-map [data-panel]{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:33px}
 .at-wide [data-panel][aria-expanded=true]{color:var(--accent);background:var(--accentbg)}
 .at-wide .at-terrain{bottom:14px;left:20px;padding:8px}
 .at-wide #at-hover{bottom:16px;right:16px;max-width:42%;pointer-events:none}
-.at-wide .at-panel{display:none;right:18px;top:88px;bottom:14px;width:min(390px,92vw);box-sizing:border-box;overflow:auto;overscroll-behavior:contain;align-content:start;z-index:3}
+.at-wide .at-panel{display:none;right:18px;top:99px;bottom:14px;width:min(390px,92vw);box-sizing:border-box;overflow:auto;overscroll-behavior:contain;align-content:start;z-index:3}
 .at-wide.at-show-panel .at-panel{display:grid}
 .at-wide:not(.at-show-panel) .at-panel{display:block;top:auto;bottom:82px;width:clamp(115px,13vw,210px);padding:5px}
 .at-wide:not(.at-show-panel) .at-panel>#at-legend,.at-wide:not(.at-show-panel) .at-panel>:not(.at-over),.at-wide:not(.at-show-panel) .at-over>div{display:none}
@@ -180,9 +178,9 @@ body:has(.at-wide){overflow:hidden}
 .at-grid:not(.at-wide) .am-inspector:not([hidden]){position:fixed;bottom:8px;right:8px;width:min(380px,94vw);max-height:55dvh;overflow:auto;box-sizing:border-box;z-index:30;box-shadow:0 8px 40px #0006}
 .at-wide .at-map>.at-bar b{display:none}
 .at-wide .at-terrain{bottom:5px;left:5px;right:5px}
-.at-wide .at-map>.at-bar{left:5px;right:5px;gap:4px;justify-content:space-between;padding:5px}
+.at-wide .at-map>.at-bar{left:48px;right:5px;gap:4px;justify-content:space-between;padding:5px}
 .at-wide .at-map>.at-bar button{padding:4px 7px}
-.at-wide .at-panel{right:6px;top:78px}
+.at-wide .at-panel{right:6px;top:90px}
 }
 @media(max-width:540px){.at-wide #at-center,.at-wide:not(.at-show-panel) .at-panel{display:none}.at-wide.at-show-panel .at-panel{top:auto;max-height:52dvh}}
 @media(max-width:620px){.at-map .at-bar b{display:none}.at-map .at-bar{padding:8px}.at-terrain{padding:0 8px 8px;gap:5px}.atlas .at-terrain label{padding:5px 7px}}
@@ -190,5 +188,17 @@ body:has(.at-wide){overflow:hidden}
 .at-map{position:relative}
 .at-tip{pointer-events:none;position:absolute;z-index:1;max-width:225px;background:#081523f5;border:1px solid #47677e;border-radius:10px;padding:9px 12px;box-shadow:0 5px 18px #0005;color:#edf8ff;overflow-wrap:anywhere;font-size:13px}
 .at-tip span{display:block;color:#accada;margin-top:4px}
-.at-wide.at-panel-left.at-show-panel .at-panel{left:16px;right:auto}
+.at-wide.at-panel-left.at-show-panel .at-panel{left:50px;right:auto;max-width:calc(100vw - 58px)}
 .at-map #at-hover{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.at-stat .at-active{display:block;color:var(--muted);font-size:12px;line-height:1.5;margin-top:4px}
+.at-active strong{display:inline-block;font-size:15px;color:var(--accent);margin-left:3px}
+.at-nearby{display:block;line-height:1.6}
+.at-surface{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:28px minmax(0,1fr);height:min(78dvh,85vw);background:#152c43;overflow:hidden}
+.at-wide .at-surface{height:100%}
+.at-surface canvas{width:100%;height:100%;min-width:0;min-height:0;aspect-ratio:auto;border-radius:0;grid-area:2/2}
+.at-surface canvas.at-axis-x{grid-area:1/2;pointer-events:none}
+.at-surface canvas.at-axis-y{grid-area:2/1;pointer-events:none}
+.at-axis-key{grid-area:1/1;display:grid;place-items:center;color:#64f1d1;font:bold 12px system-ui;background:#0e2033}
+.at-wide .at-terrain{left:49px}
+@media(max-width:540px){.at-wide .at-map>.at-bar{left:46px}.at-wide .at-map>.at-bar button{padding:4px}.at-wide .at-panel{max-width:calc(100vw - 55px)}}

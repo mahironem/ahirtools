@@ -30,3 +30,16 @@ test('atlas uses wrapped distance and Turkish search',()=>{
   assert.equal(distance({x:200,y:-200},-200,200,200),Math.SQRT2);
   assert.equal(norm('IĞDIR İÇİ'),norm('ığdır içi'));
 });
+
+test('activity counts each current player once and compares alliance totals only on the last day',()=>{
+  const days=[[20,15,10],[25,15,10],[26,15,10],[14,15,11]].map(([a,b,c],i)=>
+    snap(18+i,row(1,1,1,a),row(2,2,1,b),row(3,3,2,c)));
+  assert.deepEqual(build(days).active,{players:2,alliances:1});
+  assert.deepEqual(build(days.slice(2)).active,{players:null,alliances:1});
+  assert.deepEqual(build([days[0],days[1],days[3]]).active,{players:null,alliances:null});
+});
+test('activity ignores missing baselines, earlier gains and changes offset by other villages',()=>{
+  const days=[1,20,20,20,20].map((pop,i)=>snap(18+i,row(1,1,1,pop+i),row(2,1,1,10-i)));
+  days.at(-1).villages.push(row(3,2,2,100));
+  assert.deepEqual(build(days).active,{players:0,alliances:0});
+});

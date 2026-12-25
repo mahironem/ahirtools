@@ -1488,3 +1488,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## Dikdörtgen dünya haritası ve sabit seçim
 - Ana harita tıklaması yalnız seçimi ve not panelini günceller. Tuvalin gerçek oranı kamera, sürükleme, yakınlaştırma, etiketler, yoğunluk ve mini harita görünüm çerçevesine uygulanır. Tam ekranda katlanabilir panel seçimin karşı tarafına açılır. Yakında köy bilgi kartı eklendi.
 - Europe 11 yerel tarayıcı testinde normal tuval 837 × 749, tam ekran 2048 × 1152. 16× (88|26) merkezinde iki farklı seçim kamerayı değiştirmedi. 145 px sağa ve 96 px aşağı sürükleme sonrası (85|28) doğrulandı. 70 test geçti. Dağıtım yapılmadı.
+
+## Harita koordinatları ve aktiflik
+- Dünya Haritası X/Y şeritleri normal ve tam ekranda doğrulandı. Harita altındaki köy tablosu kaldırıldı. Köy ve Çevre için mesafe filtresi açıklandı.
+- Oyuncular ve Birlikler günlük toplam nüfus artışlarını gösteriyor. Europe 11 (25.12.2026) kontrolünde son üç günde 792 aktif oyuncu ve son günde 31 aktif birlik görüldü. Eksik günlerde sayaç veri eksikliğini bildirir.

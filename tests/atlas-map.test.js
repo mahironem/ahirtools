@@ -61,3 +61,11 @@ test('wide and tall projections preserve square tiles and cursor zoom',()=>{
     c.point(-.31+100/w,.17+50/h).forEach((a,i)=>assert.ok(Math.abs(a-anchor[i])<1e-7));
   }
 });
+
+test('coordinate labels stay inside the ruler without overlap at a wrapped seam',()=>{
+  const {axisTicks}=require('../portal/assets/atlas-map.js');
+  const c=camera(200);
+  const ticks=axisTicks(200,50,x=>401+2*c.wrap(x-198),802,40);
+  assert.ok(ticks.length>=6);
+  assert.ok(ticks.every((t,i)=>t.pos>=20&&t.pos<=782&&(!i||t.pos-ticks[i-1].pos>=40)));
+});

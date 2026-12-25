@@ -159,6 +159,35 @@ function layer(v,selected,groups){
   if(ally?.visible)return ally;
   return groups?.get('a'+v.alliance_id);
 }
+function axisTicks(radius,step,project,extent,spacing){
+  const ticks=[];
+  for(let i=-Math.floor(radius/step)*step;i<=radius;i+=step){
+    const pos=project(i);
+    if(pos>=spacing/2&&pos<=extent-spacing/2)ticks.push({value:i,pos});
+  }
+  ticks.sort((a,b)=>a.pos-b.pos);
+  let last=-Infinity;
+  return ticks.filter(t=>{
+    if(t.pos-last<spacing)return false;
+    last=t.pos;return true;
+  });
+}
+function drawAxis(axis,horizontal,ticks){
+  const {width,height}=axis.getBoundingClientRect(),ratio=Math.min(2,window.devicePixelRatio||1);
+  if(axis.width!==Math.round(width*ratio))axis.width=Math.round(width*ratio);
+  if(axis.height!==Math.round(height*ratio))axis.height=Math.round(height*ratio);
+  const ctx=axis.getContext('2d');
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  ctx.clearRect(0,0,width,height);
+  ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const {value,pos} of ticks){
+    ctx.fillStyle=value?'#f1f6ff':'#51f2ce';
+    ctx.fillText(value,horizontal?pos:width/2-2,horizontal?height/2-1:pos);
+    ctx.fillStyle='#5edacb';
+    if(horizontal)ctx.fillRect(pos-.75,height-5,1.5,5);
+    else ctx.fillRect(width-5,pos-.75,5,1.5);
+  }
+}
 function detailLevel(unit){
   return {opacity:Math.max(0,Math.min(1,(18-unit)/13)),houses:unit>=14,titles:unit>=18};
 }
@@ -234,12 +263,14 @@ function mount({tribes,village,root,all,radius,players,alliances,form,user,world
       for(let x=(px(0)+unit/2)%unit;x<w;x+=unit)ctx.fillRect(x,0,1,h);
       for(let y=(py(0)+unit/2)%unit;y<h;y+=unit)ctx.fillRect(0,y,w,1);
     }
-    const step=unit>=72?1:unit>=30?2:state.z>=8?5:state.z>=4?10:state.z===2?25:50;
-    ctx.font='16px sans-serif';
-    for(let i=-radius;i<=radius;i+=step){
-      const u=px(i),v=py(i);
-      if(grid.checked&&!level.houses){ctx.fillStyle=i?'#92b8dc24':'#c0ddf577';ctx.fillRect(u,0,1,h);ctx.fillRect(0,v,w,1);}
-      ctx.fillStyle='#8ea3ba';ctx.fillText(i,u+4,20);ctx.fillText(i,4,v-4);
+    const step=[1,2,5,10,20,25,50,100,200,400].find(t=>t*unit/ratio>=48)||400;
+    const xt=axisTicks(radius,step,i=>px(i)*rect.width/w,rect.width,40);
+    const yt=axisTicks(radius,step,i=>py(i)*rect.height/h,rect.height,22);
+    drawAxis(q('.at-axis-x'),true,xt);
+    drawAxis(q('.at-axis-y'),false,yt);
+    if(grid.checked&&!level.houses){
+      for(const {value} of xt){ctx.fillStyle=value?'#92b8dc24':'#c0ddf577';ctx.fillRect(px(value),0,1,h);}
+      for(const {value} of yt){ctx.fillStyle=value?'#92b8dc24':'#c0ddf577';ctx.fillRect(0,py(value),w,1);}
     }
     const size=Math.min(16,Math.max(2.6,unit*.76));
     if(background){
@@ -434,6 +465,6 @@ function mount({tribes,village,root,all,radius,players,alliances,form,user,world
   return {update,act,center,add,account:id=>{selected.clear();groups.read(id);marks.read(id);matches();},clear:()=>{selected.clear();search.value='';matches();center(0,0,1);},
     accepts:v=>(!selected.size&&!groups.enabled)||!!layer(v,selected,groups.active)};
 }
-const api={camera,bind,layer,mount,territory,detailLevel};
+const api={camera,bind,layer,mount,territory,detailLevel,axisTicks};
 if(typeof module!=='undefined')module.exports=api;else root.AtlasMap=api;
 })(globalThis);

@@ -28,6 +28,16 @@ function day({date,villages}){
   }
   return {date,p,a,v};
 }
+function activeCount(days,type,windowDays){
+  const period=days.slice(-windowDays-1);
+  if(period.length!==windowDays+1||period.some((d,i)=>i&&Date.parse(d.date)-Date.parse(period[i-1].date)!==86400000))return null;
+  let count=0;
+  for(const item of period.at(-1)[type].values()){
+    const history=item.history.slice(-windowDays-1);
+    if(history.some((pop,i)=>i&&history[i-1]!=null&&pop!=null&&pop>history[i-1]))count++;
+  }
+  return count;
+}
 function build(snapshots){
   const days=snapshots.map(day).sort((a,b)=>a.date.localeCompare(b.date));
   const events=[];
@@ -67,7 +77,8 @@ function build(snapshots){
       if(a&&e.from.aid!==e.to.aid)a[key]++;
     }
   }
-  return {days,now,first,gaps,events:events.reverse()};
+  const active={players:activeCount(days,'p',3),alliances:activeCount(days,'a',1)};
+  return {days,now,first,gaps,active,events:events.reverse()};
 }
 const api={build,norm,offset,distance};
 if(typeof module!=='undefined')module.exports=api;else root.AtlasCore=api;
