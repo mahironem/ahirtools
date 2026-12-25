@@ -321,42 +321,42 @@ window.AHIR_PORTAL = {
           "path": "/portal/harita/dunya-haritasi/",
           "title": "Dünya Haritası",
           "icon": "map-pinned",
-          "status": "planned"
+          "status": "available"
         },
         {
           "id": "p-harita-oyuncu-ara",
           "path": "/portal/harita/oyuncu-ara/",
-          "title": "Oyuncu Ara",
+          "title": "Oyuncular",
           "icon": "search",
-          "status": "planned"
+          "status": "available"
         },
         {
           "id": "p-harita-birlik-ara",
           "path": "/portal/harita/birlik-ara/",
-          "title": "Birlik Ara",
+          "title": "Birlikler",
           "icon": "users",
-          "status": "planned"
+          "status": "available"
         },
         {
           "id": "p-harita-koy-tarla-bulucu",
           "path": "/portal/harita/koy-tarla-bulucu/",
-          "title": "Köy / Tarla Bulucu",
-          "icon": "wheat",
-          "status": "planned"
+          "title": "Köy ve Çevre",
+          "icon": "locate-fixed",
+          "status": "available"
         },
         {
           "id": "p-harita-aktivite-analizi",
           "path": "/portal/harita/aktivite-analizi/",
-          "title": "Aktivite Analizi",
+          "title": "Harita Günlüğü",
           "icon": "activity",
-          "status": "planned"
+          "status": "available"
         },
         {
           "id": "p-harita-rakip-takibi",
           "path": "/portal/harita/rakip-takibi/",
-          "title": "Rakip Takibi",
+          "title": "Takip Listem",
           "icon": "radar",
-          "status": "planned"
+          "status": "available"
         }
       ]
     },
@@ -797,7 +797,7 @@ window.AHIR_PORTAL = {
       "description": "Oyun dünyasının yerleşimlerini ve değişimlerini keşfet.",
       "icon": "map",
       "kind": "section",
-      "status": "preview",
+      "status": "available",
       "section": "Harita & İstihbarat"
     },
     {
@@ -807,57 +807,57 @@ window.AHIR_PORTAL = {
       "description": "Koordinatlar, köyler ve birlikler.",
       "icon": "map-pinned",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Harita & İstihbarat"
     },
     {
       "id": "p-harita-oyuncu-ara",
       "path": "/portal/harita/oyuncu-ara/",
-      "title": "Oyuncu Ara",
+      "title": "Oyuncular",
       "description": "Oyuncu, köy ve koordinat araması.",
       "icon": "search",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Harita & İstihbarat"
     },
     {
       "id": "p-harita-birlik-ara",
       "path": "/portal/harita/birlik-ara/",
-      "title": "Birlik Ara",
+      "title": "Birlikler",
       "description": "Birliklerin harita üzerindeki dağılımı.",
       "icon": "users",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Harita & İstihbarat"
     },
     {
       "id": "p-harita-koy-tarla-bulucu",
       "path": "/portal/harita/koy-tarla-bulucu/",
-      "title": "Köy / Tarla Bulucu",
-      "description": "Yerleşime uygun köy alanlarını araştır.",
-      "icon": "wheat",
+      "title": "Köy ve Çevre",
+      "description": "Koordinata yakın köyleri mesafe, nüfus ve kabileye göre bul.",
+      "icon": "locate-fixed",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Harita & İstihbarat"
     },
     {
       "id": "p-harita-aktivite-analizi",
       "path": "/portal/harita/aktivite-analizi/",
-      "title": "Aktivite Analizi",
-      "description": "Günlük nüfus karşılaştırmaları.",
+      "title": "Harita Günlüğü",
+      "description": "Yeni köyler, el değiştiren köyler ve birlik geçişleri.",
       "icon": "activity",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Harita & İstihbarat"
     },
     {
       "id": "p-harita-rakip-takibi",
       "path": "/portal/harita/rakip-takibi/",
-      "title": "Rakip Takibi",
-      "description": "Rakip gözlem listeleri ve değişim geçmişi.",
+      "title": "Takip Listem",
+      "description": "İzlediğin oyuncu ve birliklerdeki değişimler.",
       "icon": "radar",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Harita & İstihbarat"
     },
     {

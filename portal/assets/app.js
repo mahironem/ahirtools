@@ -111,6 +111,7 @@
       '<div class="tools-grid">'+items.map(it=>smallCard(byPath(it.path) || it)).join('')+'</div>';
   }
   function pageContent(){
+    if(page.path.startsWith('/portal/harita/'))return '<div id="atlas" class="atlas">Harita kayıtları yükleniyor…</div>';
     if(page.id==="p-yagma-saatlik")return '<div id="hourly-raid"></div>';
     if(page.id==="p-yagma-zamanlayici")return document.getElementById("timer-template").innerHTML;
     if(["p-yagma-pasif-oyuncu-ara","p-yagma-yagma-listesi","p-yagma-kac-asker-gerekli"].includes(page.id)) return '<div id="portal-raid-module"></div>';
@@ -308,6 +309,12 @@
   const raidPages=new Set(['p-yagma-pasif-oyuncu-ara','p-yagma-yagma-listesi','p-yagma-kac-asker-gerekli']);
   let raidView=null,raidTarget=null,raidScope=null;
   let hourlyView;
+  function renderAtlas(){
+    const el=$('atlas');
+    if(!el||!worldReady)return;
+    if(!world){el.textContent='Oyun dünyası alınamadı.';return;}
+    window.AhirAtlas.connect(el,world,page.id,account?.id);
+  }
   function renderRaidModule(){
     const hourly=$("hourly-raid");
     if(hourly){
@@ -335,6 +342,7 @@
     worldReady=true;
     renderTeamModule();
     renderRaidModule();
+    renderAtlas();
     $("portal-world-label").textContent=world?world.name:"Sunucu alınamadı";
     $("server-picker").title=world?world.name:"Oyun dünyası seç";
     for(const el of [$("portal-world-options"),$("portal-world-content")]){
@@ -391,6 +399,7 @@
     renderArmyModule();
     renderTeamModule();
     renderRaidModule();
+    renderAtlas();
     accountButton.disabled=!ready||busy;
     accountButton.querySelector("span").textContent=!ready?"Hesap":account?account.name:"Giriş yap";
     accountButton.title=account?"Hesap: "+account.name:"Giriş yap";
@@ -476,6 +485,10 @@
   // tables retain their document-based scripts until they have explicit lifecycle hooks.
   const fastRoutes=new Set(["home","p-bireysel-ordular","p-bireysel-ordu-arsivi","p-bireysel-rakipler","p-bireysel-operasyon-kurgu","p-hesap-profilim","p-hesap-oyun-dunyalarim"]);
   // Both raid documents load the same assets and own their module lifecycle.
+  if(page.path.startsWith('/portal/harita/')){
+    fastRoutes.clear();
+    for(const p of data.pages)if(p.path.startsWith('/portal/harita/'))fastRoutes.add(p.id);
+  }
   if(raidPages.has(page.id)){
     fastRoutes.clear();
     for(const id of raidPages)fastRoutes.add(id);

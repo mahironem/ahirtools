@@ -151,14 +151,14 @@
   // Only public snapshots can start before login. Never reuse a different world's data.
   let pending,lastMap;
   function prepare(id,page){
-    if(page==='p-yagma-kac-asker-gerekli')return;
+    if(!page?.startsWith('p-yagma-')||page==='p-yagma-kac-asker-gerekli')return;
     if(!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id||''))return;
     if(pending?.id===id&&pending.page===page)return;
     const data=loadMap({id},page==='p-yagma-pasif-oyuncu-ara');
     data.catch(()=>{}); // A speculative world can be discarded before mount.
     pending={id,page,data};
   }
-  async function loadMap(world,isSearch,coordinatesOnly=false){
+  async function loadMap(world,isSearch,coordinatesOnly=false,full=false){
     const origin=location.origin==='http://127.0.0.1:8765'?'https://ahirtools-test.vercel.app':'';
     const base=origin+'/api/map-history?world_id='+encodeURIComponent(world.id);
     const get=async (url,cache='no-store')=>{const r=await fetch(url,{cache});if(!r.ok)throw Error('Harita geçmişi servisine ulaşılamadı.');return r.json();};
@@ -167,7 +167,7 @@
     const versions=Array.isArray(meta.versions)?meta.versions:[];
 
     const dates=isSearch?meta.dates:meta.dates.slice(0,1);
-    const signature=versions.length===meta.dates.length?JSON.stringify([world.id,versions.slice(0,dates.length)]):null;
+    const signature=versions.length===meta.dates.length?JSON.stringify([world.id,versions.slice(0,dates.length),full]):null;
     if(signature&&lastMap?.signature===signature)return lastMap.index;
     if(!isSearch&&signature&&lastMap?.latest===signature){
       return coordinatesOnly?lastMap.index:indexHistory([lastMap.index.snapshots.at(-1)]);
@@ -177,7 +177,7 @@
     try{
       const days=await Promise.all(dates.map(async date=>{
         const version=versions.find(v=>v.date===date),key=version&&world.id+'|'+version.id;
-        const compact=isSearch&&date!==meta.dates[0];
+        const compact=!full&&isSearch&&date!==meta.dates[0];
         const saved=key&&await cacheRead(cache,key);
         if(saved?.date===date&&Array.isArray(saved.villages)&&saved.villages.length===version.count&&(compact||saved.villages.every(v=>Number.isInteger(v.x)&&typeof v.village_name==='string')))return {snapshots:[saved]};
         const result=await get(base+'&date='+encodeURIComponent(date)+(compact?'&compact=1':'')+(version?'&packed=1&version='+encodeURIComponent(version.id):''),version?'default':'no-store');
@@ -187,8 +187,10 @@
         return {snapshots:[snapshot]};
       }));
       if(coordinatesOnly)return days[0];
-      const index=indexHistory(days.flatMap(d=>d.snapshots));
-      if(signature)lastMap={signature,index,latest:JSON.stringify([world.id,versions.slice(0,1)])};
+      const snapshots=days.flatMap(d=>d.snapshots);
+      if(full)return {snapshots};
+      const index=indexHistory(snapshots);
+      if(signature)lastMap={signature,index,latest:JSON.stringify([world.id,versions.slice(0,1),false])};
       return index;
     }finally{cache?.close();}
   }
@@ -533,7 +535,7 @@
     return {connect,unavailable,stop(){stopped=true;}};
 
   }
-  const api={listChanges,helmet,prepare,unpackDay,indexHistory,matchText,mount};
+  const api={loadMap,tribes,listChanges,helmet,prepare,unpackDay,indexHistory,matchText,mount};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else {
     root.AhirNativeRaid=api;
     try{
