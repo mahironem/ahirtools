@@ -76,10 +76,11 @@ function mount(el,world,mode,{now,days,first,events,gaps},user){
     </form>
     <div class="at-note" role="status"></div>
     ${map?`<div class="at-grid"><section class="at-card at-map"><div class="at-bar"><b>${ico('map')} Dünya Haritası</b><span id="at-center"></span><button data-home title="Dünyayı ortala" aria-label="Dünyayı ortala">${ico('crosshair')}</button><button data-zoom="-1" aria-label="Uzaklaştır">−</button><span id="at-zoom"></span><button data-zoom="1" aria-label="Yakınlaştır">+</button></div>
+    <div class="at-terrain"><label><input type="checkbox" checked data-regions> Etki alanları</label><label><input type="checkbox" checked data-labels> Bölge adları</label><label><input type="checkbox" checked data-grid> Izgara</label></div>
     <canvas width="960" height="960" aria-label="Köy dağılımı. Merkez için X ve Y alanlarını kullan."></canvas><div id="at-hover">Sürükleyerek gez · Tekerlekle yakınlaştır · Tıklayarak ortala</div></section>
     <aside class="at-card at-panel">
       <div class="at-over"><canvas class="at-mini" width="300" height="300" aria-label="Genel görünüm"></canvas>
-      <div><h3>${ico('layers')} Karşılaştır</h3><p>Mini haritada bir bölgeye tıklayarak oraya git.</p></div></div>
+      <div><h3>${ico('layers')} Karşılaştır</h3><p>Renkler köy yoğunluğunu gösterir. Mini haritaya tıklayarak bölgeye git.</p></div></div>
       <div class="at-bar ag-heading"><h3>${ico('folder-open')} Gruplarım</h3><button data-new>${ico('plus')} Yeni grup</button></div>
       <div class="at-groups"></div><button data-hide-all hidden></button><div class="ag-message" role="status"></div>
       <h3 class="ag-quick">${ico('scan-search')} Hızlı seçim</h3>

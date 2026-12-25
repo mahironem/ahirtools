@@ -13,7 +13,7 @@ function layers(groups,items){
   for(const g of groups){
     if(!g.visible)continue;
     for(const [k] of g.members){
-      if(items.has(k))active.set(k,{item:items.get(k),color:g.color,visible:true});
+      if(items.has(k))active.set(k,{item:items.get(k),group:g,color:g.color,visible:true});
     }
   }
   return active;
