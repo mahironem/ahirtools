@@ -75,10 +75,14 @@ function mount(el,world,mode,{now,days,first,events,gaps},user){
       <button type="reset" title="Filtreleri temizle" aria-label="Filtreleri temizle">${ico('rotate-ccw')}</button>
     </form>
     <div class="at-note" role="status"></div>
-    ${map?`<div class="at-grid"><section class="at-card at-map"><div class="at-bar"><b>${ico('map')} Dünya Haritası</b><span id="at-center"></span><button data-home title="Dünyayı ortala" aria-label="Dünyayı ortala">${ico('crosshair')}</button><button data-zoom="-1" aria-label="Uzaklaştır">−</button><span id="at-zoom"></span><button data-zoom="1" aria-label="Yakınlaştır">+</button></div>
-    <div class="at-terrain"><label><input type="checkbox" checked data-regions> Etki alanları</label><label><input type="checkbox" checked data-labels> Bölge adları</label><label><input type="checkbox" checked data-grid> Izgara</label></div>
-    <canvas width="960" height="960" aria-label="Köy dağılımı. Merkez için X ve Y alanlarını kullan."></canvas><div id="at-hover">Sürükleyerek gez · Tekerlekle yakınlaştır · Tıklayarak ortala</div></section>
+    ${map?`<div class="at-grid"><section class="at-card at-map"><div class="at-bar"><b>${ico('map')} Dünya Haritası</b><span id="at-center"></span><button data-home title="Dünyayı ortala" aria-label="Dünyayı ortala">${ico('crosshair')}</button><button data-zoom="-1" aria-label="Uzaklaştır">−</button><span id="at-zoom"></span><button data-zoom="1" aria-label="Yakınlaştır">+</button><button data-full aria-label="Tam ekran" title="Tam ekran">${ico('maximize')}</button></div>
+    <div class="at-terrain"><label><input type="checkbox" checked data-regions> Etki alanları</label><label><input type="checkbox" checked data-labels> Bölge ve köy adları</label><label><input type="checkbox" checked data-grid> Izgara</label><button data-inspect="0|0">${ico('map-pin')} İşaretle</button></div>
+    <canvas width="960" height="960" aria-label="Köy dağılımı. Merkez için X ve Y alanlarını kullan."></canvas><div id="at-hover">Sürükleyerek gez · Tekerlekle yakınlaştır · Tıklayarak incele</div></section>
     <aside class="at-card at-panel">
+      <section class="am-inspector" hidden></section><div class="am-status" role="status"></div>
+      <div class="am-jump"><input aria-label="Haritada bul" placeholder="Köy, oyuncu veya X|Y"><button data-find>${ico('locate-fixed')} Git</button></div>
+      <div class="at-bar am-head"><b>${ico('map-pinned')} İşaretlerim · <span data-mark-count></span></b><select aria-label="İşaretleri filtrele" data-mark-filter></select></div>
+      <div class="am-list"></div>
       <div class="at-over"><canvas class="at-mini" width="300" height="300" aria-label="Genel görünüm"></canvas>
       <div><h3>${ico('layers')} Karşılaştır</h3><p>Renkler köy yoğunluğunu gösterir. Mini haritaya tıklayarak bölgeye git.</p></div></div>
       <div class="at-bar ag-heading"><h3>${ico('folder-open')} Gruplarım</h3><button data-new>${ico('plus')} Yeni grup</button></div>
@@ -171,7 +175,7 @@ function mount(el,world,mode,{now,days,first,events,gaps},user){
     if(!dialog.open)dialog.showModal();
     dialog.scrollTop=0;icons();
   }
-  const viewer=map?window.AtlasMap.mount({root:el,all,radius,players,alliances,form,user,world:world.id,ico,draw:()=>{page=0;draw();},esc,link,n,norm}):null;
+  const viewer=map?window.AtlasMap.mount({root:el,all,radius,players,alliances,form,user,tribes,village,world:world.id,ico,draw:()=>{page=0;draw();},esc,link,n,norm}):null;
   function profileMap(canvas,rows){
     const ctx=canvas.getContext('2d'),w=canvas.width,unit=w/(radius*2+1);
     ctx.fillStyle='#091424';ctx.fillRect(0,0,w,w);

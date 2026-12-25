@@ -1480,3 +1480,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## Dünya haritası etki alanları
 - Birlikler otomatik renklendirilir. Kayıtlı gruplar kendi rengiyle tek yoğunluk alanı oluşturur. Kenarlar sarılır, baskın yerel yoğunluk gösterilir. Kamera hareketinde katman tekrar kullanılır. Etki alanı, adlar ve ızgara ayrı kapatılabilir.
 - Europe 11 üzerinde 10.879 köy, VIP hızlı seçiminde 1.002 köy, 2× yakınlaştırma, renk korunması ve alan anahtarı yerel tarayıcıda kontrol edildi. 66 test geçti. Dağıtım yok.
+
+## Dünya haritası köy ölçeği ve kişisel işaretler
+- 64× yakınlaştırma, ölçeğe bağlı yoğunluk geçişi, köy ve merkez simgeleri, çakışma kontrollü adlar, tam ekran ve koordinat/isimle odaklanma eklendi. Konum ve oyuncu işaretleri tarayıcıda hesap ve dünya bazında saklanır.
+- Yerel Europe 11 kontrolünde tam ekrana giriş/çıkış, koordinattan köye gitme, keşif notu kaydetme, yenileme sonrası işarete dönme ve geçici notu kaldırma denendi. 32× köy etiketleri ve 64× yakınlaştırma doğrulandı. 68 test geçti. Dağıtım yapılmadı.
