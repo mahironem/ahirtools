@@ -1453,3 +1453,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Bireysel ve Ekip Ruhu ortak relics-core.js, relics.js ve relics.css kullanıyor. Üye ekipmanını da içeren grup_savunma_ordulari tüm paylaşılan satırları getirir. Tılsım ekranı planlama yetkisini ve saldırı rolünü kontrol eder. Kişisel sorgu yalnız seçili dünya ve hesap içindir.
 - Natar profilinde köy adı ile parantezdeki adın tekrarı aranır. TR/EN tür ve boyut eşlemesi var. Dağıtım sabit seçimler dışında en çok farklı oyuncu ve tılsımı en kısa toplam yol süresiyle eşleştirir. Taslak yalnız sekme içinde hesap, dünya ve grup bazında tutulur. Görev yayını yok.
 - İki orijinal profilde 87/87 koordinat, tür ve boyut aynı. 20 örnek oyuncuyla 1.740 rota ve çakışmasız 20 atama iki dilde aynı çıktı. Yerel tarayıcıda profil kesiti ve kayıtlı ordularla iki ekran, sıralama, manuel seçim, öneri, yenileme ve kapsam ayrımı kontrol edildi. 49 test geçti. SQL veya dağıtım yok.
+
+## Tılsım görevleri ve paylaşım
+- Ekip Ruhu Planım mevcut grup_plani_kaydet ve grup_plani_iptal akışını kullanır. Çıkış boşsa gönderim anı, doluysa yerel saat kullanılır. Görevlerim içinde Tılsım görevlerim tablosu var. Tılsım görevleri operasyon listesinden ayrıldı. Yeni veritabanı şeması gerekmedi.
+- Planım üzerinden tek oyuncu veya tüm plan için WhatsApp metni ve PNG kopyalanabilir. Ordu gücü paylaşılmaz. Tarayıcıda iki ayrı metin ve iki PNG çıktısı panodan doğrulandı. Plan adı, saat alanı ve geçmiş saat engeli kontrol edildi.
+- 51 test başarılı. sql/tests/027_41_tilsim_gorevleri.sql test veritabanında yönetici ve üye bağlamlarıyla yayın, kişisel liste ve iptali doğrulayıp işlemi geri aldı. Tarayıcıdan kalıcı görev gönderilmedi. Dağıtım yapılmadı.

@@ -34,6 +34,7 @@
               const ownArmyRpc=sharedArmiesOnly?'grup_ordularim_paylasilan':'grup_ordularim';
               result=await rpc(table==='ordular'&&ownArmiesOnly?ownArmyRpc:fn,{p_grup:groupId});
               let data=Array.isArray(result)?result:[];
+              if(table==='operasyonlar')data=data.filter(r=>r.saldiri_turu!=='Tılsım');
               if(table==='ordular'&&ownArmiesOnly)data=data.filter(r=>r.owner_id===account.id);
               if(table==='ordular'&&armyPurpose)data=data.filter(r=>r.ekip_paylasimi&&Object.entries(r.asker_verileri||{}).some(([key,value])=>!['_birlik','_kp'].includes(key)&&/^\d+$/.test(String(value))&&Number(value)>0)&&Boolean(armyPurpose==='attack'?(r.ekip_yonetici_saldiri??r.ekip_uye_saldiri??r.ekip_auto_saldiri):(r.ekip_yonetici_savunma??r.ekip_uye_savunma??r.ekip_auto_savunma)));
               if(state.order)data.sort((a,b)=>{const c=String(a[state.order.key]??'').localeCompare(String(b[state.order.key]??''),undefined,{numeric:true});return state.order.ascending?c:-c;});
@@ -108,6 +109,10 @@
         .team-own-task-times{display:flex;flex-direction:column;gap:6px;white-space:nowrap;font-family:ui-monospace,monospace;font-size:11px;font-weight:700}.team-own-task-depart{color:#fbbf24}.team-own-task-arrive{color:#34d399;white-space:nowrap;font-family:ui-monospace,monospace;font-size:11px;font-weight:750}.team-own-task-number{text-align:center;font-family:ui-monospace,monospace;font-weight:750}.team-own-task-note{max-width:180px;color:var(--muted);font-size:11px;white-space:normal}.team-own-task-status{display:inline-block;padding:4px 8px;border:1px solid rgba(52,211,153,.3);border-radius:7px;background:rgba(16,185,129,.12);color:#34d399;font-size:10px;font-weight:750;white-space:nowrap}.team-own-task-sort{cursor:pointer}.team-own-task-sort:hover{color:var(--text)}
       </style><section class="team-own-task-panel"><header class="team-own-task-head"><div class="team-own-task-title"><i data-lucide="flame" aria-hidden="true"></i><span>Görevlerim</span><span data-task-count class="team-own-task-count"></span></div></header><div class="team-own-task-scroll"><table class="team-own-task-table"><thead><tr><th>Saldıran</th><th><div class="team-own-task-filter-row"><span>Hedef</span><input data-task-target class="team-own-task-filter target" type="search" placeholder="Hedef ara"></div></th><th><div class="team-own-task-filter-stack"><span>Saldırı türü</span><select data-task-type class="team-own-task-filter type"><option value="">Tümü</option></select></div></th><th>Bonuslar / etkiler</th><th><span data-task-sort="sure" class="team-own-task-sort">Süre</span><br><span data-task-sort="cikis_saati" class="team-own-task-sort" style="display:inline-block;margin-top:6px;color:#fbbf24">Çıkış saati</span></th><th><span data-task-sort="varis_saati" class="team-own-task-sort" style="color:#34d399">Varış saati</span></th><th style="text-align:center">Saldırı</th><th>Not</th><th style="text-align:center">Durum</th></tr></thead><tbody data-task-rows></tbody></table></div></section>`;
       const table=content.querySelector('.team-own-task-table'),tbody=content.querySelector('[data-task-rows]'),target=content.querySelector('[data-task-target]'),type=content.querySelector('[data-task-type]'),count=content.querySelector('[data-task-count]');
+      const relicPanel=document.createElement('section');
+      relicPanel.className='team-own-task-panel';
+      relicPanel.style.marginBottom='18px';
+      content.insertBefore(relicPanel,table.closest('section'));
       const defensePanel=document.createElement('section');
       defensePanel.className='team-own-task-panel';
       defensePanel.style.marginTop='20px';
@@ -147,12 +152,23 @@
         const defenseTasks=list.filter(op=>op.saldiri_turu==='Savunma');
         defensePanel.hidden=defenseTasks.length===0;
         defenseBody.innerHTML=defenseTasks.map(defenseRow).join('');
-        const attackTasks=list.filter(op=>op.saldiri_turu!=='Savunma');
+        const relicTasks=list.filter(op=>op.saldiri_turu==='Tılsım');
+        relicPanel.hidden=!relicTasks.length;
+        relicPanel.innerHTML=`<header class="team-own-task-head"><strong>💎 Tılsım görevlerim · ${relicTasks.length}</strong></header>
+          <div class="team-own-task-scroll"><table class="team-own-task-table"><thead><tr><th>Plan / Çıkış köyü</th><th>Tılsım</th><th>Çıkış</th><th>Yol süresi</th><th>Tahmini varış</th><th>Not</th></tr></thead>
+          <tbody>${relicTasks.map(t=>`<tr>
+            <td><strong>${esc(t.plan_adi)}</strong><div>${esc(armyVillage(t)||t.saldiran_oyuncu)} ${esc(t.saldiran_koordinat)}</div></td>
+            <td><strong>${esc(t.hedef_oyuncu)}</strong><div class="team-own-task-arrive">${esc(t.hedef_koordinat)}</div></td>
+            <td class="team-own-task-depart">${time(t.cikis_saati)}</td>
+            <td>${esc(t.sure)}<div>${esc(t.asker_hizi)} alan/sa · TY ${esc(t.turnuva_yeri)} · Pabuç ${esc(t.papuc)}</div></td>
+            <td class="team-own-task-arrive">${time(t.varis_saati)}</td><td class="team-own-task-note">${esc(t.oyuncu_notu)}</td>
+          </tr>`).join('')}</tbody></table></div>`;
+        const attackTasks=list.filter(op=>!['Savunma','Tılsım'].includes(op.saldiri_turu));
         tbody.innerHTML=attackTasks.length?attackTasks.map(op=>{
           const village=armyVillage(op),targetText=String(op.hedef_oyuncu||''),split=targetText.indexOf(' - '),targetPlayer=split>=0?targetText.slice(0,split):targetText,targetVillage=split>=0?targetText.slice(split+3):'',ty=Number(op.turnuva_yeri)||0;
           const speed=String(op.asker_hizi||'').trim(),speedLabel=/^\d+(?:\.\d+)?\s+-\s+/.test(speed)?speed:(Number.isFinite(Number(speed))&&Number(speed)>0?speed+' Alan/Saat':speed||'-');
         return '<tr><td><strong class="team-own-task-primary">'+esc(op.saldiran_oyuncu)+' <small style="color:#fbbf24;font:700 10px ui-monospace,monospace">(TY: '+ty+')</small></strong><div class="team-own-task-sub"><span class="team-own-task-coord">'+esc(op.saldiran_koordinat)+'</span>'+(village?'<span class="team-own-task-village">🏠 '+esc(village)+'</span>':'')+'</div></td><td><strong class="team-own-task-primary">'+esc(targetPlayer)+'</strong><div class="team-own-task-sub"><span style="color:#fb7185;font-family:ui-monospace,monospace">'+esc(op.hedef_koordinat)+'</span>'+(targetVillage?'<span class="team-own-task-village">🏠 '+esc(targetVillage)+'</span>':'')+'</div></td><td><span class="team-own-task-speed">'+esc(speedLabel)+'</span><span class="team-own-task-badge">'+esc(op.saldiri_turu||'Saldırı')+'</span></td><td><div class="team-own-task-effects"><span class="team-own-task-effect">👟 '+esc(op.papuc||'Yok (%0)')+'</span><span class="team-own-task-effect speed">⚡ '+esc(op.tilsim||'1x Hızlı')+'</span></div></td><td><div class="team-own-task-times"><span>'+esc(op.sure||'-')+'</span><span class="team-own-task-depart">'+time(op.cikis_saati)+'</span></div></td><td><span class="team-own-task-arrive">'+time(op.varis_saati)+'</span></td><td class="team-own-task-number">'+esc(op.saldiri_sayisi||1)+'</td><td class="team-own-task-note">'+esc(op.oyuncu_notu||'-')+'</td><td style="text-align:center"><span class="team-own-task-status">Atandı</span></td></tr>';
-        }).join(''):'<tr><td colspan="9" style="padding:30px;text-align:center;color:var(--muted)">'+(tasks.length?'Filtreye uygun görev bulunamadı.':'Henüz sana atanmış görev yok.')+'</td></tr>';
+        }).join(''):'<tr><td colspan="9" style="padding:30px;text-align:center;color:var(--muted)">'+(tasks.length?'Bu görünümde saldırı görevi yok.':'Henüz sana atanmış görev yok.')+'</td></tr>';
         updateDeadlines();
         if(window.lucide)window.lucide.createIcons();
       };
@@ -350,7 +366,7 @@
         const listRpc=(relics||page==='p-ekip-ruhu-savunma-organize')?'grup_savunma_ordulari':sharedArmiesOnly?'grup_ordularim_paylasilan':isVillageArmyEntry?'grup_ordularim':'grup_ordulari';
         rows=await call(listRpc,{p_grup:group});if(!active||current!==version)return;
         if(relics){
-          operationCleanup=window.AhirRelics.mount(content,rows,{world,group,userId:account.id});
+          operationCleanup=window.AhirRelics.mount(content,rows,{world,group,userId:account.id,call});
           return;
         }
         if(page==='p-ekip-ruhu-savunma-organize'){

@@ -69,7 +69,7 @@ function armies(rows,personal,troops){
       (a.ekip_yonetici_saldiri??a.ekip_uye_saldiri??a.ekip_auto_saldiri);
     if(!attack||!speeds.length||!power)continue;
     const name=String(a.kullanici_adi||'').trim();
-    results.push({id:String(a.id),player:name.normalize('NFC').toLowerCase()||coord,name,village:a.koy_adi,
+    results.push({id:String(a.id),owner:a.owner_id??null,player:name.normalize('NFC').toLowerCase()||coord,name,village:a.koy_adi,
       coord,from:[+a.x_koordinat,+a.y_koordinat],power,catapults,speed:Math.min(...speeds),arena:Number(a.turnuva_yeri)||0,
       boots:({25:1,50:2,75:3})[data._hero_boots]||0,tribe});
   }

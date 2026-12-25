@@ -4,7 +4,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const number=n=>n.toLocaleString('tr-TR');
 const opt=(value,label,selected)=>`<option value="${esc(value)}" ${value===selected?'selected':''}>${esc(label)}</option>`;
 const core=window.AhirRelicCore;
-function mount(root,rows,{world,personal=false,userId,group}){
+function mount(root,rows,{world,personal=false,userId,group,call}){
   const all=core.armies(rows,personal,window.AHIR_TROOPS);
   const storage='ahir:relics:1:'+userId+':'+world.id+':'+(group||'personal');
   const duration=window.AHIR_DISTANCE.duration;
@@ -41,11 +41,116 @@ function mount(root,rows,{world,personal=false,userId,group}){
       </div>
       <label class="rl-free"><input type="checkbox" data-free> Yalnızca boşta olan oyuncu ve tılsımlar</label>
       <div class="rl-output"></div>
-      <p>Tek yön süreleri tahminidir. Kahramanın hazır olduğunu, hazine seviyesini ve hedef hazinesini yıkacak mancınık desteğini ayrıca kontrol et. Plan bu sekmede kalır, görev göndermez.</p>
-    </div></div>`;
+      <p>Tek yön süreleri tahminidir. Kahramanın hazır olduğunu, hazine seviyesini ve hedef hazinesini yıkacak mancınık desteğini ayrıca kontrol et. ${personal?'Taslak bu sekmede kalır.':'Taslak yalnızca görev gönderdiğinde üyelere görünür.'}</p>
+    </div>
+    ${personal?'':'<section class="rl-sent"></section>'}</div>`;
   const box=root.querySelector('.relic'),q=s=>box.querySelector(s);
   const notice=text=>q('.rl-message').textContent=text;
   const input=q('textarea'),kind=q('[data-kind]'),size=q('[data-size]'),sort=q('[data-sort]'),limit=q('[data-limit]'),search=q('[data-search]');
+  let sent=[],sending=false,request=0,planName='',departure='';
+  const local=iso=>new Date(iso).toLocaleString('tr-TR');
+  const share=window.AhirRelicShare;
+  function actions(p){
+    const attr=p?`data-index="${p.index}"`:'';
+    return `<div class="rl-copy"><button class="button subtle" data-do="copy" ${attr}>${p?'Metin':'Tüm planı metin olarak kopyala'}</button>
+      <button class="button subtle" data-do="image" ${attr}>${p?'Görsel':'Tüm planı görsel olarak kopyala'}</button></div>`;
+  }
+  function publishPanel(){
+    const missing=plan.filter(p=>!p.army.owner);
+    return `<div class="rl-card rl-send">
+      <div class="rl-line"><label>Plan adı<input data-name value="${esc(planName)}" maxlength="80" placeholder="Tılsım planı"></label>
+      <label>Ortak çıkış (yerel saat)<input type="datetime-local" data-depart value="${esc(departure)}" step="1"></label>
+      <button class="button primary" data-do="publish" ${missing.length?'disabled':''}>Üyelere görev gönder</button></div>
+      <p>Çıkışı boş bırakırsan görevler hemen başlar. Her üye yalnızca kendi atamasını Görevlerim’de görür.</p>
+      ${missing.length?`<p class="rl-warning">Üye hesabına bağlı olmayan orduları plandan çıkar veya önce hesap eşleştirmesini tamamla. ${missing.map(p=>esc(p.army.name)).join(', ')}</p>`:''}
+      </div>`;
+  }
+  async function refresh(){
+    const id=++request,host=q('.rl-sent');
+    const data=await call('grup_gorevleri_yetkili',{p_grup:group});
+    if(id!==request||!box.isConnected)return;
+    sent=data.filter(t=>t.saldiri_turu==='Tılsım'&&t.plan_id);
+    const batches=new Map();
+    for(const t of sent){
+      if(!batches.has(t.plan_id))batches.set(t.plan_id,[]);
+      batches.get(t.plan_id).push(t);
+    }
+    host.innerHTML=`<div class="rl-line"><h3>Gönderilen tılsım planları · ${batches.size}</h3>
+      <button class="button subtle" data-do="refresh">Yenile</button></div>`+
+      [...batches.values()].sort((a,b)=>new Date(b[0].cikis_saati)-new Date(a[0].cikis_saati)).map(tasks=>{
+        const t=tasks[0];
+        return `<details class="rl-card"><summary>${esc(t.plan_adi)} · ${tasks.length} görev · ${local(t.cikis_saati)}</summary>
+          <div class="rl-scroll"><table><thead><tr><th>Oyuncu</th><th>Tılsım</th><th>Süre</th><th>Varış</th></tr></thead>
+          <tbody>${tasks.map(r=>`<tr><td>${esc(r.saldiran_oyuncu)} ${esc(r.saldiran_koordinat)}</td><td>${esc(r.hedef_oyuncu)} ${esc(r.hedef_koordinat)}</td><td>${esc(r.sure)}</td><td>${local(r.varis_saati)}</td></tr>`).join('')}</tbody></table></div>
+          <button class="button subtle" data-do="cancel" data-id="${esc(t.plan_id)}">Planı iptal et</button></details>`;
+      }).join('');
+  }
+  async function manage(b){
+    if(sending)return;
+    const cmd=b.dataset.do;
+    sending=true;box.inert=true;
+    let completed='';
+    try{
+      if(cmd==='publish'){
+        const field=q('[data-depart]'),date=field.value;
+        if(!field.validity.valid||date&&!(Date.parse(date)>Date.now()))throw Error('Gelecekte bir çıkış zamanı seç veya hemen çıkmak için alanı boş bırak.');
+        const title=q('[data-name]').value.trim()||'Tılsım · '+local(new Date());
+        await refresh();
+        if(!box.isConnected)return;
+        const clash=plan.find(p=>sent.some(t=>Date.parse(t.varis_saati)>Date.now()&&
+          (t.atanan_uye_id===p.army.owner||t.hedef_koordinat==='('+p.item.key+')')));
+        if(clash)throw Error(clash.army.name+' veya '+clash.item.name+' için aktif tılsım görevi var. Gönderilen planları kontrol et.');
+        if(!confirm(`${title}\n${plan.length} görev üyelerin Görevlerim sayfasına gönderilsin mi?\nÇıkış · ${date?local(date):'Hemen'}`))return;
+        const start=date?Date.parse(date):Date.now();
+        if(date&&start<=Date.now())throw Error('Çıkış zamanı geçti. Yeni bir saat seç.');
+        const payload=share.tasks(plan,start);
+        await call('grup_plani_kaydet',{p_grup:group,p_ad:title,p_gorevler:payload});
+        completed=payload.length+' tılsım görevi gönderildi.';
+        plan=[];planName=departure='';save();draw();
+      }else if(cmd==='cancel'){
+        const tasks=sent.filter(t=>t.plan_id===b.dataset.id);
+        if(!tasks.length||!confirm(`${tasks[0].plan_adi} iptal edilsin mi? ${tasks.length} görev üyelerin Görevlerim sayfasından kalkacak.`))return;
+        await call('grup_plani_iptal',{p_grup:group,p_plan:b.dataset.id});
+        completed='Tılsım planı iptal edildi.';
+      }
+      await refresh();
+      notice(completed||'Gönderilen planlar güncellendi.');
+    }catch(e){
+      notice(completed?completed+' Liste yenilenemedi.':(e.message||'Görevler doğrulanamadı. Gönderilen planları kontrol et.'));
+    }finally{box.inert=false;sending=false;}
+  }
+  function preview(content,title){
+    const dialog=document.createElement('dialog');
+    dialog.className='rl-preview';
+    dialog.innerHTML=`<div class="rl-line"><strong>${esc(title)}</strong><button class="button subtle" data-close>Kapat</button></div>`;
+    dialog.querySelector('button').onclick=()=>dialog.close();
+    dialog.onclose=()=>dialog.remove();
+    if(typeof content==='string'){
+      const field=document.createElement('textarea');field.readOnly=true;field.rows=10;field.value=content;
+      dialog.append(field);
+    }else{
+      const link=document.createElement('a');
+      link.className='button primary';link.download='tilsim-plani.png';link.textContent='PNG indir';
+      link.href=content.toDataURL('image/png');
+      dialog.append(content,link);
+    }
+    box.append(dialog);dialog.showModal();dialog.querySelector('textarea')?.select();
+  }
+  async function copy(b){
+    const p=b.dataset.index==null?null:plan.find(r=>r.index===Number(b.dataset.index));
+    if(!p&&b.dataset.index!=null)return;
+    const list=p?[p]:plan.slice(),image=b.dataset.do==='image';
+    let content;
+    try{
+      content=image?share.image(list,world):share.text(list,world);
+      if(image)await share.copyImage(content);else await navigator.clipboard.writeText(content);
+      notice((p?p.army.name:'Tüm plan')+(image?' · Görsel kopyalandı.':' · Metin kopyalandı.'));
+      const old=b.dataset.label||b.textContent;b.dataset.label=old;b.textContent='Kopyalandı';setTimeout(()=>{b.textContent=old;},1600);
+    }catch{
+      if(content)preview(content,image?'Pano kullanılamadı. Görseli indirebilirsin.':'Metni Ctrl+C ile kopyala.');
+      else notice('Paylaşım hazırlanamadı. Metin seçeneğini dene.');
+    }
+  }
   function armyLabel(a){return `<strong>${esc(a.name)}</strong><small>${esc(a.village)} · (${a.coord})</small>`;}
   function itemLabel(t){return `<strong>${esc(t.name)}</strong><small>(${t.key}) · ${esc([t.kind,t.size].filter(Boolean).join(' · '))}</small>`;}
   function save(){
@@ -80,10 +185,10 @@ function mount(root,rows,{world,personal=false,userId,group}){
     return `${number(a.power)}<small>Saldırı gücü</small>${a.catapults?'':'<small class="rl-warning">Mancınık yok</small>'}`;
   }
   function row(p){
-    return `<tr><td>${armyLabel(p.army)}</td><td>${powerLabel(p.army)}</td><td>${itemLabel(p.item)}</td><td>${trip(p)}</td><td>${action(p)}</td></tr>`;
+    return `<tr><td>${armyLabel(p.army)}</td><td>${powerLabel(p.army)}</td><td>${itemLabel(p.item)}</td><td>${trip(p)}</td>${mode==='plan'?`<td>${actions(p)}</td>`:''}<td>${action(p)}</td></tr>`;
   }
   function table(list){
-    return `<div class="rl-card rl-scroll"><table><thead><tr><th>Oyuncu / Köy</th><th>Saldırı gücü</th><th>Tılsım</th><th>Yol süresi</th><th>Plan</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>`;
+    return `<div class="rl-card rl-scroll"><table><thead><tr><th>Oyuncu / Köy</th><th>Saldırı gücü</th><th>Tılsım</th><th>Yol süresi</th>${mode==='plan'?'<th>Oyuncuya kopyala</th>':''}<th>Plan</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>`;
   }
   function draw(){
     const players=new Set(all.filter(a=>!ignored.has(a.id)).map(a=>a.player));
@@ -101,7 +206,8 @@ function mount(root,rows,{world,personal=false,userId,group}){
     const filtered=pairs.filter(p=>(!free||!blocked(p))&&match(p.item)&&(auto||!text||[p.army.name,p.army.village,p.army.coord,p.item.name,p.item.key].join(' ').toLocaleLowerCase('tr').includes(text)));
     let html='';
     if(review){
-      html=`<div class="rl-line"><h3>${plan.length} atama · ${items.length-plan.length} boşta</h3>${plan.length?'<button class="button primary" data-do="copy">Planı kopyala</button><button class="button subtle" data-do="reset">Atamaları kaldır</button>':''}</div>`;
+      html=`<div class="rl-line"><h3>${plan.length} atama · ${items.length-plan.length} boşta</h3>${plan.length?actions()+'<button class="button subtle" data-do="reset">Atamaları kaldır</button>':''}</div>`;
+      if(plan.length&&!personal)html+=publishPanel();
       html+=plan.length?table(plan):'<p>Bir eşleşme seç veya dağıtım önerisini plana ekle.</p>';
     }else if(!filtered.length){
       html=`<p>${esc(error||(!all.length?(personal?'Ordular sayfasında aktif saldırı veya karma ordusu bulunamadı.':'Bu grupta paylaşılan aktif saldırı veya karma ordusu bulunamadı.'):!players.size?'Yol ayarlarından en az bir ordu seç.':'Bu filtrelere uygun eşleşme yok.'))}</p>`;
@@ -143,7 +249,11 @@ function mount(root,rows,{world,personal=false,userId,group}){
     box.querySelectorAll('.rl-result').forEach((el,i)=>{el.open=!!opened[i];});
     save();
   }
-  box.oninput=e=>{if(e.target===search)draw();};
+  box.oninput=e=>{
+    if(e.target===search)draw();
+    if(e.target.hasAttribute('data-name'))planName=e.target.value;
+    if(e.target.hasAttribute('data-depart'))departure=e.target.value;
+  };
   box.onchange=e=>{
     const el=e.target;
     if(el.dataset.speed!=null){
@@ -153,7 +263,7 @@ function mount(root,rows,{world,personal=false,userId,group}){
       const id=all[el.dataset.use].id;
       if(!el.checked&&plan.some(p=>p.army.id===id)&&!confirm('Bu ordunun ataması da kaldırılacak. Devam edilsin mi?')){el.checked=true;return;}
       if(el.checked)ignored.delete(id);else ignored.add(id);
-    }else {if(el!==input)draw();return;}
+    }else {if([kind,size,sort,limit,q('[data-free]')].includes(el))draw();return;}
     rebuild();save();
   };
   box.onclick=async e=>{
@@ -174,14 +284,10 @@ function mount(root,rows,{world,personal=false,userId,group}){
     if(cmd==='clear'){
       if(items.length&&!confirm('Bu sekmedeki tılsımlar, atamalar ve yol ayarları temizlensin mi?'))return;
       try{sessionStorage.removeItem(storage);}catch{}
-      mount(root,rows,{world,personal,userId,group});return;
+      mount(root,rows,{world,personal,userId,group,call});return;
     }
-    if(cmd==='copy'){
-      const text=plan.map(p=>`${p.army.name} · ${p.army.village} (${p.army.coord}) → ${p.item.name} (${p.item.key}) · ${duration(p.seconds)}`).join('\n');
-      try{await navigator.clipboard.writeText(text);notice('Plan kopyalandı.');}
-      catch{const area=document.createElement('textarea');area.readOnly=true;area.value=text;notice('Ctrl+C ile kopyala.');q('.rl-message').append(area);area.select();}
-      return;
-    }
+    if(cmd==='copy'||cmd==='image')return copy(b);
+    if(!personal&&['publish','cancel','refresh'].includes(cmd))return manage(b);
     if(cmd==='accept'){plan.push(...suggestions);mode='plan';}
     else if(cmd==='reset'){if(!confirm('Tüm atamalar kaldırılsın mı?'))return;plan=[];}
     else if(b.dataset.pair!=null){
@@ -205,6 +311,7 @@ function mount(root,rows,{world,personal=false,userId,group}){
       if(items.length)notice('Bu sekmedeki taslak açıldı. Güncel Natar profilini yeniden içe aktarabilirsin.');
     }else draw();
   }catch{items=[];plan=[];draw();}
+  if(!personal)refresh().catch(()=>notice('Gönderilen tılsım planları yüklenemedi. Sayfayı yenile.'));
   return ()=>root.replaceChildren();
 }
 window.AhirRelics={mount};

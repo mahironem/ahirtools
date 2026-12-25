@@ -55,3 +55,16 @@
 html[data-theme=light] .relic .rl-warning{color:#905607}
 body[data-page="p-ekip-ruhu-tilsim-yonetimi"] #portal-team-module>.feature-panel{border:0;background:none;padding:0}
 body[data-page="p-ekip-ruhu-tilsim-yonetimi"] [data-message]:empty{display:none}
+
+.rl-copy{display:flex;gap:6px;flex-wrap:wrap}
+.rl-send,.rl-sent{padding:16px;background:var(--panel);border-radius:14px}
+.rl-sent{display:grid;gap:10px;min-width:0}
+.rl-send .rl-line{align-items:end}
+.relic .rl-send label{flex:1 1 230px;display:grid;gap:6px;color:var(--muted);font-size:12px}
+.rl-sent h3,.rl-output h3{margin:0 auto 0 0}
+.rl-sent [data-do=cancel]{margin:12px;color:#e97272}
+.rl-preview{width:min(90vw,740px);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:20px}
+.rl-preview::backdrop{background:#020815aa}
+.rl-preview .rl-line{justify-content:space-between;margin-bottom:14px}
+.rl-preview canvas{display:block;width:100%;margin-bottom:16px}
+.rl-message:not(:empty){position:sticky;top:80px;z-index:2;background:var(--panel);padding:8px 12px;border-radius:8px}
