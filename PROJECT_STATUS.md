@@ -1468,3 +1468,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Altı yerel portal ekranı mevcut map-history servisini ve IndexedDB önbelleğini kullanıyor. Tam tarihçe yalnız harita bölümünde istenir. Sekiz kayıt ile yedi günlük fark hesaplanabilir. Aralıklı günler arasında olay çıkarılmaz. Köy devri nedeni ve boş tarla türü bilinmiyor.
 - Dünya Haritası, Oyuncular, Birlikler, Köy ve Çevre, Harita Günlüğü ve Takip Listem mevcut URL'lerde. Yıldızlı takip bu tarayıcıda hesap/dünya kapsamında tutulur. Günlük sayfalıdır, profil ve takip özeti son 100 olayı içerir.
 - Yerel masaüstü tarayıcıda Europe 11 için 18–25 Aralık 2026 aralığında 1.578 oyuncu, 93 birlik, 10.879 köy. Referans profillerin nüfus, üye, köy değerleri karşılaştırıldı. Takip denemesi geri alındı. Profil geçişinde portalın world parametresini kaldırmasıyla kaybolan filtre düzeltildi. 1.002 köylü birlik ve koordinat merkezleme tekrar doğrulandı. 56 test başarılı. SQL değişikliği ve dağıtım yok.
+
+## Dünya haritası sürükleme ve karşılaştırma
+- Harita üzerinde sürükleme, imleç merkezli tekerlek yakınlaştırması, tıklanabilir mini harita, birlik ve oyuncu karşılaştırma paneli eklendi. Seçimler geçicidir. Oyuncu işaretleri birlik renginin üzerine çizilir, ortak köyler bir kez listelenir.
+- Europe 11 yerel tarayıcı testinde 150 sağa ve 90 aşağı sürükleme 1× ve 2× için sırasıyla (-80|48) ve (-40|24) verdi. İki birlik ile iki oyuncu 1.817 köy gösterdi. Gizleme, mini harita ve seçimleri temizleme doğrulandı. 59 test geçti. Dağıtım yapılmadı.

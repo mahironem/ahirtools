@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-const {build,norm,offset,distance}=window.AtlasCore;
+const {build,norm,distance}=window.AtlasCore;
 const {loadMap,tribes,helmet}=window.AhirNativeRaid;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=v=>v==null?'—':v.toLocaleString('tr-TR',{maximumFractionDigits:2});
@@ -49,7 +49,7 @@ function mount(el,world,mode,{now,days,first,events,gaps},user){
   const players=[...now.p.values()],alliances=[...now.a.values()],all=[...now.v.values()];
   const resolve=k=>/^[pa]\d+$/.test(k)?now[k[0]].get(+k.slice(1)):null;
   const storage=()=>`ahir:atlas:${world.id}:${user||'guest'}`;
-  let fav=new Map(),page=0,zoom=1,focus='',stack=[];
+  let fav=new Map(),page=0,stack=[];
   function read(){
     try{fav=new Map(JSON.parse(localStorage.getItem(storage())||'[]'));}catch{fav=new Map();}
   }
@@ -75,9 +75,19 @@ function mount(el,world,mode,{now,days,first,events,gaps},user){
       <button type="reset" title="Filtreleri temizle" aria-label="Filtreleri temizle">${ico('rotate-ccw')}</button>
     </form>
     <div class="at-note" role="status"></div>
-    ${map?`<div class="at-grid"><section class="at-card at-map"><div class="at-bar"><b>${ico('map')} Dünya Haritası</b><button data-zoom="-1" aria-label="Uzaklaştır">−</button><span id="at-zoom"></span><button data-zoom="1" aria-label="Yakınlaştır">+</button></div>
-    <canvas width="960" height="960" aria-label="Köy dağılımı. Merkez için X ve Y alanlarını kullan."></canvas><div id="at-hover">Haritada bir noktaya tıklayarak çevresini incele.</div><div id="at-legend"></div></section>`:''}
-    <section class="at-card at-list"></section>${map?'</div>':''}
+    ${map?`<div class="at-grid"><section class="at-card at-map"><div class="at-bar"><b>${ico('map')} Dünya Haritası</b><span id="at-center"></span><button data-home title="Dünyayı ortala" aria-label="Dünyayı ortala">${ico('crosshair')}</button><button data-zoom="-1" aria-label="Uzaklaştır">−</button><span id="at-zoom"></span><button data-zoom="1" aria-label="Yakınlaştır">+</button></div>
+    <canvas width="960" height="960" aria-label="Köy dağılımı. Merkez için X ve Y alanlarını kullan."></canvas><div id="at-hover">Sürükleyerek gez · Tekerlekle yakınlaştır · Tıklayarak ortala</div></section>
+    <aside class="at-card at-panel">
+      <div class="at-over"><canvas class="at-mini" width="300" height="300" aria-label="Genel görünüm"></canvas>
+      <div><h3>${ico('layers')} Karşılaştır</h3><p>Mini haritada bir bölgeye tıklayarak oraya git.</p></div></div>
+      <label>Birlik veya oyuncu ekle<input id="at-add" type="search" autocomplete="off" placeholder="Ad veya birlik etiketi…"></label>
+      <div id="at-results"></div>
+      <div id="at-legend"></div>
+      <h3>Birlikler</h3><div id="at-a"></div><h3>Oyuncular</h3><div id="at-p"></div>
+      <small>Seçilen oyuncunun rengi önceliklidir. Ortak köyler listede bir kez sayılır.</small>
+      <button data-unselect>Seçimleri temizle</button>
+    </aside>`:''}
+    ${map?'</div>':''}<section class="at-card at-list"></section>
     <section class="at-card at-feed" hidden></section>
     <small>${journal?'Olay tarihi, değişimin ilk görüldüğü kayıttır. El değiştirme nedeni haritadan anlaşılamaz.':watch?'Takip listesi bu tarayıcıda hesap ve oyun dünyasına göre saklanır.':'Değişimler ilk ve son kayıt arasındadır. Sıralamaya Natarlar dahildir. — karşılaştırma verisi yok.'}</small>
     <dialog class="atlas at-dialog"></dialog>`;
@@ -152,64 +162,31 @@ function mount(el,world,mode,{now,days,first,events,gaps},user){
           return [place(v),village(v),n(v.population),delta(growth(v)),transfer?eventName(transfer.from):'—'];
         }))}
       <h3>Son hareketler · ${changes.length>100?'100 / ':''}${changes.length}</h3>${feed(changes.slice(0,100))}`;
-    plot(dialog.querySelector('canvas'),x.rows,0,0,1,true);
+    profileMap(dialog.querySelector('canvas'),x.rows);
     if(!dialog.open)dialog.showModal();
     dialog.scrollTop=0;icons();
   }
-  const colors=['#2dd4bf','#ffc45f','#a791ff','#5bb7ff','#fa8199','#aff06e'];
-  function plot(canvas,rows,x,y,z,mini=false){
-    const ctx=canvas.getContext('2d'),w=canvas.width,mid=w/2,unit=w*z/(radius*2+1);
-    const counts=new Map();
-    for(const v of rows)if(v.alliance_id)counts.set(v.alliance_id,(counts.get(v.alliance_id)||0)+1);
-    const top=[...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a)).slice(0,6);
+  const viewer=map?window.AtlasMap.mount({root:el,all,radius,players,alliances,form,draw:()=>{page=0;draw();},esc,link,n,norm}):null;
+  function profileMap(canvas,rows){
+    const ctx=canvas.getContext('2d'),w=canvas.width,unit=w/(radius*2+1);
     ctx.fillStyle='#091424';ctx.fillRect(0,0,w,w);
-    for(let i=-radius;i<=radius;i+=z>2?10:50){
-      const u=mid+offset(i,x,radius)*unit,v=mid-offset(i,y,radius)*unit;
-      ctx.fillStyle=i?'#192d43':'#39516d';ctx.fillRect(u,0,2,w);ctx.fillRect(0,v,w,2);
-      if(!mini){ctx.font='18px sans-serif';ctx.fillStyle='#8ea3ba';ctx.fillText(i,u+4,20);ctx.fillText(i,4,v-4);}
+    for(const [list,size,color] of [[all,1.5,'#364963'],[rows,6,'#31fcd0']]){
+      ctx.fillStyle=color;
+      for(const v of list)ctx.fillRect(w/2+unit*v.x-size/2,w/2-unit*v.y-size/2,size,size);
     }
-    function dots(list,bg){
-      for(const v of list){
-        const u=mid+offset(v.x,x,radius)*unit,t=mid-offset(v.y,y,radius)*unit;
-        const size=bg?1.5:mini?6:Math.min(13,Math.max(3,unit*.76));
-        ctx.fillStyle=bg?'#364963':mini?'#31fcd0':colors[top.indexOf(v.alliance_id)]||'#869bb8';
-        ctx.fillRect(u-size/2,t-size/2,size,size);
-      }
-    }
-    if(rows.length<all.length)dots(all,true);
-    dots(rows,false);
-    if(mini)return;
-    ctx.strokeStyle='white';ctx.lineWidth=2;ctx.beginPath();ctx.arc(mid,mid,12,0,Math.PI*2);ctx.stroke();
-    q('#at-zoom').textContent=z+'×';
-    q('#at-legend').innerHTML=top.map((id,i)=>`<button data-ally="${id}"><span style="color:${colors[i]}">●</span> ${esc(now.a.get(id).name)} · ${counts.get(id)}</button>`).join('')+'<small>● Diğer · ○ Merkez ('+x+'|'+y+')</small>';
-    function locate(ev){
-      const rect=canvas.getBoundingClientRect();
-      return [offset(x+Math.round(((ev.clientX-rect.left)/rect.width-.5)*w/unit),0,radius),offset(y-Math.round(((ev.clientY-rect.top)/rect.height-.5)*w/unit),0,radius)];
-    }
-    canvas.onpointermove=ev=>{
-      const [a,b]=locate(ev),v=locations.get(a+'|'+b);
-      q('#at-hover').textContent=`(${a}|${b}) · `+(v?`${v.village_name} · ${v.player_name} ${v.alliance_tag||''} · ${n(v.population)}`:'Çevreyi görmek için tıkla');
-    };
-    canvas.onclick=ev=>{
-      const [a,b]=locate(ev);
-      f.x.value=a;f.y.value=b;page=0;f.order.value='distance';draw();
-    };
   }
-  const locations=new Map(all.map(v=>[v.x+'|'+v.y,v]));
   function draw(){
     if(!form.checkValidity()){note('Koordinat ve mesafe değerlerini kontrol et.');q('.at-list').hidden=true;return;}
     q('.at-list').hidden=false;
     const text=norm(f.query.value).replace(/^\(\s*(-?\d+)\s*\|\s*(-?\d+)\s*\)$/,'$1|$2'),order=f.order?.value;
     const x=+f.x?.value,y=+f.y?.value;
-    const target=resolve(focus);
     note('');
-    if(target)q('.at-note').innerHTML=`<button data-clear>${esc(target.name)} ×</button>`;
     let rows;
     const byTribe=t=>!f.tribe?.value||+f.tribe.value===t;
     if(journal){
       rows=events.filter(e=>(!f.kind.value||e.kind===f.kind.value)&&(!f.day.value||e.date===f.day.value)&&eventMatch(e,text));
     }else if(villages){
-      rows=(target?.rows||all).filter(v=>byTribe(v.tribe)&&(!f.cap.value||+f.cap.value===+v.is_capital)&&contains(text,v.player_name,v.village_name,v.alliance_tag,v.x+'|'+v.y))
+      rows=all.filter(v=>(!viewer||viewer.accepts(v))&&byTribe(v.tribe)&&(!f.cap.value||+f.cap.value===+v.is_capital)&&contains(text,v.player_name,v.village_name,v.alliance_tag,v.x+'|'+v.y))
         .map(v=>({v,pop:v.population,distance:distance(v,x,y,radius),delta:growth(v)})).filter(r=>!f.range.value||r.distance<=+f.range.value);
     }else{
       rows=(watch?[...fav.keys()].map(resolve).filter(Boolean):mode==='a'?alliances:players)
@@ -222,7 +199,7 @@ function mount(el,world,mode,{now,days,first,events,gaps},user){
     const count=map?10:25,pages=Math.max(1,Math.ceil(rows.length/count));
     page=Math.max(0,Math.min(pages-1,page));
     const part=rows.slice(page*count,(page+1)*count);
-    if(map)plot(q('.at-map canvas'),rows.map(r=>r.v),x,y,zoom);
+    if(map)viewer.update(rows.map(r=>r.v));
     const list=villages?table(map?['Mesafe','Köy','Oyuncu']:['Mesafe','Koordinat','Köy','Oyuncu','Birlik','Nüfus','Fark'],
       part.map(({v,distance:d,delta:diff})=>{
         const p=now.p.get(v.player_id);
@@ -241,8 +218,8 @@ function mount(el,world,mode,{now,days,first,events,gaps},user){
   function showMap(params){
     dialog.close();
     if(!map){location.href='/portal/harita/dunya-haritasi/?'+new URLSearchParams({...params,mapWorld:world.id});return;}
-    form.reset();focus=params.focus||'';zoom=params.pos?8:1;
-    if(params.pos)[f.x.value,f.y.value]=params.pos.split('|');
+    if(params.focus)viewer.add(params.focus);
+    if(params.pos){[f.x.value,f.y.value]=params.pos.split('|');viewer.center(+f.x.value,+f.y.value,8);f.order.value='distance';}
     page=0;draw();q('.at-map').scrollIntoView({block:'center'});
   }
   el.onclick=e=>{
@@ -261,14 +238,13 @@ function mount(el,world,mode,{now,days,first,events,gaps},user){
     }
     if(d.pos)showMap({pos:d.pos});
     if(d.show)showMap({focus:d.show});
-    if(d.ally){focus='a'+d.ally;page=0;draw();}
-    if('clear'in d){focus='';draw();}
+    viewer?.act(d);
     if(d.move){page+=+d.move;draw();}
-    if(d.zoom){zoom=Math.min(16,Math.max(1,zoom*(+d.zoom>0?2:.5)));draw();}
+
   };
   form.onsubmit=e=>e.preventDefault();
-  form.oninput=()=>{page=0;draw();};
-  form.onreset=()=>{focus='';page=0;zoom=1;queueMicrotask(draw);};
+  form.oninput=e=>{if(viewer&&[f.x,f.y].includes(e.target)&&form.checkValidity())viewer.center(+f.x.value,+f.y.value);page=0;draw();};
+  form.onreset=()=>{viewer?.clear();page=0;queueMicrotask(draw);};
   el.atUser=id=>{user=id;read();draw();if(dialog.open)details(stack.at(-1));};
   if(map){
     const params=new URLSearchParams(location.search),pos=params.get('pos');
@@ -278,9 +254,9 @@ function mount(el,world,mode,{now,days,first,events,gaps},user){
       history.replaceState(history.state,'',url);
     }
     if(params.get('mapWorld')===world.id){
-      if(/^[pa]\d+$/.test(params.get('focus')))focus=params.get('focus');
+      if(/^[pa]\d+$/.test(params.get('focus')))viewer.add(params.get('focus'));
       if(/^-?\d+\|-?\d+$/.test(pos)&&pos.split('|').every(a=>Math.abs(+a)<=radius)){
-        [f.x.value,f.y.value]=pos.split('|');zoom=8;
+        [f.x.value,f.y.value]=pos.split('|');viewer.center(+f.x.value,+f.y.value,8);
       }
     }
   }
