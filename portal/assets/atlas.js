@@ -80,17 +80,21 @@ function mount(el,world,mode,{now,days,first,events,gaps},user){
     <aside class="at-card at-panel">
       <div class="at-over"><canvas class="at-mini" width="300" height="300" aria-label="Genel görünüm"></canvas>
       <div><h3>${ico('layers')} Karşılaştır</h3><p>Mini haritada bir bölgeye tıklayarak oraya git.</p></div></div>
+      <div class="at-bar ag-heading"><h3>${ico('folder-open')} Gruplarım</h3><button data-new>${ico('plus')} Yeni grup</button></div>
+      <div class="at-groups"></div><button data-hide-all hidden></button><div class="ag-message" role="status"></div>
+      <h3 class="ag-quick">${ico('scan-search')} Hızlı seçim</h3>
       <label>Birlik veya oyuncu ekle<input id="at-add" type="search" autocomplete="off" placeholder="Ad veya birlik etiketi…"></label>
       <div id="at-results"></div>
       <div id="at-legend"></div>
       <h3>Birlikler</h3><div id="at-a"></div><h3>Oyuncular</h3><div id="at-p"></div>
-      <small>Seçilen oyuncunun rengi önceliklidir. Ortak köyler listede bir kez sayılır.</small>
-      <button data-unselect>Seçimleri temizle</button>
+      <small>Oyuncu rengi birlik renginden önce gelir. Aynı seçimde hızlı seçim, ardından en alttaki açık grup önceliklidir. Ortak köyler bir kez sayılır.</small>
+      <button data-save-selection hidden>${ico('folder-plus')} Seçimi grup olarak kaydet</button>
+      <button data-unselect>Hızlı seçimi temizle</button>
     </aside>`:''}
     ${map?'</div>':''}<section class="at-card at-list"></section>
     <section class="at-card at-feed" hidden></section>
     <small>${journal?'Olay tarihi, değişimin ilk görüldüğü kayıttır. El değiştirme nedeni haritadan anlaşılamaz.':watch?'Takip listesi bu tarayıcıda hesap ve oyun dünyasına göre saklanır.':'Değişimler ilk ve son kayıt arasındadır. Sıralamaya Natarlar dahildir. — karşılaştırma verisi yok.'}</small>
-    <dialog class="atlas at-dialog"></dialog>`;
+    <dialog class="atlas at-dialog"></dialog>${map?'<dialog class="atlas at-editor" aria-label="Harita grubu"></dialog>':''}`;
   const form=q('form'),f=form.elements,dialog=q('dialog');
   const note=msg=>q('.at-note').textContent=msg;
   const ally=p=>link(now.a.get(p.aid));
@@ -166,7 +170,7 @@ function mount(el,world,mode,{now,days,first,events,gaps},user){
     if(!dialog.open)dialog.showModal();
     dialog.scrollTop=0;icons();
   }
-  const viewer=map?window.AtlasMap.mount({root:el,all,radius,players,alliances,form,draw:()=>{page=0;draw();},esc,link,n,norm}):null;
+  const viewer=map?window.AtlasMap.mount({root:el,all,radius,players,alliances,form,user,world:world.id,ico,draw:()=>{page=0;draw();},esc,link,n,norm}):null;
   function profileMap(canvas,rows){
     const ctx=canvas.getContext('2d'),w=canvas.width,unit=w/(radius*2+1);
     ctx.fillStyle='#091424';ctx.fillRect(0,0,w,w);
@@ -245,7 +249,7 @@ function mount(el,world,mode,{now,days,first,events,gaps},user){
   form.onsubmit=e=>e.preventDefault();
   form.oninput=e=>{if(viewer&&[f.x,f.y].includes(e.target)&&form.checkValidity())viewer.center(+f.x.value,+f.y.value);page=0;draw();};
   form.onreset=()=>{viewer?.clear();page=0;queueMicrotask(draw);};
-  el.atUser=id=>{user=id;read();draw();if(dialog.open)details(stack.at(-1));};
+  el.atUser=id=>{user=id;viewer?.account(id);read();draw();if(dialog.open)details(stack.at(-1));};
   if(map){
     const params=new URLSearchParams(location.search),pos=params.get('pos');
     if(params.has('mapWorld')){

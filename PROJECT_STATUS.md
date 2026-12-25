@@ -1472,3 +1472,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## Dünya haritası sürükleme ve karşılaştırma
 - Harita üzerinde sürükleme, imleç merkezli tekerlek yakınlaştırması, tıklanabilir mini harita, birlik ve oyuncu karşılaştırma paneli eklendi. Seçimler geçicidir. Oyuncu işaretleri birlik renginin üzerine çizilir, ortak köyler bir kez listelenir.
 - Europe 11 yerel tarayıcı testinde 150 sağa ve 90 aşağı sürükleme 1× ve 2× için sırasıyla (-80|48) ve (-40|24) verdi. İki birlik ile iki oyuncu 1.817 köy gösterdi. Gizleme, mini harita ve seçimleri temizleme doğrulandı. 59 test geçti. Dağıtım yapılmadı.
+
+## Dünya haritası grupları
+- Birlikler ve oyuncular aynı grupta renk ve isteğe bağlı ad ile kaydedilebilir. Hızlı seçimden grup oluşturma, düzenleme ve görünürlük eklendi. Kayıtlar tarayıcıda hesap ve dünya bazında tutulur. Oyuncu rengi birlikten önceliklidir.
+- Europe 11 tarayıcı kontrolünde VIP, TÜRK. ve Rottweiler toplam 1.817 farklı köy gösterdi. Yenileme sonrası gruplar korundu. İlk grup gizlenince AkiGo4511 grubunun 23 köyü kaldı. Renk güncellemesi doğrulandı ve iki deneme grubu kaldırıldı. 62 test geçti. Dağıtım yapılmadı.

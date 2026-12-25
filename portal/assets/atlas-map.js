@@ -59,12 +59,15 @@ function bind(canvas,cam,paint,commit,hover){
   },{passive:false});
 }
 const palette=['#2dd4bf','#ffc45f','#a791ff','#5bb7ff','#fa8199','#aff06e','#ff9459','#f58efa'];
-function layer(v,selected){
+function layer(v,selected,groups){
   const player=selected.get('p'+v.player_id),ally=selected.get('a'+v.alliance_id);
   if(player?.visible)return player;
+  const groupedPlayer=groups?.get('p'+v.player_id);
+  if(groupedPlayer)return groupedPlayer;
   if(ally?.visible)return ally;
+  return groups?.get('a'+v.alliance_id);
 }
-function mount({root,all,radius,players,alliances,form,draw,esc,link,n,norm}){
+function mount({root,all,radius,players,alliances,form,user,world,ico,draw,esc,link,n,norm}){
   const q=s=>root.querySelector(s),canvas=q('.at-map canvas'),mini=q('.at-mini');
   const cam=camera(radius),{state,wrap,width}=cam;
   const selected=new Map(),locations=new Map(all.map(v=>[v.x+'|'+v.y,v]));
@@ -124,9 +127,10 @@ function mount({root,all,radius,players,alliances,form,draw,esc,link,n,norm}){
   };
   const id=x=>x.type+x.id;
   const byKey=new Map([...players,...alliances].map(x=>[id(x),x]));
+  const groups=globalThis.AtlasGroups.mount({root,byKey,selected,world,user,palette,esc,norm,n,ico,refresh:()=>{matches();draw();}});
   function add(k){
     if(!byKey.has(k)||selected.has(k))return;
-    const used=new Set([...selected.values()].map(l=>l.color));
+    const used=new Set([...selected.values(),...groups.active.values()].map(l=>l.color));
     let unused=palette.find(c=>!used.has(c));
     for(let i=0;!unused;i++){
       const color=`hsl(${i*137.51%360} 80% 65%)`;
@@ -160,12 +164,12 @@ function mount({root,all,radius,players,alliances,form,draw,esc,link,n,norm}){
     }
     const top=[...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a)).slice(0,6);
     dots=rows.map(v=>{
-      const l=layer(v,selected);
+      const l=layer(v,selected,groups.active);
       return {v,color:l?.color||palette[top.indexOf(v.alliance_id)]||'#869bb8',player:l?.item.type==='p'};
     });
-    if(selected.size)dots.sort((a,b)=>Number(a.player)-Number(b.player));
+    if(selected.size||groups.enabled)dots.sort((a,b)=>Number(a.player)-Number(b.player));
     background=rows.length<all.length;
-    q('#at-legend').innerHTML=selected.size?'':top.map((a,i)=>`<button data-add="a${a}"><span style="color:${palette[i]}">●</span> ${esc(byKey.get('a'+a).name)} · ${counts.get(a)} ＋</button>`).join('');
+    q('#at-legend').innerHTML=selected.size||groups.enabled?'':top.map((a,i)=>`<button data-add="a${a}"><span style="color:${palette[i]}">●</span> ${esc(byKey.get('a'+a).name)} · ${counts.get(a)} ＋</button>`).join('');
     for(const type of ['a','p']){
       const list=selected.size?[...selected.values()].filter(l=>l.item.type===type):[];
       q('#at-'+type).innerHTML=list.map(({item:x,color,visible:on})=>`<div class="at-layer">
@@ -174,7 +178,12 @@ function mount({root,all,radius,players,alliances,form,draw,esc,link,n,norm}){
         <small>${on?n(type==='a'?counts.get(x.id)||0:visible.get(id(x))||0)+' köy':'Gizli'}</small>
         <button data-drop="${id(x)}" aria-label="${esc(x.name)} kaldır">×</button></div>`).join('')||'<small>Henüz seçim yok</small>';
     }
-    q('[data-unselect]').disabled=!selected.size;
+    q('[data-unselect]').hidden=!selected.size;
+    q('[data-save-selection]').hidden=![...selected.values()].some(l=>l.visible);
+    for(const type of ['a','p']){
+      const node=q('#at-'+type);
+      node.hidden=node.previousElementSibling.hidden=!node.querySelector('.at-layer');
+    }
     paint();
   }
   q('.at-panel').onchange=e=>{
@@ -182,6 +191,7 @@ function mount({root,all,radius,players,alliances,form,draw,esc,link,n,norm}){
     if(l){l.visible=e.target.checked;draw();}
   };
   function act(d){
+    groups.act(d);
     if(d.add)choose(d.add);
     else if(d.drop){selected.delete(d.drop);matches();draw();}
     else if('unselect'in d){selected.clear();matches();draw();}
@@ -189,8 +199,8 @@ function mount({root,all,radius,players,alliances,form,draw,esc,link,n,norm}){
     else if('home'in d){cam.move(0,0);state.z=1;commit(false);}
   }
   function center(x,y,z=state.z){cam.move(x,y);state.z=z;}
-  return {update,act,center,add,clear:()=>{selected.clear();search.value='';matches();center(0,0,1);},
-    accepts:v=>!selected.size||!!layer(v,selected)};
+  return {update,act,center,add,account:id=>{selected.clear();groups.read(id);matches();},clear:()=>{selected.clear();search.value='';matches();center(0,0,1);},
+    accepts:v=>(!selected.size&&!groups.enabled)||!!layer(v,selected,groups.active)};
 }
 const api={camera,bind,layer,mount};
 if(typeof module!=='undefined')module.exports=api;else root.AtlasMap=api;
