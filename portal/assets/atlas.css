@@ -191,8 +191,13 @@ body:has(.at-wide){overflow:hidden}
 .at-wide.at-panel-left.at-show-panel .at-panel{left:50px;right:auto;max-width:calc(100vw - 58px)}
 .at-map #at-hover{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.at-stat .at-active{display:block;color:var(--muted);font-size:12px;line-height:1.5;margin-top:4px}
-.at-active strong{display:inline-block;font-size:15px;color:var(--accent);margin-left:3px}
+.at-world{grid-template-columns:1.45fr 1.45fr .85fr 1fr}
+.at-world .at-stat{gap:10px;padding:14px}
+.at-world .at-active{border-left:1px solid var(--line);padding-left:14px;margin-left:auto;color:var(--accent)}
+.at-world .at-active small{color:inherit;font-weight:650}
+.at-world .at-active strong{display:block;margin-top:4px}
+@media(max-width:1360px){.at-world{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.at-world .at-pair{grid-column:1/-1}.at-world .at-stat{padding:10px;gap:7px}.at-world .at-active{width:50%;padding-left:10px}}
 .at-nearby{display:block;line-height:1.6}
 .at-surface{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:28px minmax(0,1fr);height:min(78dvh,85vw);background:#152c43;overflow:hidden}
 .at-wide .at-surface{height:100%}

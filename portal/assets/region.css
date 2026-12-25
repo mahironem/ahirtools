@@ -17,7 +17,10 @@
 .rg-row strong{text-align:right}
 .rg-row button>i,.rg-row button>i i{height:5px;grid-column:1/-1;display:block;border-radius:6px;background:var(--line)}
 .rg-dot{display:inline-block;width:10px;height:10px;margin-right:8px;background:var(--tone);border-radius:50%;box-shadow:0 0 0 1px #8396a688}
-.rg-row select{width:110px;margin:0}
+.rg-settings{padding:14px 18px}
+.rg-settings summary{cursor:pointer;font-weight:600}
+.rg-roles{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.rg-roles label{overflow-wrap:anywhere;max-width:220px}
 .rg-log summary{color:var(--accent);cursor:pointer}
 .rg-filter{padding:4px}
 .rg-results button{font-size:13px;overflow-wrap:anywhere}
@@ -25,7 +28,6 @@
 @media(max-width:680px){
   .rg-row button{grid-template-columns:1fr auto;padding:7px}
   .rg-row button small{grid-column:1/-1;grid-row:2}
-  .rg-row select{width:95px;padding:5px}
   .rg-tools>button{margin-left:0}
   .rg-tools label.at-short{flex:1 1 65px}
   .rg-share,.rg-radar,.rg-center,.rg-log{padding:12px}

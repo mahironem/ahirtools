@@ -1496,3 +1496,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## Bölgesel Analiz
 - Köy ve Çevre menüsü mevcut adres korunarak yenilendi. Bölgesel radar, grup ve birlik payları, dost/rakip seçimi ve en yakın köyler, tarama merkezi kaydı, hareketler ve haritadan geçiş eklendi. Tercihler hesap/dünya bazında bu tarayıcıda tutulur.
 - Yerel Europe 11 kontrolünde 20 karede 147 köy, 24 merkez, 2 yeni köy, 10 karede 35 köy doğrulandı. Harita geçişi ve birlik filtresi çalıştı. Test tarayıcısında grup olmadığından grup çakışması ve ilişkiler yapay verilerle sınandı. 76 test geçti. Dağıtım yok.
+
+## Bölgesel Analiz ve harita sayaçları
+- Altı sayfada dünya toplamları ve büyük aktif sayaçlar yer alıyor. Köy payı yalnız birlikleri gösteriyor. Dost ve rakip ayarları ayrı bölümde. İki günlük köy hareketi filtresinde eksik kayıt ve sahip değişimi belirsiz tutuluyor.
+- Yerel Europe 11 testinde altı sayfada 792 aktif oyuncu ve 31 aktif birlik görüldü. 88|26 çevresinde 20 karede 147 köyün 80'i pasif, 66'sı büyüyen, 1'i belirsiz. 78 test geçti. Dağıtım yapılmadı.

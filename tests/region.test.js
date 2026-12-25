@@ -42,3 +42,29 @@ test('regional activity includes departures, counts repeated transfers once and 
   assert.equal(r.changes.length,4);
   assert.equal(r.hasHistory,true);
 });
+const {villageActivity,activityMatch}=require('../portal/assets/region.js');
+function activity(a,b,c,middleDay=19){
+  const db=build([snapshot(18,...(a?[a]:[])),snapshot(middleDay,b),snapshot(20,c)]);
+  return villageActivity(db.days,c);
+}
+test('two-day village status checks each interval independently of other villages',()=>{
+  const a=village(1,0,0),b={...a,population:12};
+  assert.equal(activity(a,b,a),'growing');
+  assert.equal(activity(a,a,b),'growing');
+  assert.equal(activity(b,a,a),'passive');
+  assert.equal(activity(a,a,a),'passive');
+});
+test('missing history and ownership changes remain visible when hiding passive villages',()=>{
+  const a=village(1,0,0);
+  assert.equal(activity(null,a,a),'unknown');
+  assert.equal(activity(a,{...a,player_id:5},a),'unknown');
+  assert.equal(activity(a,a,a,18),'unknown');
+  assert.equal(villageActivity([],a),'unknown');
+  for(const state of ['unknown','passive','growing']){
+    assert.equal(activityMatch(state,''),true);
+    assert.equal(activityMatch(state,'hide'),state!=='passive');
+    assert.equal(activityMatch(state,'passive'),state==='passive');
+    assert.equal(activityMatch(state,'growing'),state==='growing');
+    assert.equal(activityMatch(state,'unknown'),state==='unknown');
+  }
+});
