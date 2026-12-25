@@ -1448,3 +1448,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Görevlerim ile Ordu Ekle arasına Kahramanım eklendi. Pabuç ve flama grup ve üye bazında tutuluyor. Savunma Organize açıldığında grup_savunma_ordulari paylaşılan ordulara sahibinin varsayılanlarını ekler. Bireysel Yönetim ve ordu kayıtları değişmedi.
 - 027_41 yalnız ahirtools-test üzerinde uygulandı. Üye kaydı, güncelleme, yetki ve planlayıcı okuma testi geri alındı. Yerel testler 44/44. Tarayıcıda Test Üye için aktif grup yoktu, menü ve boş durum görüldü. Dağıtım yapılmadı.
 - İki hesapla yerel tarayıcı kontrolü tamamlandı. Gruba katılan üyenin kaydettiği %75 pabuç ve Birlik %20 flama yenilemede korundu ve yönetici ordu seçiminde otomatik geldi. Geçici paylaşım kapatıldı, üyelik ve ekipman korundu. Plan veya görev oluşturulmadı.
+
+## Tılsım Yönetimi
+- Bireysel ve Ekip Ruhu ortak relics-core.js, relics.js ve relics.css kullanıyor. Üye ekipmanını da içeren grup_savunma_ordulari tüm paylaşılan satırları getirir. Tılsım ekranı planlama yetkisini ve saldırı rolünü kontrol eder. Kişisel sorgu yalnız seçili dünya ve hesap içindir.
+- Natar profilinde köy adı ile parantezdeki adın tekrarı aranır. TR/EN tür ve boyut eşlemesi var. Dağıtım sabit seçimler dışında en çok farklı oyuncu ve tılsımı en kısa toplam yol süresiyle eşleştirir. Taslak yalnız sekme içinde hesap, dünya ve grup bazında tutulur. Görev yayını yok.
+- İki orijinal profilde 87/87 koordinat, tür ve boyut aynı. 20 örnek oyuncuyla 1.740 rota ve çakışmasız 20 atama iki dilde aynı çıktı. Yerel tarayıcıda profil kesiti ve kayıtlı ordularla iki ekran, sıralama, manuel seçim, öneri, yenileme ve kapsam ayrımı kontrol edildi. 49 test geçti. SQL veya dağıtım yok.

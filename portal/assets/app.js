@@ -128,8 +128,8 @@
     if(page.id === "p-hesaplayicilar-savunma-ordusu") return '<div id="defense-calculator"></div>';
     if(page.id === "p-hesaplayicilar-kaynak-uretimi") return '<div id="crop-planner"></div>';
     if(page.id === "p-tablolar-kahraman-esyalari") return '<div id="hero-items-reference"></div>';
-    if(["p-bireysel-ordular","p-bireysel-ordu-arsivi","p-bireysel-rakipler","p-bireysel-operasyon-kurgu","p-bireysel-savunma-organize"].includes(page.id)) return '<div id="portal-army-module" role="region" aria-label="'+esc(page.title)+'"><div class="army-loading" aria-busy="true"><span></span><span></span><span></span><span></span></div></div>';
-    if(["p-ekip-ruhu-panelim","p-ekip-ruhu-ordu-ekle","p-ekip-ruhu-ordularim","p-ekip-ruhu-gorevlerim","p-ekip-ruhu-kahramanim","p-ekip-ruhu-birlik-uyeleri","p-ekip-ruhu-ordular","p-ekip-ruhu-ordu-arsivi","p-ekip-ruhu-rakipler","p-ekip-ruhu-operasyon-kurgu","p-ekip-ruhu-savunma-organize"].includes(page.id)) return '<div id="portal-team-module"></div>';
+    if(["p-bireysel-ordular","p-bireysel-ordu-arsivi","p-bireysel-rakipler","p-bireysel-operasyon-kurgu","p-bireysel-savunma-organize","p-bireysel-tilsim-yonetimi"].includes(page.id)) return '<div id="portal-army-module" role="region" aria-label="'+esc(page.title)+'"><div class="army-loading" aria-busy="true"><span></span><span></span><span></span><span></span></div></div>';
+    if(["p-ekip-ruhu-panelim","p-ekip-ruhu-ordu-ekle","p-ekip-ruhu-ordularim","p-ekip-ruhu-gorevlerim","p-ekip-ruhu-kahramanim","p-ekip-ruhu-birlik-uyeleri","p-ekip-ruhu-ordular","p-ekip-ruhu-ordu-arsivi","p-ekip-ruhu-rakipler","p-ekip-ruhu-operasyon-kurgu","p-ekip-ruhu-savunma-organize","p-ekip-ruhu-tilsim-yonetimi"].includes(page.id)) return '<div id="portal-team-module"></div>';
     if(page.id === "p-hesap-profilim") return '<section class="feature-panel"><h2>Hesap bilgileri</h2><div id="portal-profile-content">Oturum kontrol ediliyor...</div></section>';
     if(page.id === "p-hesap-oyun-dunyalarim") return '<section class="feature-panel"><h2>Aktif oyun dünyası</h2><p>Seçimin portal sayfalarında korunur.</p><div id="portal-world-content">Sunucular yükleniyor...</div></section>';
     if(page.kind === "home") return homeContent();
@@ -259,17 +259,18 @@
       if(armyCleanup)armyCleanup();
       armyCleanup=null;armyScope=key;const revision=++armyRevision;
       armyModule.innerHTML=skeleton;
-      if(page.id==="p-bireysel-savunma-organize"){
+      if(page.id==="p-bireysel-savunma-organize"||page.id==="p-bireysel-tilsim-yonetimi"){
+        const relics=page.id==="p-bireysel-tilsim-yonetimi";
         (async()=>{
           const load=src=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
           if(!window.AHIR_TROOPS)await load('/portal/assets/troops-data.js');
           if(!window.AHIR_DISTANCE)await load('/portal/assets/distance-core.js?v=2');
-          if(!window.AhirNativeDefensePlan)await load('/portal/assets/native-team-defense.js?v=35');
+          if(!relics&&!window.AhirNativeDefensePlan)await load('/portal/assets/native-team-defense.js?v=35');
           const {data,error}=await client.from('ordular').select('*').eq('world_id',world.id).is('group_id',null).eq('owner_id',account.id).order('id',{ascending:false});
           if(error)throw error;
           if(revision!==armyRevision||armyScope!==key||!armyModule.isConnected)return;
-          armyCleanup=window.AhirNativeDefensePlan.mount(armyModule,data||[],{world,personal:true,db:client,userId:account.id});
-        })().catch(()=>{if(revision===armyRevision){armyScope=null;armyModule.textContent='Savunma orduları yüklenemedi. Sayfayı yenile.';}});
+          armyCleanup=(relics?window.AhirRelics:window.AhirNativeDefensePlan).mount(armyModule,data||[],{world,personal:true,db:client,userId:account.id});
+        })().catch(()=>{if(revision===armyRevision){armyScope=null;armyModule.textContent='Ordular yüklenemedi. Sayfayı yenile.';}});
         return;
       }
       loadArmyEngine().then(async engine=>{
@@ -300,7 +301,7 @@
     try{
       if(!window.AHIR_DISTANCE)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/distance-core.js?v=2";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
       if(!window.AHIR_TROOPS)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/troops-data.js";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
-      if(!window.AhirNativeTeam)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/native-team.js?v=78";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
+      if(!window.AhirNativeTeam)await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="/portal/assets/native-team.js?v=79";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
       if(revision===teamRevision&&target.isConnected&&account&&world)teamCleanup=window.AhirNativeTeam.mount(target,client,world,page.id,account);
     }catch(_){target.textContent="Ekip ekranı yüklenemedi. Sayfayı yenile.";}
   }

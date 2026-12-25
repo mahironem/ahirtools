@@ -216,7 +216,7 @@ window.AHIR_PORTAL = {
               "path": "/portal/birlik/bireysel/tilsim-yonetimi/",
               "title": "Tılsım Yönetimi",
               "icon": "gem",
-              "status": "planned"
+              "status": "available"
             }
           ]
         },
@@ -287,6 +287,13 @@ window.AHIR_PORTAL = {
               "path": "/portal/birlik/ekip-ruhu/savunma-organize/",
               "title": "Savunma Organize (Yetkili)",
               "icon": "network",
+              "status": "available"
+            },
+            {
+              "id": "p-ekip-ruhu-tilsim-yonetimi",
+              "path": "/portal/birlik/ekip-ruhu/tilsim-yonetimi/",
+              "title": "Tılsım Yönetimi (Yetkili)",
+              "icon": "gem",
               "status": "available"
             },
             {
@@ -585,10 +592,10 @@ window.AHIR_PORTAL = {
       "id": "p-bireysel-tilsim-yonetimi",
       "path": "/portal/birlik/bireysel/tilsim-yonetimi/",
       "title": "Tılsım Yönetimi",
-      "description": "Tılsımların konumunu, sahibini ve aktarımını izle.",
+      "description": "Natar profilinden tılsımları bul ve saldırı ordularını yol süresine göre eşleştir.",
       "icon": "gem",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Birlik Yönetimi",
       "subsection": "Bireysel Yönetim"
     },
@@ -716,10 +723,10 @@ window.AHIR_PORTAL = {
       "id": "p-ekip-ruhu-tilsim-yonetimi",
       "path": "/portal/birlik/ekip-ruhu/tilsim-yonetimi/",
       "title": "Tılsım Yönetimi (Yetkili)",
-      "description": "Tılsım görevleri ve aktarım takvimi.",
+      "description": "Natar profilinden tılsımları bul ve saldırı ordularını yol süresine göre eşleştir.",
       "icon": "gem",
       "kind": "page",
-      "status": "planned",
+      "status": "available",
       "section": "Birlik Yönetimi",
       "subsection": "Ekip Ruhu"
     },

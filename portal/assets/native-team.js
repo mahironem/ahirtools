@@ -340,14 +340,19 @@
           renderOwnTaskList(content,data);
           return;
         }
-        if(!context.can_plan && ['p-ekip-ruhu-rakipler','p-ekip-ruhu-operasyon-kurgu','p-ekip-ruhu-savunma-organize'].includes(page)){
+        if(!context.can_plan && ['p-ekip-ruhu-rakipler','p-ekip-ruhu-operasyon-kurgu','p-ekip-ruhu-savunma-organize','p-ekip-ruhu-tilsim-yonetimi'].includes(page)){
           content.innerHTML='<p>Grup planlama yetkisi gerekli.</p>';return;
         }
         const isOwnArmyPage=['p-ekip-ruhu-ordu-ekle','p-ekip-ruhu-ordularim'].includes(page);
         const isVillageArmyEntry=page==='p-ekip-ruhu-ordu-ekle';
         const sharedArmiesOnly=page==='p-ekip-ruhu-ordularim';
-        const listRpc=page==='p-ekip-ruhu-savunma-organize'?'grup_savunma_ordulari':sharedArmiesOnly?'grup_ordularim_paylasilan':isVillageArmyEntry?'grup_ordularim':'grup_ordulari';
+        const relics=page==='p-ekip-ruhu-tilsim-yonetimi';
+        const listRpc=(relics||page==='p-ekip-ruhu-savunma-organize')?'grup_savunma_ordulari':sharedArmiesOnly?'grup_ordularim_paylasilan':isVillageArmyEntry?'grup_ordularim':'grup_ordulari';
         rows=await call(listRpc,{p_grup:group});if(!active||current!==version)return;
+        if(relics){
+          operationCleanup=window.AhirRelics.mount(content,rows,{world,group,userId:account.id});
+          return;
+        }
         if(page==='p-ekip-ruhu-savunma-organize'){
           const target=document.createElement('div');content.replaceChildren(target);
           if(!window.AhirNativeDefensePlan)await loadModule('/portal/assets/native-team-defense.js?v=21');if(!active||current!==version)return;
