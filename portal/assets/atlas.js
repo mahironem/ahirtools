@@ -63,14 +63,15 @@ function mount(el,world,mode,{now,days,first,events,gaps,active},user){
   const sorts=[['pop','En kalabalık'],['delta','En çok büyüyen'],['fall','En çok küçülen'],['gains','Köy kazanımı'],['losses','Köy kaybı'],['rows','Köy sayısı'],['rise','Sıra yükselişi'],['mean','Üye başına nüfus']];
   const kinds=[...new Set(events.map(e=>e.kind))];
   const tribeOptions=[['','Tüm kabileler'],...[...new Set(players.map(x=>x.tribe))].sort().map(t=>[t,tribes[t]||t])];
+  const regional=mode==='v';
   el.innerHTML=`<div class="at-bar"><strong>${ico('globe')} ${esc(world.name)}</strong><span>${ico('calendar-days')} ${period}</span>
     ${gaps?'<span>Eksik günlerde olaylar hesaplanmadı.</span>':''}
     ${watch?'':`<a href="/portal/harita/rakip-takibi/">★ Takip Listem</a>`}</div>
-    <div class="at-stats">${metric('population','Oyuncu',n(players.length)+activity('Aktif oyuncu',active.players,'3 gün'))}${metric('infantry-defense','Birlik',n(alliances.length)+activity('Aktif birlik',active.alliances,'1 gün'))}${metric('training-building','Köy',n(all.length))}${metric('attack','El değiştiren köyler',days.length>1?n(new Set(events.filter(e=>e.kind==='El değiştirdi').map(e=>e.village.village_id)).size):'—')}</div>
-    ${mode==='v'?'<small class="at-nearby">Bir köyün X ve Y koordinatlarını ve en fazla kaç kare uzağa bakmak istediğini gir. Yakındaki köyleri mesafe, nüfus veya nüfus değişimine göre sırala.</small>':''}
+    ${regional?'<section class="at-card rg-center"></section>':`<div class="at-stats">${metric('population','Oyuncu',n(players.length)+activity('Aktif oyuncu',active.players,'3 gün'))}${metric('infantry-defense','Birlik',n(alliances.length)+activity('Aktif birlik',active.alliances,'1 gün'))}${metric('training-building','Köy',n(all.length))}${metric('attack','El değiştiren köyler',days.length>1?n(new Set(events.filter(e=>e.kind==='El değiştirdi').map(e=>e.village.village_id)).size):'—')}</div>`}
+    ${regional?'<div class="rg-results"></div>':''}
     <form class="at-card at-controls">
       <label class="at-find">${ico('search')} Hızlı ara<input type="search" name="query" placeholder="${villages?'Köy, oyuncu, birlik, x|y':mode==='a'?'Birlik etiketi veya üye adı':'Oyuncu, birlik veya köy'}" autocomplete="off"></label>
-      ${villages?coord('x','X')+coord('y','Y')+'<label class="at-short">Mesafe ≤<input name="range" type="number" min="0" step="any" placeholder="Tümü"></label>':''}
+      ${map?coord('x','X')+coord('y','Y')+'<label class="at-short">Mesafe ≤<input name="range" type="number" min="0" step="any" placeholder="Tümü"></label>':''}
       ${journal?pick('kind','Olay',[['','Tüm hareketler'],...kinds.map(k=>[k,k])])+pick('day','Tarih',[['','Tüm günler'],...days.slice(1).reverse().map(d=>[d.date,date(d.date)])]):''}
       ${mode==='p'||villages?pick('tribe','Kabile',tribeOptions):''}
       ${villages?pick('cap','Köy türü',[['','Tümü'],['1','Merkez'],['0','Diğer köyler']]):''}
@@ -187,7 +188,9 @@ function mount(el,world,mode,{now,days,first,events,gaps,active},user){
       for(const v of list)ctx.fillRect(w/2+unit*v.x-size/2,w/2-unit*v.y-size/2,size,size);
     }
   }
+  const region=regional?window.AtlasRegion.mount({el,world,user,all,days,events,now,radius,esc,options,metric,ico,n,delta,feed,icons,refresh:()=>{page=0;draw();}}):null;
   function draw(){
+    if(regional&&!region.valid())return;
     if(!form.checkValidity()){note('Koordinat ve mesafe değerlerini kontrol et.');if(!map)q('.at-list').hidden=true;return;}
     if(!map)q('.at-list').hidden=false;
     const text=norm(f.query.value).replace(/^\(\s*(-?\d+)\s*\|\s*(-?\d+)\s*\)$/,'$1|$2'),order=f.order?.value;
@@ -198,12 +201,12 @@ function mount(el,world,mode,{now,days,first,events,gaps,active},user){
     if(journal){
       rows=events.filter(e=>(!f.kind.value||e.kind===f.kind.value)&&(!f.day.value||e.date===f.day.value)&&eventMatch(e,text));
     }else if(villages){
-      rows=all.filter(v=>(!viewer||viewer.accepts(v))&&byTribe(v.tribe)&&(!f.cap.value||+f.cap.value===+v.is_capital)&&contains(text,v.player_name,v.village_name,v.alliance_tag,v.x+'|'+v.y));
+      rows=(region?region.render():all).filter(v=>(!viewer||viewer.accepts(v))&&byTribe(v.tribe)&&(!f.cap.value||+f.cap.value===+v.is_capital)&&contains(text,v.player_name,v.village_name,v.alliance_tag,v.x+'|'+v.y));
       if(map){
         viewer.update(f.range.value?rows.filter(v=>distance(v,x,y,radius)<=+f.range.value):rows);
         return;
       }
-      rows=rows.map(v=>({v,pop:v.population,distance:distance(v,x,y,radius),delta:growth(v)})).filter(r=>!f.range.value||r.distance<=+f.range.value);
+      rows=rows.map(v=>({v,pop:v.population,distance:region.measure(v),delta:growth(v)}));
     }else{
       rows=(watch?[...fav.keys()].map(resolve).filter(Boolean):mode==='a'?alliances:players)
         .filter(p=>byTribe(p.tribe)&&(contains(text,p.name,p.tag)||p.rows.some(v=>contains(text,v.village_name,v.player_name,v.x+'|'+v.y))));
@@ -215,10 +218,10 @@ function mount(el,world,mode,{now,days,first,events,gaps,active},user){
     const count=25,pages=Math.max(1,Math.ceil(rows.length/count));
     page=Math.max(0,Math.min(pages-1,page));
     const part=rows.slice(page*count,(page+1)*count);
-    const list=villages?table(['Mesafe','Koordinat','Köy','Oyuncu','Birlik','Nüfus','Fark'],
+    const list=villages?table(['Mesafe','Koordinat','Köy','Oyuncu','Birlik','Grup','Nüfus','Fark','Hareket'],
       part.map(({v,distance:d,delta:diff})=>{
         const p=now.p.get(v.player_id);
-        return [n(d),place(v),village(v),who(p),ally(p),n(v.population),delta(diff)];
+        return [n(d),place(v),village(v),who(p),ally(p),region.badge(v),n(v.population),delta(diff),region.change(v)];
       })):journal?feed(part):rankings(part);
     const label=journal?'hareket':villages?'köy':watch?'takip':mode==='a'?'birlik':'oyuncu';
     q('.at-list').innerHTML=`<div class="at-bar"><b>${n(rows.length)} ${label}</b><button data-move="-1" aria-label="Önceki sayfa" ${page?'':'disabled'}>‹</button>${page+1} / ${pages}<button data-move="1" aria-label="Sonraki sayfa" ${page+1<pages?'':'disabled'}>›</button></div>`+
@@ -253,14 +256,14 @@ function mount(el,world,mode,{now,days,first,events,gaps,active},user){
     }
     if(d.pos)showMap({pos:d.pos});
     if(d.show)showMap({focus:d.show});
-    viewer?.act(d);
+    viewer?.act(d);region?.act(d);
     if(d.move){page+=+d.move;draw();}
 
   };
   form.onsubmit=e=>e.preventDefault();
   form.oninput=e=>{if(viewer&&[f.x,f.y].includes(e.target)&&form.checkValidity())viewer.center(+f.x.value,+f.y.value);page=0;draw();};
-  form.onreset=()=>{viewer?.clear();page=0;queueMicrotask(draw);};
-  el.atUser=id=>{user=id;viewer?.account(id);read();draw();if(dialog.open)details(stack.at(-1));};
+  form.onreset=()=>{viewer?.clear();region?.clear();page=0;queueMicrotask(draw);};
+  el.atUser=id=>{user=id;viewer?.account(id);region?.account(id);read();draw();if(dialog.open)details(stack.at(-1));};
   if(map){
     const params=new URLSearchParams(location.search),pos=params.get('pos');
     if(params.has('mapWorld')){

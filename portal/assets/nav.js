@@ -340,7 +340,7 @@ window.AHIR_PORTAL = {
         {
           "id": "p-harita-koy-tarla-bulucu",
           "path": "/portal/harita/koy-tarla-bulucu/",
-          "title": "Köy ve Çevre",
+          "title": "Bölgesel Analiz",
           "icon": "locate-fixed",
           "status": "available"
         },
@@ -833,8 +833,8 @@ window.AHIR_PORTAL = {
     {
       "id": "p-harita-koy-tarla-bulucu",
       "path": "/portal/harita/koy-tarla-bulucu/",
-      "title": "Köy ve Çevre",
-      "description": "Koordinata yakın köyleri mesafe, nüfus ve kabileye göre bul.",
+      "title": "Bölgesel Analiz",
+      "description": "Yakınındaki grupları, birliklerin köy payını ve bölgedeki değişimleri incele.",
       "icon": "locate-fixed",
       "kind": "page",
       "status": "available",

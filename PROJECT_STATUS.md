@@ -1492,3 +1492,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## Harita koordinatları ve aktiflik
 - Dünya Haritası X/Y şeritleri normal ve tam ekranda doğrulandı. Harita altındaki köy tablosu kaldırıldı. Köy ve Çevre için mesafe filtresi açıklandı.
 - Oyuncular ve Birlikler günlük toplam nüfus artışlarını gösteriyor. Europe 11 (25.12.2026) kontrolünde son üç günde 792 aktif oyuncu ve son günde 31 aktif birlik görüldü. Eksik günlerde sayaç veri eksikliğini bildirir.
+
+## Bölgesel Analiz
+- Köy ve Çevre menüsü mevcut adres korunarak yenilendi. Bölgesel radar, grup ve birlik payları, dost/rakip seçimi ve en yakın köyler, tarama merkezi kaydı, hareketler ve haritadan geçiş eklendi. Tercihler hesap/dünya bazında bu tarayıcıda tutulur.
+- Yerel Europe 11 kontrolünde 20 karede 147 köy, 24 merkez, 2 yeni köy, 10 karede 35 köy doğrulandı. Harita geçişi ve birlik filtresi çalıştı. Test tarayıcısında grup olmadığından grup çakışması ve ilişkiler yapay verilerle sınandı. 76 test geçti. Dağıtım yok.
