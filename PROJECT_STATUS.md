@@ -1484,3 +1484,7 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## Dünya haritası köy ölçeği ve kişisel işaretler
 - 64× yakınlaştırma, ölçeğe bağlı yoğunluk geçişi, köy ve merkez simgeleri, çakışma kontrollü adlar, tam ekran ve koordinat/isimle odaklanma eklendi. Konum ve oyuncu işaretleri tarayıcıda hesap ve dünya bazında saklanır.
 - Yerel Europe 11 kontrolünde tam ekrana giriş/çıkış, koordinattan köye gitme, keşif notu kaydetme, yenileme sonrası işarete dönme ve geçici notu kaldırma denendi. 32× köy etiketleri ve 64× yakınlaştırma doğrulandı. 68 test geçti. Dağıtım yapılmadı.
+
+## Dikdörtgen dünya haritası ve sabit seçim
+- Ana harita tıklaması yalnız seçimi ve not panelini günceller. Tuvalin gerçek oranı kamera, sürükleme, yakınlaştırma, etiketler, yoğunluk ve mini harita görünüm çerçevesine uygulanır. Tam ekranda katlanabilir panel seçimin karşı tarafına açılır. Yakında köy bilgi kartı eklendi.
+- Europe 11 yerel tarayıcı testinde normal tuval 837 × 749, tam ekran 2048 × 1152. 16× (88|26) merkezinde iki farklı seçim kamerayı değiştirmedi. 145 px sağa ve 96 px aşağı sürükleme sonrası (85|28) doğrulandı. 70 test geçti. Dağıtım yapılmadı.

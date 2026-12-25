@@ -6,14 +6,18 @@ function camera(radius){
   const wrap=v=>v-width*Math.floor(v/width+.5);
   const state={x:0,y:0,z:1};
   function move(x,y){state.x=wrap(x);state.y=wrap(y);}
-  function point(u,v){return [wrap(state.x+width*u/state.z),wrap(state.y-width*v/state.z)];}
+  let w=1,h=1;
+  function viewport(x,y){w=x;h=y;}
+  // At 1× the long side spans one world. Higher zoom adds equal pixels on both axes.
+  const scale=()=> (Math.max(w,h)+Math.min(w,h)*(state.z-1))/width;
+  function point(u,v){return [wrap(state.x+w*u/scale()),wrap(state.y-h*v/scale())];}
   function zoom(factor,u=0,v=0){
     const [x,y]=point(u,v);
     state.z=Math.max(1,Math.min(64,state.z*factor));
-    move(x-width*u/state.z,y+width*v/state.z);
+    move(x-w*u/scale(),y+h*v/scale());
   }
-  function pan(start,dx,dy){move(start.x-width*dx/start.z,start.y+width*dy/start.z);}
-  return {state,move,point,zoom,pan,wrap,width};
+  function pan(start,dx,dy){move(start.x-w*dx/scale(),start.y+h*dy/scale());}
+  return {state,move,point,zoom,pan,wrap,width,viewport,scale};
 }
 function bind(canvas,cam,paint,commit,hover){
   let drag=null,frame=0;
@@ -37,7 +41,7 @@ function bind(canvas,cam,paint,commit,hover){
   canvas.onpointermove=e=>{
     if(drag){
       if(e.pointerId===drag.id)slide(e);
-    }else hover(...cam.point(...at(e)).map(Math.round));
+    }else hover(...cam.point(...at(e)).map(Math.round),e);
   };
   function end(e){
     if(e.pointerId!==drag?.id)return;
@@ -46,8 +50,8 @@ function bind(canvas,cam,paint,commit,hover){
     const click=up&&!drag.moved;
     drag=null;
     if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);
-    if(click)cam.move(...cam.point(...at(e)).map(Math.round));
-    commit(click);
+    if(click)commit(true,...cam.point(...at(e)).map(Math.round));
+    else commit(false);
   }
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=end;
   canvas.addEventListener('wheel',e=>{
@@ -130,7 +134,7 @@ function texture(width,field){
 function drawRegions(ctx,tile,x,y,size){
   const w=ctx.canvas.width;
   for(const u of [x-size,x,x+size])for(const v of [y-size,y,y+size]){
-    if(u<w&&v<w&&u+size>0&&v+size>0)ctx.drawImage(tile,u,v,size,size);
+    if(u<w&&v<ctx.canvas.height&&u+size>0&&v+size>0)ctx.drawImage(tile,u,v,size,size);
   }
 }
 function drawNames(ctx,labels,px,py){
@@ -139,7 +143,7 @@ function drawNames(ctx,labels,px,py){
   ctx.font='800 24px system-ui';ctx.lineWidth=6;ctx.strokeStyle='#071529';
   for(const {v,name,color} of labels){
     const x=px(v.x),y=py(v.y)-17,half=Math.min(115,ctx.measureText(name).width/2)+7;
-    if(x<half||x>w-half||y<38||y>w-16||placed.some(b=>Math.abs(x-b.x)<half+b.half&&Math.abs(y-b.y)<34))continue;
+    if(x<half||x>w-half||y<38||y>ctx.canvas.height-16||placed.some(b=>Math.abs(x-b.x)<half+b.half&&Math.abs(y-b.y)<34))continue;
     const dark=color.startsWith('#')&&parseInt(color.slice(1,3),16)*.3+parseInt(color.slice(3,5),16)*.6+parseInt(color.slice(5),16)*.1<95;
     ctx.strokeStyle=dark?'#f4f8ff':'#071529';
     ctx.strokeText(name,x,y,216);ctx.fillStyle=color;ctx.fillText(name,x,y,216);
@@ -171,11 +175,10 @@ function villageNames(ctx,points,unit){
   const occupied=[],w=ctx.canvas.width;
   ctx.save();ctx.font='600 16px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
   points.sort((a,b)=>b.priority-a.priority);
-  for(const {x,y,v} of points){
+  for(const {x,y,v,selected:central} of points){
     const name=v.village_name,half=Math.min(86,ctx.measureText(name).width/2)+7;
-    const central=Math.abs(x-w/2)<unit/2&&Math.abs(y-w/2)<unit/2;
     const cy=y+Math.min(48,unit*.55+15);
-    if(cy>w-13||x<half||x>w-half||occupied.some(b=>Math.abs(x-b.x)<half+b.half+3&&Math.abs(cy-b.y)<25))continue;
+    if(cy>ctx.canvas.height-13||x<half||x>w-half||occupied.some(b=>Math.abs(x-b.x)<half+b.half+3&&Math.abs(cy-b.y)<25))continue;
     if(points.some(p=>Math.abs(p.x-x)<half+8&&Math.abs(p.y-cy)<Math.min(28,unit*.35+11)))continue;
     ctx.fillStyle=central?'#57edcb':'#e8f5f5';
     ctx.beginPath();ctx.moveTo(x,cy-17);ctx.lineTo(x-5,cy-10);ctx.lineTo(x+5,cy-10);ctx.fill();
@@ -186,6 +189,15 @@ function villageNames(ctx,points,unit){
 }
 function mount({tribes,village,root,all,radius,players,alliances,form,user,world,ico,draw,esc,link,n,norm}){
   const q=s=>root.querySelector(s),canvas=q('.at-map canvas'),mini=q('.at-mini');
+  const tip=document.createElement('div');
+  tip.className='at-tip';tip.hidden=true;
+  canvas.after(tip);
+  const resetHover=()=>{
+    tip.hidden=true;
+    q('#at-hover').textContent='Sürükleyerek gez · Tekerlekle yakınlaştır · Tıklayarak incele';
+  };
+  canvas.onpointerleave=resetHover;
+  canvas.addEventListener('pointerdown',resetHover);
   const cam=camera(radius),{state,wrap,width}=cam;
   const selected=new Map(),locations=new Map(all.map(v=>[v.x+'|'+v.y,v]));
   const f=form.elements;
@@ -193,13 +205,20 @@ function mount({tribes,village,root,all,radius,players,alliances,form,user,world
   const regions=q('[data-regions]'),names=q('[data-labels]'),grid=q('[data-grid]');
   for(const control of [regions,names,grid])control.onchange=()=>paint();
   function paint(){
-    const ctx=canvas.getContext('2d'),w=canvas.width,mid=w/2,unit=w*state.z/width;
-    const px=x=>mid+wrap(x-state.x)*unit,py=y=>mid-wrap(y-state.y)*unit;
+    const rect=canvas.getBoundingClientRect();
+    if(!rect.width||!rect.height)return;
+    const ratio=Math.min(2,960/Math.min(rect.width,rect.height),3072/Math.max(rect.width,rect.height));
+    const w=Math.round(rect.width*ratio),h=Math.round(rect.height*ratio);
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+    cam.viewport(w,h);
+    const ctx=canvas.getContext('2d'),mid=w/2,top=h/2,unit=cam.scale();
+    const focus=marks.focus,fx=focus?.x??Math.round(state.x),fy=focus?.y??Math.round(state.y);
+    const px=x=>mid+wrap(x-state.x)*unit,py=y=>top-wrap(y-state.y)*unit;
     const level=detailLevel(unit),points=[];
-    ctx.fillStyle=level.houses?'#102c33':'#091424';ctx.fillRect(0,0,w,w);
+    ctx.fillStyle=level.houses?'#102c33':'#091424';ctx.fillRect(0,0,w,h);
     if(level.houses){
-      for(let i=0;i<Math.ceil(w/unit)+1;i++)for(let j=0;j<Math.ceil(w/unit)+1;j++){
-        const xx=Math.round(state.x-w/(2*unit))+i,yy=Math.round(state.y+w/(2*unit))-j;
+      for(let i=0;i<Math.ceil(w/unit)+1;i++)for(let j=0;j<Math.ceil(h/unit)+1;j++){
+        const xx=Math.round(state.x-w/(2*unit))+i,yy=Math.round(state.y+h/(2*unit))-j;
         const shade=Math.sin(xx*23.8+yy*57.1)*.022+.025;
         ctx.fillStyle='rgba(119,225,175,'+shade+')';
         ctx.fillRect(px(xx)-unit/2,py(yy)-unit/2,unit,unit);
@@ -207,19 +226,19 @@ function mount({tribes,village,root,all,radius,players,alliances,form,user,world
     }
     if(regions.checked&&tile&&level.opacity){
       ctx.globalAlpha=level.opacity;
-      drawRegions(ctx,tile,mid-(width/2+state.x)*unit,mid-(width/2-state.y)*unit,width*unit);
+      drawRegions(ctx,tile,mid-(width/2+state.x)*unit,top-(width/2-state.y)*unit,width*unit);
       ctx.globalAlpha=1;
     }
     if(level.houses&&grid.checked){
       ctx.fillStyle='#90b5df19';
-      for(let x=(px(0)+unit/2)%unit;x<w;x+=unit)ctx.fillRect(x,0,1,w);
-      for(let y=(py(0)+unit/2)%unit;y<w;y+=unit)ctx.fillRect(0,y,w,1);
+      for(let x=(px(0)+unit/2)%unit;x<w;x+=unit)ctx.fillRect(x,0,1,h);
+      for(let y=(py(0)+unit/2)%unit;y<h;y+=unit)ctx.fillRect(0,y,w,1);
     }
     const step=unit>=72?1:unit>=30?2:state.z>=8?5:state.z>=4?10:state.z===2?25:50;
     ctx.font='16px sans-serif';
     for(let i=-radius;i<=radius;i+=step){
       const u=px(i),v=py(i);
-      if(grid.checked&&!level.houses){ctx.fillStyle=i?'#92b8dc24':'#c0ddf577';ctx.fillRect(u,0,1,w);ctx.fillRect(0,v,w,1);}
+      if(grid.checked&&!level.houses){ctx.fillStyle=i?'#92b8dc24':'#c0ddf577';ctx.fillRect(u,0,1,h);ctx.fillRect(0,v,w,1);}
       ctx.fillStyle='#8ea3ba';ctx.fillText(i,u+4,20);ctx.fillText(i,4,v-4);
     }
     const size=Math.min(16,Math.max(2.6,unit*.76));
@@ -229,19 +248,19 @@ function mount({tribes,village,root,all,radius,players,alliances,form,user,world
     }
     for(const {v,color,player} of dots){
       const x=px(v.x),y=py(v.y);
-      if(x<0||y<0||x>w||y>w)continue;
+      if(x<0||y<0||x>w||y>h)continue;
       ctx.fillStyle=color;
       if(level.houses){
         house(ctx,x,y,Math.min(unit*.94,44),color,v.is_capital);
-        if(level.titles&&names.checked)points.push({v,x,y,priority:(Math.abs(x-mid)<unit/2&&Math.abs(y-mid)<unit/2?10:0)+(player?4:0)+(v.is_capital?2:0)-Math.hypot(x-mid,y-mid)/w});
+        if(level.titles&&names.checked)points.push({v,x,y,selected:v.x===fx&&v.y===fy,priority:(v.x===fx&&v.y===fy?10:0)+(player?4:0)+(v.is_capital?2:0)-Math.hypot(x-mid,y-top)/w});
       }else if(player){ctx.beginPath();ctx.arc(x,y,Math.max(4,size*.55),0,Math.PI*2);ctx.fill();}
       else ctx.fillRect(x-size/2,y-size/2,size,size);
     }
     if(names.checked&&!level.houses)drawNames(ctx,labels,px,py);
     if(points.length)villageNames(ctx,points,unit);
     marks.draw(ctx,px,py,state.z);
-    ctx.strokeStyle='white';ctx.lineWidth=2;ctx.beginPath();ctx.arc(mid,mid,level.houses?Math.min(28,unit*.56):13,0,Math.PI*2);ctx.stroke();
-    const m=mini.getContext('2d'),s=mini.width,unitM=s/width,view=s/state.z;
+    ctx.strokeStyle='white';ctx.lineWidth=2;ctx.beginPath();ctx.arc(focus?px(fx):mid,focus?py(fy):top,level.houses?Math.min(28,unit*.56):13,0,Math.PI*2);ctx.stroke();
+    const m=mini.getContext('2d'),s=mini.width,unitM=s/width,vw=w*unitM/unit,vh=h*unitM/unit;
     m.fillStyle='#091424';m.fillRect(0,0,s,s);
     if(regions.checked&&tile)m.drawImage(tile,0,0,s,s);
     for(const {v,color} of dots){
@@ -251,28 +270,39 @@ function mount({tribes,village,root,all,radius,players,alliances,form,user,world
     }
     m.strokeStyle='#fff';m.lineWidth=2;
     for(const u of [-s,0,s])for(const v of [-s,0,s])
-      m.strokeRect(s/2+state.x*unitM-view/2+u,s/2-state.y*unitM-view/2+v,view,view);
-    q('[data-inspect]').dataset.inspect=Math.round(state.x)+'|'+Math.round(state.y);
+      m.strokeRect(s/2+state.x*unitM-vw/2+u,s/2-state.y*unitM-vh/2+v,vw,vh);
+    q('[data-inspect]').dataset.inspect=fx+'|'+fy;
     q('#at-zoom').textContent=state.z+'×';
     q('#at-center').textContent=`(${Math.round(state.x)}|${Math.round(state.y)})`;
   }
-  function commit(click){
-    f.x.value=Math.round(state.x);f.y.value=Math.round(state.y);
+  function commit(click,x,y){
+    resetHover();
     if(click){
-      f.order.value='distance';
-      marks.inspect(+f.x.value,+f.y.value);
+      stage.classList.toggle('at-panel-left',wrap(x-state.x)>0);
+      marks.inspect(x,y);return;
     }
-    q('#at-hover').textContent='Sürükleyerek gez · Tekerlekle yakınlaştır · Tıklayarak incele';
+    f.x.value=Math.round(state.x);f.y.value=Math.round(state.y);
     draw();
   }
-  bind(canvas,cam,paint,commit,(x,y)=>{
+  bind(canvas,cam,paint,commit,(x,y,e)=>{
     const v=locations.get(x+'|'+y);
+    tip.hidden=!v||state.z<4||e.pointerType==='touch';
+    if(!tip.hidden){
+      const key=x+'|'+y;
+      if(tip.dataset.tile!==key){
+        tip.dataset.tile=key;
+        tip.innerHTML=`<b>${esc(v.village_name)} (${key})</b><span>${esc(v.player_name)} ${esc(v.alliance_tag||'')} · ${n(v.population)} nüfus</span>`;
+      }
+      const bounds=canvas.parentElement.getBoundingClientRect(),u=e.clientX-bounds.left,t=e.clientY-bounds.top;
+      tip.style.left=Math.max(0,u+tip.offsetWidth+20>bounds.width?u-tip.offsetWidth-14:u+14)+'px';
+      tip.style.top=Math.max(0,t+tip.offsetHeight+20>bounds.height?t-tip.offsetHeight-14:t+14)+'px';
+    }
     q('#at-hover').textContent=`(${x}|${y}) · `+(v?`${v.village_name} · ${v.player_name} ${v.alliance_tag||''} · ${n(v.population)}`:'Not eklemek için tıkla');
   });
   mini.onclick=e=>{
     const r=mini.getBoundingClientRect();
     cam.move(Math.round(((e.clientX-r.left)/r.width-.5)*width),Math.round((.5-(e.clientY-r.top)/r.height)*width));
-    commit(true);
+    commit(false);
   };
   const id=x=>x.type+x.id;
   const byKey=new Map([...players,...alliances].map(x=>[id(x),x]));
@@ -280,9 +310,18 @@ function mount({tribes,village,root,all,radius,players,alliances,form,user,world
   function go(x,y){
     cam.move(x,y);state.z=Math.max(state.z,width>500?64:32);commit(false);
   }
-  const marks=globalThis.AtlasMarks.mount({el:root,world,user,radius,locations,byKey,esc,link,n,ico,tribes,village,paint,go});
+  const marks=globalThis.AtlasMarks.mount({el:root,world,user,radius,locations,byKey,esc,link,n,ico,tribes,village,paint,go,panel});
   const stage=q('.at-grid'),full=q('[data-full]'),find=q('.am-jump input');
+  const resize=new ResizeObserver(()=>{if(root.isConnected)paint();else resize.disconnect();});
+  resize.observe(canvas);
+  const panelButton=q('[data-panel]');
+  function panel(on){
+    stage.classList.toggle('at-show-panel',on);
+    panelButton.setAttribute('aria-expanded',String(on));
+  }
   function expanded(on){
+    panel(false);
+    resetHover();stage.classList.remove('at-panel-left');
     stage.classList.toggle('at-wide',on);
     full.title=on?'Tam ekrandan çık':'Tam ekran';
     full.setAttribute('aria-label',full.title);
@@ -380,6 +419,7 @@ function mount({tribes,village,root,all,radius,players,alliances,form,user,world
     if(l){l.visible=e.target.checked;draw();}
   };
   function act(d){
+    if('panel'in d)panel(!stage.classList.contains('at-show-panel'));
     if('full'in d)fullscreen();
     if('find'in d)locate();
     marks.act(d);

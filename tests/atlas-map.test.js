@@ -38,3 +38,26 @@ test('visible players override alliance markers without duplicating villages',()
   p.visible=false;assert.equal(layer(v,layers),a);
   a.visible=false;assert.equal(layer(v,layers),undefined);
 });
+
+test('click on an off-center tile only inspects it, even at the world seam',()=>{
+  const c=camera(200),calls=[];
+  c.viewport(1600,800);c.zoom(16);c.move(199,12);
+  const canvas={setPointerCapture(){},hasPointerCapture(){return false;},addEventListener(){},getBoundingClientRect(){return {left:0,top:0,width:1600,height:800};}};
+  bind(canvas,c,()=>{},(...args)=>calls.push(args),()=>{});
+  const e={type:'pointerup',pointerId:1,button:0,isPrimary:true,clientX:1200,clientY:200};
+  canvas.onpointerdown(e);canvas.onpointerup(e);
+  assert.deepEqual(calls,[[true,-190,18]]);
+  assert.deepEqual(c.state,{x:199,y:12,z:16});
+});
+test('wide and tall projections preserve square tiles and cursor zoom',()=>{
+  for(const [w,h] of [[1600,800],[680,950],[1920,1080]]){
+    const c=camera(200);c.viewport(w,h);
+    const [x,y]=c.point(120/w,120/h);
+    assert.ok(Math.abs(x+y)<1e-7);
+    const anchor=c.point(-.31,.17);
+    c.zoom(2,-.31,.17);
+    c.point(-.31,.17).forEach((a,i)=>assert.ok(Math.abs(a-anchor[i])<1e-7));
+    c.pan({...c.state},100/w,50/h);
+    c.point(-.31+100/w,.17+50/h).forEach((a,i)=>assert.ok(Math.abs(a-anchor[i])<1e-7));
+  }
+});

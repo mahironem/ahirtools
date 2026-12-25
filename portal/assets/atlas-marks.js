@@ -17,7 +17,7 @@ function decode(raw,radius){
     (m.id===point(m.x,m.y)||/^p\d+$/.test(m.id))))throw Error('invalid marks');
   return new Map(list.map(m=>[m.id,m]));
 }
-function mount({el,world,user,radius,locations,byKey,esc,link,n,ico,tribes,village,paint,go}){
+function mount({el,world,user,radius,locations,byKey,esc,link,n,ico,tribes,village,paint,go,panel}){
   const q=s=>el.querySelector(s),box=q('.am-inspector'),list=q('.am-list'),filter=q('[data-mark-filter]');
   const iconRefresh=()=>root.lucide?.createIcons();
   const title=(x,y)=>locations.get(point(x,y))?.village_name||'Arazi';
@@ -63,11 +63,11 @@ function mount({el,world,user,radius,locations,byKey,esc,link,n,ico,tribes,villa
       <textarea aria-label="Harita notu" maxlength="300" placeholder="${person?'Oyuncunun tüm köyleri için not…':'Bu koordinat için not…'}">${esc(m?.text||'')}</textarea>
       <div class="at-bar"><button data-mark-save ${locked?'disabled':''}>${ico('bookmark')} ${m?'Güncelle':'Kaydet'}</button>${m?'<button data-mark-delete>Sil</button>':''}<button data-detail>Köy ölçeği</button></div>`;
     iconRefresh();
-    const panel=q('.at-panel');panel.scrollTop=0;
-    if(box.getBoundingClientRect().top>innerHeight-130||box.getBoundingClientRect().top<0)box.scrollIntoView({block:'nearest'});
+    panel(true);q('.at-panel').scrollTop=0;paint();
+
   }
   function act(d){
-    if('dismiss'in d){box.hidden=true;focus=null;status('');}
+    if('dismiss'in d){box.hidden=true;focus=null;status('');panel(false);paint();}
     if('inspect'in d)inspect(...d.inspect.split('|').map(Number));
     if(d.scope)inspect(focus.x,focus.y,d.scope);
     if(d.kind)for(const b of box.querySelectorAll('[data-kind]'))b.setAttribute('aria-pressed',b.dataset.kind===d.kind);
@@ -108,7 +108,7 @@ function mount({el,world,user,radius,locations,byKey,esc,link,n,ico,tribes,villa
   filter.innerHTML='<option value="">Tümü</option>'+Object.entries(types).map(([k,[label]])=>`<option value="${k}">${label}</option>`).join('');
   filter.onchange=()=>{render();paint();};
   read(user);
-  return {read,inspect,draw,act};
+  return {read,inspect,draw,act,get focus(){return focus;}};
 }
 const api={mount,storeKey,decode};
 if(typeof module!=='undefined')module.exports=api;else root.AtlasMarks=api;
