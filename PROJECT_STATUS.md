@@ -1458,3 +1458,8 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 - Ekip Ruhu Planım mevcut grup_plani_kaydet ve grup_plani_iptal akışını kullanır. Çıkış boşsa gönderim anı, doluysa yerel saat kullanılır. Görevlerim içinde Tılsım görevlerim tablosu var. Tılsım görevleri operasyon listesinden ayrıldı. Yeni veritabanı şeması gerekmedi.
 - Planım üzerinden tek oyuncu veya tüm plan için WhatsApp metni ve PNG kopyalanabilir. Ordu gücü paylaşılmaz. Tarayıcıda iki ayrı metin ve iki PNG çıktısı panodan doğrulandı. Plan adı, saat alanı ve geçmiş saat engeli kontrol edildi.
 - 51 test başarılı. sql/tests/027_41_tilsim_gorevleri.sql test veritabanında yönetici ve üye bağlamlarıyla yayın, kişisel liste ve iptali doğrulayıp işlemi geri aldı. Tarayıcıdan kalıcı görev gönderilmedi. Dağıtım yapılmadı.
+
+## Tılsım Yönetimi görsel ve işlevsel kontrolü
+- İki kapsamda ikonlu tür filtreleri, kabile ve tılsım görselleri, özet kartları ve mobil eşleşme düzeni eklendi. Ekip Ruhu taslağı plan adını ve çıkış saatini de sekmede saklar.
+- Üye kimliğine göre tek atama uygulanır. Aktif görevdeki üyeler ve koordinatlar varışa kadar yeni önerilerden çıkarılır. Gönderim öncesi görevler yeniden sorgulanır.
+- 52 otomatik test geçti. Gerçek Türkçe ve İngilizce Natar profilleri 87 koordinat, tür ve boyutta eşleşti. Yerel masaüstü tarayıcısında örnek profil ve kayıtlı ordularla tür filtresi, iki bireysel atama, taslak ayrımı ve iki görevli üyenin dışlanması doğrulandı. Mevcut görevler değiştirilmedi. Test DB 027_41 görev testi geri alınarak geçti. Dağıtım yok.

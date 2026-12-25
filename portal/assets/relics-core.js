@@ -47,7 +47,7 @@ function armies(rows,personal,troops){
   for(const a of rows){
     if(personal?a.group_id!=null:!a.ekip_paylasimi)continue;
     const key=a.x_koordinat+'|'+a.y_koordinat;
-    if(!latest.has(key)||Date.parse(a.son_guncelleme)>Date.parse(latest.get(key).son_guncelleme))latest.set(key,a);
+    if(!latest.has(key)||(Date.parse(a.son_guncelleme)||0)>(Date.parse(latest.get(key).son_guncelleme)||0))latest.set(key,a);
   }
   const results=[];
   for(const [coord,a] of latest){
@@ -69,7 +69,7 @@ function armies(rows,personal,troops){
       (a.ekip_yonetici_saldiri??a.ekip_uye_saldiri??a.ekip_auto_saldiri);
     if(!attack||!speeds.length||!power)continue;
     const name=String(a.kullanici_adi||'').trim();
-    results.push({id:String(a.id),owner:a.owner_id??null,player:name.normalize('NFC').toLowerCase()||coord,name,village:a.koy_adi,
+    results.push({id:String(a.id),owner:a.owner_id??null,player:(!personal&&a.owner_id)||name.normalize('NFC').toLowerCase()||coord,name,village:a.koy_adi,
       coord,from:[+a.x_koordinat,+a.y_koordinat],power,catapults,speed:Math.min(...speeds),arena:Number(a.turnuva_yeri)||0,
       boots:({25:1,50:2,75:3})[data._hero_boots]||0,tribe});
   }
@@ -119,5 +119,18 @@ function assign(pairs){
   }
   return match.flatMap((i,c)=>c&&i?[matrix.get(rows[i-1]).get(cols[c-1])]:[]);
 }
-root.AhirRelicCore={parse,armies,routes,assign};
+// Published orders reserve both ends of a route until their planned arrival.
+function reservations(sent,now=Date.now()){
+  const owners=new Set(),targets=new Set();
+  for(const task of sent){
+    if(task.saldiri_turu!=='Tılsım'||!(Date.parse(task.varis_saati)>now))continue;
+    if(task.atanan_uye_id)owners.add(task.atanan_uye_id);
+    targets.add(String(task.hedef_koordinat).replace(/[()\s]/g,''));
+  }
+  const reserved=p=>owners.has(p.army.owner)||targets.has(p.item.key);
+  reserved.hasOwner=id=>owners.has(id);
+  reserved.hasTarget=key=>targets.has(key);
+  return reserved;
+}
+root.AhirRelicCore={parse,armies,routes,assign,reservations};
 })(typeof window==='undefined'?globalThis:window);

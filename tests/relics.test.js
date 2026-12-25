@@ -31,6 +31,12 @@ test('team sharing, manager override, personal isolation and speed',()=>{
   assert.deepEqual(armies([army],true,troops),armies([team],false,troops));
   const a=armies([army],true,troops);
   assert.equal(a[0].power,7000);
+  const owned={...team,owner_id:'user'};
+  const newer={...owned,id:2,son_guncelleme:'2026-12-01'};
+  const other={...owned,id:3,x_koordinat:10,kullanici_adi:'Alias'};
+  const available=armies([owned,newer,other],false,troops);
+  assert.deepEqual(available.map(a=>a.id),['2','3']);
+  assert.equal(available[0].player,available[1].player);
   const times=routes(a,[{x:-200,y:0},{x:157,y:0}],{hostname:'ts.x3.example'},global.AHIR_DISTANCE);
   assert.equal(times[0].d,1);assert.equal(times[1].seconds,Math.round(3600*(20+23/5.75)/14));
 });
@@ -40,4 +46,16 @@ test('global assignment avoids greedy conflicts, also when one player has multip
   for(const pairs of [sample,[...sample,pair('Veli','X',240),pair('Veli','Y',300)],[...sample,pair('Ali','Z',400),pair('Mehmet','Z',360)]]){
     assert.deepEqual(assign(pairs).map(p=>p.army.player+p.item.key+p.seconds).sort(),['AliY190','MehmetX120']);
   }
+});
+
+test('active relic tasks reserve both the member and target until arrival',()=>{
+  const task={saldiri_turu:'Tılsım',varis_saati:'2026-12-31T12:00Z',atanan_uye_id:'ali',hedef_koordinat:'( -3 | 4 )'};
+  const now=Date.parse(task.varis_saati);
+  const pair=(owner,key)=>({army:{owner},item:{key}});
+  const reserved=global.AhirRelicCore.reservations([task],now-1);
+  assert.ok(reserved(pair('ali','1|2')));
+  assert.ok(reserved(pair('veli','-3|4')));
+  assert.ok(!reserved(pair('veli','1|2')));
+  assert.ok(!global.AhirRelicCore.reservations([task],now)(pair('ali','-3|4')));
+  assert.ok(!global.AhirRelicCore.reservations([{...task,saldiri_turu:'Savunma'}],now-1)(pair('ali','-3|4')));
 });
