@@ -36,7 +36,7 @@ function analyze({all,events,days,x,y,range,radius,groups,hidePassive=false,acti
   return {rows,measure,players:players.size,pop,capitals,group,byAlliance,byGroup,changes,hasHistory,
     alliances:sorted(byAlliance),groups:sorted(byGroup),fresh:ids('Yeni köy'),taken:ids('El değiştirdi'),lost:ids('Haritadan çıktı')};
 }
-function mount({el,world,user,all,days,events,radius,esc,metric,ico,n,feed,period,gaps,icons,refresh}){
+function mount({el,openDetails,world,user,all,days,events,radius,esc,metric,ico,n,feed,period,gaps,icons,refresh}){
   const q=s=>el.querySelector(s),head=q('.rg-center'),body=q('.rg-results');
   const mapUrl='/portal/harita/dunya-haritasi/';
   const axis=k=>`<label class="at-short">${k.toUpperCase()}<input name="${k}" type="number" required min="-${radius}" max="${radius}" value="0"></label>`;
@@ -114,11 +114,11 @@ function mount({el,world,user,all,days,events,radius,esc,metric,ico,n,feed,perio
     }
     canvas.onpointermove=e=>{
       const v=nearest(e);
-      hint.textContent=v?`${v.village_name} (${v.x}|${v.y}) · ${v.player_name} · ${n(v.population)} nüfus`:initial;
+      hint.textContent=v?`${v.village_name} (${v.x}|${v.y}) · ${v.player_name}${v.alliance_tag?' ['+v.alliance_tag+']':''} · ${n(v.population)} nüfus`:initial;
       canvas.style.cursor=v?'pointer':'default';
     };
     canvas.onpointerleave=()=>hint.textContent=initial;
-    canvas.onclick=e=>{const v=nearest(e);if(v){inputs[0].value=v.x;inputs[1].value=v.y;head.oninput();}};
+    canvas.onclick=e=>{const v=nearest(e);if(v)openDetails('p'+v.player_id);};
   }
   function panel(){
     const [x,y,range]=values();
@@ -132,7 +132,7 @@ function mount({el,world,user,all,days,events,radius,esc,metric,ico,n,feed,perio
       <div class="rg-grid">
       <section class="at-card rg-radar"><div class="at-bar"><b>${ico('locate-fixed')} Bölge (${x}|${y})</b><small>${n(range)} kare</small></div>
       <canvas class="rg-plot" width="680" height="680" aria-label="Bölgedeki köyler"></canvas>
-      <small class="rg-hint">Beyaz halka merkez köyü gösterir. Bir köye tıklayarak çevresini tara.</small></section>
+      <small class="rg-hint">Beyaz halka merkez köyü gösterir. Oyuncu profilini açmak için köye tıkla.</small></section>
       <section class="at-card rg-share"><div class="at-bar"><b>${ico('chart-no-axes-combined')} Köy payı</b>
       <small>Birlikler · ${report.alliances.filter(a=>a.id).length}</small></div>
       <div class="rg-ranks">${report.alliances.map(item=>{

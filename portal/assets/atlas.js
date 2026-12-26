@@ -163,6 +163,11 @@ function mount(el,world,mode,{now,days,first,events,gaps,active},user){
         ...[...former.values()].map(([p,d])=>[person(p),date(d),'Ayrıldı',now.p.has(p.id)?(now.p.get(p.id).aid?ally(now.p.get(p.id)):'Birliksiz'):'Son kayıtta yok'])
       ])}</details>`;
   }
+  function openDetails(k){
+    if(!dialog.open)stack=[];
+    stack.push(k);
+    details(k);
+  }
   function details(k){
     const x=resolve(k);
     if(!x)return;
@@ -197,7 +202,7 @@ function mount(el,world,mode,{now,days,first,events,gaps,active},user){
       for(const v of list)ctx.fillRect(w/2+unit*v.x-size/2,w/2-unit*v.y-size/2,size,size);
     }
   }
-  const region=regional?window.AtlasRegion.mount({el,world,user,all,days,events,radius,esc,metric,ico,n,feed,period,gaps,icons,refresh:()=>{page=0;draw();}}):null;
+  const region=regional?window.AtlasRegion.mount({el,openDetails,world,user,all,days,events,radius,esc,metric,ico,n,feed,period,gaps,icons,refresh:()=>{page=0;draw();}}):null;
   function draw(){
     if(regional&&!region.valid())return;
     if(!form.checkValidity()){note('Koordinat ve mesafe değerlerini kontrol et.');if(!map)q('.at-list').hidden=true;return;}
@@ -253,7 +258,7 @@ function mount(el,world,mode,{now,days,first,events,gaps,active},user){
     const b=e.target.closest('button');
     if(!b)return;
     const d=b.dataset;
-    if(d.open){if(!dialog.open)stack=[];stack.push(d.open);details(d.open);}
+    if(d.open)openDetails(d.open);
     if('back'in d){stack.pop();details(stack.at(-1));}
     if('close'in d)dialog.close();
 

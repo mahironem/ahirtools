@@ -1509,3 +1509,6 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 ## Dünya Haritası pasif hesap filtresi
 - Bölgesel Analiz ile aynı iki günlük hesap denetimi atlas-core içinde paylaşılıyor. Haritada köyler, arka plan, etki alanları, mini harita ve işaretler filtrelenir. Menü geçişlerinde bölge dosyalarının eksik kalması giderildi.
 - Yerel Europe 11 testinde SGS 788 → 769 → 788 köy, tam ekranda filtreli 769. Menüden çift yönlü geçiş ve 85|28 bölge kontrolü (127 köy) başarılı. 80 test geçti. Dağıtım yok.
+
+## Bölgesel Analiz radarı
+- Radar köy üzerine gelince köy, koordinat, oyuncu, birlik ve nüfus bilgilerini gösteriyor. Tıklama oyuncu profilini açıyor. Europe 11 üzerinde iki profili açıp kapattıktan sonra (85|28), 20 kare, pasif hesap filtresi ve 127 köy korundu. 80 test geçti. Yalnızca yerel test dalında çalışıldı.
