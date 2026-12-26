@@ -1,4 +1,41 @@
-# AhirTools — Codex devir dosyası
+# AhirTools — Güncel sohbet devri
+
+Bu bölüm en güncel devirdir. Aşağıdaki eski devir tarihsel arşivdir. Eski bekleyen görevleri otomatik başlatma. Ayrıntılı geliştirme ve doğrulama kayıtları PROJECT_STATUS.md sonunda bulunur.
+
+## Yeni sohbette başlangıç
+
+- Türkçe iletişim kur. Çalışma dizini C:/Users/Mahirce/Desktop/CAhirTools-Git/ahirtools, GitHub deposu mahironem/ahirtools, yalnız test dalı.
+- Önce AGENTS.md, bu dosya ve PROJECT_STATUS.md sonunu oku, git durumunu kontrol et. Yerel değişiklikleri koru.
+- Kullanıcının son geliştirme isteği tamamlandı. Şu an yeni özellik talebi bekleniyor. Kullanıcı bu sohbetin kayıtlarını ve devrini istedi.
+- Son uygulama commit'i 04a778b. Radar testi ve tüm önceki değişiklikler yerel test dalında kaydedildi. Bu devir ayrıca commit edilip origin/test dalına gönderilecek. Uzak kayıt durumunu git üzerinden doğrula.
+- Yerel portal http://127.0.0.1:8765/portal/. Tarayıcı gerekiyorsa uygulama içi tarayıcı kullan. Giriş durumunu canlı kontrol et, eski sekme kimliklerini kullanma.
+- Üretim dağıtımı yapılmadı. vercel.json test dalında otomatik dağıtımı kapatıyor. Yeni deploy için ayrı kullanıcı onayı gerekir. Test veritabanı uugkawqalmdjovzgyrkn. Migration uygulama durumunu doğrulamadan yeniden çalıştırma.
+
+## Bu sohbetin tamamlanan işleri
+
+- Yağma listesi tek kayıt güncelleme akışına geçti, hızlı açılış ve pasif oyuncu filtresi kontrol edildi.
+- Kaç Asker Gerekli sayfası yapıştırılan veriden çıkış köyü, liste ve karma birlikleri okuyor. Ortak yağma aralığı, köy bazlı Turnuva Yeri/tılsım ve birlik türüne göre ihtiyaç özetleri bulunuyor. Kullanılamayan kayıtlı liste bölümü kaldırıldı.
+- Gereksiz yağma raporları/verimlilik sayfaları ve istenmeyen kısayollar kaldırıldı. Yağma zamanlayıcısı ve Saatlik Yağma eklendi. Haftalık sıfırlama günü/saati kullanıcı tarafından kaydediliyor, grafikler döneme göre sunuluyor.
+- Ekip Ruhu Kahramanım ekipmanları Savunma Organize varsayılanlarına bağlandı. İki hesapla kontrol edildi, geçici ordu paylaşımı kapatıldı.
+- Bireysel ve Ekip Ruhu Tılsım Yönetimi ortak tasarımla Natar metni ayrıştırma, mevcut saldırı ordularıyla eşleştirme ve planlama sağlıyor. Üyelere görev yayınlama ve bireysel/tüm plan metin-PNG kopyalama eklendi. Ayrıntılı test kapsamı durum günlüğünde.
+- Harita ve İstihbarat bölümü sekiz günlük harita kayıtlarıyla Dünya Haritası, Oyuncular, Birlikler, Bölgesel Analiz, Harita Günlüğü ve Takip Listem olarak geliştirildi.
+- Dünya Haritası sürükleniyor, imleç merkezli yakınlaşıyor, dikdörtgen alanı dolduruyor ve tam ekran çalışıyor. Ana haritaya tıklamak kamerayı taşımıyor. Mini harita, belirgin koordinat şeritleri, köy bilgileri ve kişisel not/işaretler var.
+- Birlik ve oyuncular isimli, renkli gruplarda saklanabiliyor. Birlik/grup yoğunluğu etki alanları, yakınlaşınca köy simgeleri ve isimler gösteriliyor. Gruplar ve işaretler tarayıcıda hesap/dünya kapsamında saklanıyor.
+- Aktif oyuncu sayacı üç günlük, aktif birlik sayacı bir günlük nüfus artışına göre büyük puntolarla gösteriliyor. Bölgesel Analiz üstündeki dünya geneli sayaçlar kullanıcı isteğiyle kaldırıldı.
+- Bölgesel Analiz adresi /portal/harita/bolgesel-analiz/. Eski /portal/harita/koy-tarla-bulucu/ adresi parametreleri koruyarak yönlendiriyor. Radar, birliklerin köy payı, tarama merkezi ve köy listesi filtreleri var. Köy payında gruplar yok, dost/rakip ayarları ve tablo ilişki filtreleri kaldırıldı.
+- Pasif hesapları gizle iki günlük tüm dünya köy geçmişine göre hesap bazında çalışır. Oyuncunun herhangi bir köyü büyümüşse oyuncu aktif kabul edilir. Eksik geçmiş nedeniyle belirsiz hesaplar gizlenmez. Dünya Haritası köy, etki alanı, mini harita ve işaret katmanları aynı filtreyi kullanır.
+- Son değişiklikte radar köyüne tıklamak tarama merkezini değiştirmiyor, oyuncu profilini açıyor. Üzerine gelince köy, koordinat, oyuncu, birlik ve nüfus gösteriliyor. Merkez üstteki alanlardan değiştirilir.
+
+## Son doğrulama ve sınırlar
+
+- Europe 11 yerel tarayıcıda 85|28 merkez, 20 kare, pasif hesapları gizle açıkken 127 köy. Quitte ve WARLORD profilleri açılıp kapatıldı, merkez/yarıçap/filtre/sonuç sayısı korundu.
+- Son geliştirme sırasında 80 otomatik test geçti, JavaScript sözdizimi ve diff kontrolü başarılı. Bu devir işlemi yalnız belge/Git kaydıdır, testlerin yeniden çalıştırıldığı anlamına gelmez.
+- Tam sohbet metni ve tüm ekler depoya kopyalanmadı. Kullanıcı örnekleri yerel ek yollarında olabilir. Gizli bilgiler devre eklenmedi.
+- Önceki tarihsel notlarda kalan 26.3, portal erişimi ve bağlantı gibi eski durumları güncel sanma. Günlük ve gerçek kod/şema üzerinden doğrula.
+
+---
+
+# Önceki devir arşivi
 
 ## 18 Aralık 2026 — Yeni sohbet için güncel devir
 

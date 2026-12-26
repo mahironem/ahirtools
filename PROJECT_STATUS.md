@@ -1512,3 +1512,6 @@ Hedef koordinatı girişinde bulunmayan output erişiminin oluşturduğu hata gi
 
 ## Bölgesel Analiz radarı
 - Radar köy üzerine gelince köy, koordinat, oyuncu, birlik ve nüfus bilgilerini gösteriyor. Tıklama oyuncu profilini açıyor. Europe 11 üzerinde iki profili açıp kapattıktan sonra (85|28), 20 kare, pasif hesap filtresi ve 127 köy korundu. 80 test geçti. Yalnızca yerel test dalında çalışıldı.
+
+## Yeni sohbet için devir kaydı
+- CODEX_HANDOFF.md başına güncel ürün durumu, son radar doğrulaması, çalışma sınırları ve başlangıç adımları eklendi. Eski devir tarihsel arşiv olarak korundu. Kullanıcının isteğiyle yerel test commitleri ve devir GitHub origin/test dalına gönderilecek. Dağıtım yapılmayacak.
